@@ -4,7 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#FF5E3A">
-<meta name="description" content="JobNod – dela, zaposlitve in študentska dela na en poteg.">
+<meta name="description" content="JobNod je mobilna aplikacija, ki v Sloveniji na enem mestu povezuje stranke z mojstri, podjetja s kandidati za zaposlitev in študente s študentskim delom. Brezplačno v testni fazi.">
+<link rel="canonical" href="https://jobnodapp.com/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JobNod">
+<meta property="og:title" content="JobNod – delo na dlani">
+<meta property="og:description" content="Mojster za popravilo, nova služba ali študentsko delo – na enem mestu, v tvoji bližini.">
+<meta property="og:url" content="https://jobnodapp.com/">
+<meta property="og:image" content="https://jobnodapp.com/og-image.png">
+<meta property="og:locale" content="sl_SI">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"JobNod","url":"https://jobnodapp.com/","applicationCategory":"BusinessApplication","operatingSystem":"Android, iOS, splet","inLanguage":["sl","en"],"areaServed":{"@type":"Country","name":"Slovenija"},"description":"Mobilna aplikacija, ki v Sloveniji povezuje stranke z mojstri (povpraševanja in ponudbe), podjetja s kandidati za zaposlitev in študente s študentskim delom. Sporočila in obvestila na telefon. Brezplačno v testni fazi.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"sameAs":["https://jobnodapp.com/o-jobnodu.html"]}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="JobNod">
@@ -19,7 +29,7 @@ body{margin:0;font:14px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif
 img{max-width:100%}
 [hidden]{display:none!important}
 </style>
-<title>JobNod</title>
+<title>JobNod – mojstri, zaposlitve in študentsko delo</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Sans:wght@400;600;700;800&display=swap">
@@ -2723,7 +2733,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="129";
+const APP_VER="135";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod demo · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -3247,7 +3257,7 @@ async function adTick(){if(LA.busy||document.hidden)return;LA.busy=true;let chan
     /* company side */
     if(isCo()){for(const a of st.myAds.filter(x=>!x.rid))await pushAd(a);
       const rids=st.myAds.filter(a=>a.rid).map(a=>a.rid);
-      if(rids.length){const rows=await sb(`applications?ad_id=in.(${rids.join(",")})&order=created_at.asc&select=*`),by={};
+      if(rids.length){const rows=(await sb(`applications?ad_id=in.(${rids.join(",")})&order=created_at.asc&select=*`)).filter(r=>r.status!=="withdrawn"),by={};
         rows.forEach(r=>{(by[r.ad_id]=by[r.ad_id]||[]).push(r);if(!LA.seen.has("ap"+r.id)){const a=st.myAds.find(x=>x.rid===r.ad_id);
           if(!LA.first){notify("nApplicant",{x:r.user_name||"Tester",y:a?L(a.title):""},{view:"coads"});if(a)a.seenN=(a.seenN||0)+1}LA.seen.add("ap"+r.id)}});
         st.myAds.forEach(a=>{if(!a.rid)return;const list=by[a.rid]||[];a.apSt=a.apSt||{};
@@ -4861,7 +4871,7 @@ renderPeople=function(){const el=$("people");if(!el)return;const V=$("v-people")
     <select id="plSort"><option value="pro">${t("plSortPro")}</option><option value="rate">${t("plSortRate")}</option><option value="near">${t("plSortNear")}</option><option value="cheap">${t("plSortCheap")}</option></select></div><p class="plcount" id="plN"></p></div>`);
   const q=$("plQ"),c=$("plCat"),s=$("plSort");q.value=PL.q;c.value=PL.cat;s.value=PL.sort;
   q.oninput=()=>{PL.q=q.value;draw()};c.onchange=()=>{PL.cat=c.value;draw()};s.onchange=()=>{PL.sort=s.value;draw()};
-  function draw(){const nq=pkNorm(PL.q.trim());let list=PEOPLE.filter(p=>p.role==="mojster"&&p.id!=="me"&&(st.pilot===false?(!p.live||p.livePro):p.livePro)&&!isBlocked(p.id)).map(p=>({p,rt:rating(p.id),d:distP(p),pro:proBadgeKeys(p.id).includes("pro")}));
+  function draw(){const nq=pkNorm(PL.q.trim());let list=PEOPLE.filter(p=>p.role==="mojster"&&p.id!=="me"&&((st.pilot===false||st.testDemo===true)?(!p.live||p.livePro):p.livePro)&&!isBlocked(p.id)).map(p=>({p,rt:rating(p.id),d:distP(p),pro:proBadgeKeys(p.id).includes("pro")}));
     if(PL.cat)list=list.filter(x=>x.p.cats.includes(PL.cat));
     if(nq)list=list.filter(x=>pkNorm([x.p.name,x.p.loc,...x.p.cats.map(catName),...(x.p.skills||[]).map(k=>SKILLS[k]?L(SKILLS[k]):"")].join(" ")).includes(nq));
     const byR=(a,b)=>b.rt.avg-a.rt.avg||b.rt.n-a.rt.n,byD=(a,b)=>(a.d??999)-(b.d??999),byC=(a,b)=>(a.p.rate||99)-(b.p.rate||99);
@@ -6630,15 +6640,18 @@ function pcFold(sec){const h=sec.querySelector("h3");if(!h)return;const key=sec.
 /* ================= PILOT MODE: one switch hides what is not real yet (globe, other languages, prices/PRO, in-app payment, most badges, demo content, fake sign-in) ================= */
 Object.assign(LANGS.sl,{pmTitle:"🧪 Pilotni način",pmLead:"Za pilot v Sloveniji skrije: globus in tuje jezike, cenike in PRO, plačilo preko aplikacije, večino značk, demo vsebino in lažne prijave. Nič se ne izbriše.",pmOn:"Pilotni način",pmFree:"Brezplačno v pilotni fazi"});
 Object.assign(LANGS.en,{pmTitle:"🧪 Pilot mode",pmLead:"For the pilot in Slovenia it hides: the globe and other languages, prices and PRO, in-app payment, most badges, demo content and fake sign-in. Nothing is deleted.",pmOn:"Pilot mode",pmFree:"Free during the pilot"});
+/* pilot mode can be switched only by the admin; testers who switched it off get it back */
+if(!st.isAdmin&&st.pilot===false){st.pilot=true;try{save()}catch(_){}}
 const PILOT=()=>st.pilot!==false;
+const TDEMO=()=>st.pilot!==false&&st.testDemo===true;   /* tester switch: show the made-up posts inside the pilot */
 if(PILOT()){
   document.documentElement.classList.add("pilot");
-  st.noDemo=true;st.pro=false;st.coPro=false;try{save()}catch(_){}
+  st.noDemo=!TDEMO();st.pro=false;st.coPro=false;try{save()}catch(_){}
   Object.assign(LANGS.sl,{chatSafety:"Ne delite podatkov kartice v klepetu.",confirmDone:"Potrdi, da je delo opravljeno",
     lgT5:"V pilotni fazi JobNod ne obdeluje plačil. Plačilo za delo se dogovorita stranka in izvajalec neposredno.",lgR4:"Ne pošiljajte podatkov kartice v klepetu.",
     setSub:"Videz, zvoki, zasebnost, preverjanje računa, blokirani",noJobsRadius:"Tu še ni objavljenih del",moreOutside:"Ko bo kdo v tvojem radiju objavil delo, ga vidiš tukaj. Lahko pa povečaš radius.",noAdsRadius:"Tu še ni oglasov",plSortPro:"Priporočeni",widenOrCat:"Ko bo podjetje objavilo oglas, ga vidiš tukaj. Lahko pa povečaš radius.",ssPro:LANGS.sl.pmFree});
-  {const _pj=passJob;passJob=function(j,...r){if(j&&!j.live&&j.client!=="me")return false;if(j&&coords(j)&&!inSlo(coords(j)))return false;return _pj(j,...r)}}
-  {const _pa=passAd;passAd=function(a,...r){if(a&&!a.live&&a.co!=="me")return false;if(a&&TOWNS[a.loc]&&!inSlo(TOWNS[a.loc]))return false;return _pa(a,...r)}}
+  {const _pj=passJob;passJob=function(j,...r){if(j&&!j.live&&j.client!=="me"&&!TDEMO())return false;if(j&&coords(j)&&!inSlo(coords(j)))return false;return _pj(j,...r)}}
+  {const _pa=passAd;passAd=function(a,...r){if(a&&!a.live&&a.co!=="me"&&!TDEMO())return false;if(a&&TOWNS[a.loc]&&!inSlo(TOWNS[a.loc]))return false;return _pa(a,...r)}}
   if(!st.removedMy1){st.removedMy1=true;st.plMy1=true}
   {const _om=openMap;openMap=function(v,...r){return _om("local",...r)}}
   try{brUpd()}catch(_){}
@@ -6650,7 +6663,7 @@ html.pilot #sheet [data-act="pay"],html.pilot .bdg:not(.ver),html.pilot .vrow:ha
 html.pilot .demo-note,html.pilot .empty p:has(a[href*="mojedelo"]),html.pilot .sso,html.pilot .ssobtn,html.pilot #profile section:has(.sso){display:none!important}
 #plCard .tog{margin-top:6px}`;document.head.appendChild(css)}
 /* the switch, at the bottom of Nastavitve */
-{const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{const sc=$("setCard"),inn=sc&&(sc.querySelector(".setin")||sc);if(inn&&!$("plCard")){
+{const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{const sc=$("setCard"),inn=sc&&(sc.querySelector(".setin")||sc);if(inn&&!$("plCard")&&st.isAdmin){
   const dz=inn.querySelector(":scope>.danger-zone");const h=`<div class="pcard" id="plCard"><h3 style="margin:0 0 4px">${t("pmTitle")}</h3><p class="hint" style="margin:0 0 6px">${t("pmLead")}</p>
    <label class="tog"><span><b>${t("pmOn")}</b></span><input type="checkbox" role="switch" id="plSw"${PILOT()?" checked":""}><i aria-hidden="true"></i></label></div>`;
   if(dz)dz.insertAdjacentHTML("beforebegin",h);else inn.insertAdjacentHTML("beforeend",h);
@@ -6660,13 +6673,21 @@ html.pilot .demo-note,html.pilot .empty p:has(a[href*="mojedelo"]),html.pilot .s
 Object.assign(LANGS.sl,{pmNoCos:"Tu še ni podjetij z oglasi. Ko bo podjetje objavilo oglas, ga vidiš tukaj."});
 Object.assign(LANGS.en,{pmNoCos:"No companies with ads yet. When a company posts an ad, you'll see it here."});
 {const css=document.createElement("style");css.textContent=`html.pilot .bico span:not(.ver){display:none!important}`;document.head.appendChild(css)}
-{const _rc=renderCos;renderCos=function(...r){const x=_rc(...r);try{if(!PILOT())return x;const el=$("cos");if(!el)return x;
+{const _rc=renderCos;renderCos=function(...r){const x=_rc(...r);try{if(!PILOT()||TDEMO())return x;const el=$("cos");if(!el)return x;
   const by={};ADS.filter(a=>a.live&&!a.closed&&(st.hireSec==="all"||a.sec===st.hireSec)).forEach(a=>{(by[a.co]=by[a.co]||[]).push(a)});
   const list=Object.keys(by).map(id=>({c:CO_MAP.get(id)||{id,name:"Podjetje",sec:by[id][0].sec,loc:by[id][0].loc},n:by[id].length})).filter(({c})=>!TOWNS[c.loc]||inSlo(TOWNS[c.loc])).map(o=>Object.assign(o,{d:distT(o.c.loc)})).sort((a,b)=>(a.d??0)-(b.d??0));
   el.innerHTML=list.length?list.map(({c,d,n})=>`<button class="prow" data-co="${esc(c.id)}">${coAv(c,"md")}<div style="min-width:0"><h4>${esc(c.name)}</h4><p>${esc(secName(c.sec))} · ${esc(c.loc||"")}${d!=null?" · "+fkm(d):""}</p></div>
    <div class="r" style="font-size:15px">${num(n)}<small>${pl(n,["prosto mesto","prosti mesti","prosta mesta","prostih mest"],["opening","openings"])}</small></div></button>`).join("")
    :`<p class="hint" style="text-align:center;padding:24px 8px">${t("pmNoCos")}</p>`;
   el.querySelectorAll("[data-co]").forEach(b=>b.onclick=()=>openCompany(b.dataset.co))}catch(e){console.warn("pilot cos",e)}return x}}
+/* "Demo vsebina" switch for everyone (testers too) */
+Object.assign(LANGS.sl,{tdTitle:"🎭 Demo vsebina",tdLead:"Prikaže izmišljene objave, podjetja in mojstre, da vidiš, kako aplikacija deluje, ko je polna. Prave objave ostanejo, demo jih samo dopolni.",tdOn:"Prikaži demo vsebino"});
+Object.assign(LANGS.en,{tdTitle:"🎭 Demo content",tdLead:"Shows made-up posts, companies and pros so you can see how the app works when it's full. Real posts stay; demo only adds to them.",tdOn:"Show demo content"});
+{const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{if(PILOT()){const sc=$("setCard"),inn=sc&&(sc.querySelector(".setin")||sc);if(inn&&!$("tdCard")){
+  const h=`<div class="pcard" id="tdCard"><h3 style="margin:0 0 4px">${t("tdTitle")}</h3><p class="hint" style="margin:0 0 6px">${t("tdLead")}</p>
+   <label class="tog"><span><b>${t("tdOn")}</b></span><input type="checkbox" role="switch" id="tdSw"${TDEMO()?" checked":""}><i aria-hidden="true"></i></label></div>`;
+  const fd=$("fdCard");if(fd)fd.insertAdjacentHTML("afterend",h);else inn.insertAdjacentHTML("beforeend",h);
+  $("tdSw").onchange=e=>{st.testDemo=e.target.checked;st.noDemo=!st.testDemo;save();setTimeout(()=>location.reload(),150)}}}}catch(_){}return x}}
 
 /* ================= TIDY 2: SL + EN only (choice in Nastavitve), profile button by the bell, map = Slovenia only, "Moja" with folding termini + objave ================= */
 Object.assign(LANGS.sl,{lgTitle2:"🌐 Jezik",mfAg:"📅 Prihajajoči termini",mfPo:"📝 Moje objave",hdrProf:"Moj profil"});
@@ -6700,7 +6721,7 @@ openLang=function(){const nx=lang==="sl"?"en":"sl";setLang(nx)};
 /* map: only places inside Slovenia, and in the pilot only real (live) items */
 function inSlo(ll){if(!ll)return false;const y=ll[0],x=ll[1];let ins=false;for(let i=0,j=SLO.length-1;i<SLO.length;j=i++){const yi=SLO[i][0],xi=SLO[i][1],yj=SLO[j][0],xj=SLO[j][1];
   if(((yi>y)!==(yj>y))&&(x<(xj-xi)*(y-yi)/(yj-yi)+xi))ins=!ins}return ins}
-{const _mi=mapItems;mapItems=function(...r){const list=_mi(...r);const pil=typeof PILOT==="function"&&PILOT();
+{const _mi=mapItems;mapItems=function(...r){const list=_mi(...r);const pil=typeof PILOT==="function"&&PILOT()&&st.testDemo!==true;
   return list.filter(it=>{if(!inSlo(it.ll))return false;if(!pil)return true;const o=jobById(it.id)||ADS.find(a=>a.id===it.id)||STUD.find(a=>a.id===it.id)||person(it.id);return !!(o&&(o.live||o.livePro))})}}
 /* "Moja": Moja dela on top, then two folding buttons */
 const MF={po:-1};
@@ -6921,6 +6942,7 @@ function jaCycle(){const f=$("jaCard");if(!f)return false;const y=$("jaYes");
   setTimeout(()=>{if(f.isConnected)f.classList.add("jston")},900);
   setTimeout(()=>{if(!f.isConnected)return;if(y){y.classList.remove("jpress");void y.offsetWidth;y.classList.add("jpress")}f.classList.add("jfly")},1500);
   setTimeout(()=>{if(f.isConnected)jaRot((JA.rot+1)%3)},2150);return true}
+Object.assign(LANGS.sl,{jlAbout:"Kaj je JobNod? Več o aplikaciji →",jlAboutS:"O JobNodu"});Object.assign(LANGS.en,{jlAbout:"What is JobNod? Learn more →",jlAboutS:"About JobNod"});
 function jaGate(){if(jaIsIn()){const g=$("jaGate");if(g)g.remove();jaClose();return}
   let g=$("jaGate");if(!g){g=document.createElement("div");g.id="jaGate";document.body.appendChild(g)}
   const logo=document.querySelector(".logo")?document.querySelector(".logo").outerHTML:"";
@@ -6929,14 +6951,14 @@ function jaGate(){if(jaIsIn()){const g=$("jaGate");if(g)g.remove();jaClose();ret
   g.innerHTML=`<div class="jtop"><div class="jw"><div class="jbrand">${logo}<span>Job<b>Nod</b></span></div>
     <div class="jtopr"><button type="button" class="ghost jlg" id="jaLg">${lang==="sl"?"EN":"SL"}</button><button type="button" class="primary jsign" id="jaSign">${t("jlSign")}</button></div></div></div>
    <main class="jw"><section class="jhero"><div><span class="jpill">🧪 ${t("jlPill")}</span><h1>${t("jlH").replace(/(dlani|fingertips)/,"<em>$1</em>")}</h1><div class="jchips">${modes.map(([k,a])=>`<span><i>${ic(k)}</i>${t(a)}</span>`).join("")}</div><p class="jsub">${t("jlSub")}</p>
-     <div class="jcta"><button type="button" class="primary jget" id="jaGet">⬇ ${t("jlGet")}</button><button type="button" class="ghost" id="jaSign2">${t("jlSign")}</button></div><p class="jfree">${t("jlFree")}</p></div>
+     <div class="jcta"><button type="button" class="primary jget" id="jaGet">⬇ ${t("jlGet")}</button><button type="button" class="ghost" id="jaSign2">${t("jlSign")}</button></div><p class="jfree">${t("jlFree")}</p><p class="jfree"><a href="o-jobnodu.html" class="jabout" style="color:var(--accent);font-weight:700;text-decoration:none">${t("jlAbout")}</a></p></div>
     <div class="jphone" aria-hidden="true"><div class="jscreen"><div class="jseg"><span class="on">${t("modePro")}</span><span>${t("modeZap")}</span><span>${t("modeStud").split(" ")[0]}</span></div>
      <div class="jstack"><div class="jcard jback" id="jaCard2"></div><div class="jcard" id="jaCard"></div></div>
      <div class="jbtns"><i class="n">✕</i><i class="y" id="jaYes">✓</i></div></div></div></div></section>
    <section class="jsec"><div class="jmodes">${modes.map(([k,a,b])=>`<div class="jmode"><span class="ci">${ic(k)}</span><div><h3>${t(a)}</h3><p>${t(b)}</p></div></div>`).join("")}</div></section>
    <section class="jsec"><h2>${t("jlHow")}</h2><div class="jsteps"><div class="jstep"><div><b>${t("jlS1")}</b><span>${t("jlS1d")}</span></div></div><div class="jstep"><div><b>${t("jlS2")}</b><span>${t("jlS2d")}</span></div></div><div class="jstep"><div><b>${t("jlS3")}</b><span>${t("jlS3d")}</span></div></div></div></section>
    <div class="jband jget"><h2>${t("jlGet")}</h2><button type="button" id="jaGet2">⬇ ${t("jlGet")}</button></div></main>
-   <div class="jfoot jw"><a data-lg="terms">${t("lgTerms")}</a><a data-lg="privacy">${t("lgPrivacy")}</a><span>${JN_CONTACT||""}</span><span>© 2026 JobNod · ${t("jlRights")}</span></div>`;
+   <div class="jfoot jw"><a href="o-jobnodu.html">${t("jlAboutS")}</a><a data-lg="terms">${t("lgTerms")}</a><a data-lg="privacy">${t("lgPrivacy")}</a><span>${JN_CONTACT||""}</span><span>© 2026 JobNod · ${t("jlRights")}</span></div>`;
   jaRot(0);clearInterval(window.jaRotT);if(!matchMedia("(prefers-reduced-motion: reduce)").matches){window.jaRotT=setInterval(()=>{if(!jaCycle())clearInterval(window.jaRotT)},3300)}else{window.jaRotT=setInterval(()=>{if(!$("jaCard"))clearInterval(window.jaRotT);else jaRot((JA.rot+1)%3)},3300)}
   $("jaLg").onclick=()=>{try{setLang(lang==="sl"?"en":"sl")}catch(_){}jaGate()};
   ["jaSign","jaSign2"].forEach(id=>$(id).onclick=jaLogin);["jaGet","jaGet2"].forEach(id=>$(id).onclick=jaInstall);
@@ -7131,6 +7153,160 @@ if(puRoute(location.href))history.replaceState(null,"",location.pathname+locatio
 if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{const m=e.data||{};
   if(m.type==="jn-open"&&m.url)puRoute(m.url);
   if(m.type==="jn-push"){try{dmSync()}catch(_){}}});
+
+/* ================= FEED (v130): a scrolling list instead of swiping (switch back in Nastavitve) ================= */
+Object.assign(LANGS.sl,{fdTake:"✓ Prevzamem",fdApply:"✓ Prijavim se",fdSkip:"Ne zanima",fdTaken:"✓ Prevzeto",fdApplied:"✓ Prijavljen",fdHidden:"Skrito: {n}",fdShow:"Pokaži skrite",
+  fdAll:"Vse si pregledal",fdAllP:"Ko bo kdo objavil kaj novega, se pokaže tukaj.",fdTitle:"📜 Prikaz",fdList:"Seznam",fdSwipe:"Swipe (kartice)",fdLead:"Seznam: drsiš navzdol in tapneš gumb. Swipe: kartice povlečeš levo ali desno."});
+Object.assign(LANGS.en,{fdTake:"✓ I'll take it",fdApply:"✓ Apply",fdSkip:"Not interested",fdTaken:"✓ Taken",fdApplied:"✓ Applied",fdHidden:"Hidden: {n}",fdShow:"Show hidden",
+  fdAll:"You've seen everything",fdAllP:"When someone posts something new, it appears here.",fdTitle:"📜 Layout",fdList:"List",fdSwipe:"Swipe (cards)",fdLead:"List: scroll down and tap a button. Swipe: drag cards left or right."});
+const FEED=()=>st.feed!==false;
+if(!Array.isArray(st.fhide))st.fhide=[];
+document.documentElement.classList.toggle("feedon",FEED());
+{const css=document.createElement("style");css.textContent=`
+html.feedon #v-swipe>.actions,html.feedon #v-hire>.actions,html.feedon #v-stud>.actions{display:none!important}
+.stack.feed{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;gap:14px;padding:2px 2px 24px}
+.stack.feed>.card{position:relative;inset:auto;flex:none;height:auto;min-height:270px;cursor:pointer;touch-action:pan-y;user-select:auto;transform:none!important;opacity:1!important}
+.stack.feed>.card .stamp{display:none!important}
+.stack.feed>.card>.photo{position:absolute;inset:0}
+.stack.feed>.card .photo>svg{display:block;width:64px;height:64px;position:absolute;top:58px;left:50%;transform:translateX(-50%);opacity:.95}
+.stack.feed>.card>.info{padding-bottom:12px}
+.stack.feed>.card .info h2{font-size:22px;line-height:1.15}
+.stack.feed>.card .info .desc{display:-webkit-box!important;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fdact{position:relative;z-index:2;display:flex;gap:10px;padding:0 16px 16px}
+.fdact button{flex:1;margin:0;border-radius:999px;padding:12px 10px;font-weight:800;font-size:15px;border:0;cursor:pointer}
+.fdact .fno{background:rgba(255,255,255,.18);color:#fff;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.fdact .fyes{background:linear-gradient(135deg,#FF9F43,#FF5E3A 55%,#E5484D);color:#fff;box-shadow:0 6px 18px rgba(255,94,58,.35)}
+.fdact .fyes[disabled]{background:rgba(16,185,129,.9);box-shadow:none;cursor:default}
+.fdend{text-align:center;padding:18px 8px 8px;color:var(--muted)}.fdend h3{margin:0 0 4px;color:var(--ink)}.fdend button{margin-top:10px}
+#fdCard .sortseg{display:flex;width:100%;margin:8px 0 2px}#fdCard .sortseg button{flex:1;padding:9px 8px;font-size:14px}`;document.head.appendChild(css)}
+const FD={};
+function fdBuild(kind){
+  const cfg={j:{stack:"stack",list:()=>deckJ(),card:x=>jobCard(x),dec:(x,r)=>decide(x,r),done:x=>st.taken.includes(x.id),yes:"fdTake",ok:"fdTaken",tap:(x,tg)=>{const w=tg.closest("[data-person]");if(w)openProfile(w.dataset.person);else openJobDetail(x.id)}},
+    a:{stack:"stackA",list:()=>deckA(),card:x=>adCard(x),dec:(x,r)=>decideA(x,r),done:x=>st.applied.some(y=>y.id===x.id),yes:"fdApply",ok:"fdApplied",tap:(x,tg)=>{const w=tg.closest("[data-co]");if(w)openCompany(w.dataset.co);else openAd(x.id)}},
+    s:{stack:"stackS",list:()=>deckS(),card:x=>studCard(x),dec:(x,r)=>decideS(x,r),done:x=>st.applied.some(y=>y.id===x.id),yes:"fdApply",ok:"fdApplied",tap:(x,tg)=>{const w=tg.closest("[data-co]");if(w)openCompany(w.dataset.co);else openAd(x.id)}}}[kind];
+  const stack=$(cfg.stack);if(!stack)return;
+  if(!FEED()){stack.classList.remove("feed");return}
+  const all=cfg.list();if(!all.length){stack.classList.remove("feed");return}   /* the original empty state stays */
+  const keep=stack.classList.contains("feed")?stack.scrollTop:0;
+  const hid=new Set(st.fhide),list=all.filter(x=>!hid.has(x.id)),nh=all.length-list.length;
+  stack.classList.add("feed");
+  stack.innerHTML=list.map(x=>{const d=cfg.done(x);return `<article class="card" data-id="${esc(x.id)}">${cfg.card(x)}<div class="fdact"><button type="button" class="fno" data-fno>${t("fdSkip")}</button><button type="button" class="fyes" data-fyes${d?" disabled":""}>${t(d?cfg.ok:cfg.yes)}</button></div></article>`}).join("")
+    +(list.length?"":`<div class="fdend"><h3>${t("fdAll")}</h3><p>${t("fdAllP")}</p></div>`)
+    +(nh?`<div class="fdend"><small>${t("fdHidden",{n:nh})}</small><br><button type="button" class="ghost" data-fshow>${t("fdShow")}</button></div>`:"");
+  const byId=id=>all.find(x=>x.id===id);
+  stack.onclick=e=>{const tg=e.target;
+    if(tg.closest("[data-fshow]")){const ids=new Set(all.map(x=>x.id));st.fhide=st.fhide.filter(id=>!ids.has(id));save();fdBuild(kind);return}
+    const card=tg.closest("article.card");if(!card)return;const x=byId(card.dataset.id);if(!x)return;
+    if(tg.closest("[data-fno]")){st.fhide.push(x.id);st.fhide=st.fhide.slice(-800);save();card.style.transition="opacity .2s,transform .2s";card.style.opacity="0";card.style.transform="translateX(-30px)";setTimeout(()=>fdBuild(kind),200);return}
+    if(tg.closest("[data-fyes]")){if(cfg.done(x))return;cfg.dec(x,true);setTimeout(()=>fdBuild(kind),30);return}
+    cfg.tap(x,tg)};
+  stack.scrollTop=keep}
+{const _r=render;render=function(...a){const x=_r(...a);try{fdBuild("j")}catch(e){console.warn("feed j",e)}return x}}
+{const _r=renderHire;renderHire=function(...a){const x=_r(...a);try{fdBuild("a")}catch(e){console.warn("feed a",e)}return x}}
+{const _r=renderStud;renderStud=function(...a){const x=_r(...a);try{fdBuild("s")}catch(e){console.warn("feed s",e)}return x}}
+/* the choice in Nastavitve */
+{const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{const sc=$("setCard"),inn=sc&&(sc.querySelector(".setin")||sc);if(inn&&!$("fdCard")){
+  const h=`<div class="pcard" id="fdCard"><div class="h3" style="margin-top:0">${t("fdTitle")}</div><p class="hint" style="margin:0 0 4px">${t("fdLead")}</p><div class="sortseg" role="group">${[["list","fdList"],["swipe","fdSwipe"]].map(([k,n])=>`<button type="button" data-fd="${k}" aria-pressed="${(k==="list")===FEED()}">${t(n)}</button>`).join("")}</div></div>`;
+  const lg=$("lgCard");if(lg)lg.insertAdjacentHTML("afterend",h);else inn.insertAdjacentHTML("afterbegin",h);
+  $("fdCard").querySelectorAll("[data-fd]").forEach(b=>b.onclick=()=>{st.feed=b.dataset.fd==="list";save();document.documentElement.classList.toggle("feedon",FEED());
+    $("fdCard").querySelectorAll("[data-fd]").forEach(z=>z.setAttribute("aria-pressed",String((z.dataset.fd==="list")===FEED())));try{render();renderHire();renderStud()}catch(_){}})}}catch(e){console.warn("fd card",e)}return x}}
+try{render();renderHire();renderStud()}catch(_){}
+
+/* ================= SMART INSTALL + VISIT COUNTER (v130) ================= */
+Object.assign(LANGS.sl,{
+  inT:"Namesti JobNod",inGo:"Odpiram v Chromu …",inGoI:"Odpiram v Safariju …",
+  inInApp:"Odpri to stran v brskalniku, da lahko namestiš aplikacijo:",inInAppA:"Tapni <b>⋮</b> ali <b>⋯</b> zgoraj desno → <b>Odpri v Chromu</b> (ali »Odpri v brskalniku«).",inInAppI:"Tapni <b>⋯</b> → <b>Odpri v Safariju</b> (ali »Odpri v brskalniku«).",
+  inAnd1:"Tapni <b>⋮</b> (zgoraj desno v Chromu).",inAnd2:"Izberi <b>Namesti aplikacijo</b> (ali »Dodaj na začetni zaslon« → <b>Namesti</b>).",inAnd3:"Potrdi z <b>Namesti</b>. JobNod se pojavi med aplikacijami.",
+  inIos1n:"Spodaj v vrstici z naslovom tapni <span class=\"inico\">≡</span> (levo od jobnodapp.com).",inIos1o:"Spodaj tapni <b>Deli</b> <span class=\"inico\">□↑</span>.",inIos2n:"Tapni <b>Deli</b> <span class=\"inico\">□↑</span> (če ga ni, je pod »Več«).",
+  inIos3:"Podrsaj in tapni <b>Dodaj na začetni zaslon</b>, nato <b>Dodaj</b>.",inIos4:"JobNod odpri <b>z nove ikone</b> na začetnem zaslonu.",inOk:"Razumem",inHere:"Tukaj",
+  stTitle:"📊 Statistika (samo admin)",stVisits:"Obiski strani",stToday:"danes",st7:"7 dni",st30:"30 dni",stAll:"skupaj",stInstClick:"Klik »Prenesi«",stInst:"Namestitve",stOpen:"Odprtja aplikacije",
+  stMembers:"Člani",stNew7:"novi v 7 dneh",stSrc:"Od kod (7 dni)",stPlat:"Naprave (7 dni)",stRefresh:"Osveži",stNone:"Ni podatkov. Ali je SQL v130 zagnan?",
+  lgQ2:LANGS.sl.lgQ2+" Obiske strani štejemo anonimno, brez piškotkov in brez oznake naprave: le dogodek (npr. obisk ali namestitev), vir (npr. Facebook) in vrsto naprave."});
+Object.assign(LANGS.en,{
+  inT:"Install JobNod",inGo:"Opening in Chrome …",inGoI:"Opening in Safari …",
+  inInApp:"Open this page in a browser to install the app:",inInAppA:"Tap <b>⋮</b> or <b>⋯</b> top right → <b>Open in Chrome</b> (or “Open in browser”).",inInAppI:"Tap <b>⋯</b> → <b>Open in Safari</b> (or “Open in browser”).",
+  inAnd1:"Tap <b>⋮</b> (top right in Chrome).",inAnd2:"Choose <b>Install app</b> (or “Add to Home screen” → <b>Install</b>).",inAnd3:"Confirm with <b>Install</b>. JobNod appears among your apps.",
+  inIos1n:"In the address bar at the bottom tap <span class=\"inico\">≡</span> (left of jobnodapp.com).",inIos1o:"At the bottom tap <b>Share</b> <span class=\"inico\">□↑</span>.",inIos2n:"Tap <b>Share</b> <span class=\"inico\">□↑</span> (if missing, it's under “More”).",
+  inIos3:"Scroll and tap <b>Add to Home Screen</b>, then <b>Add</b>.",inIos4:"Open JobNod <b>from the new icon</b> on your home screen.",inOk:"Got it",inHere:"Here",
+  stTitle:"📊 Statistics (admin only)",stVisits:"Page visits",stToday:"today",st7:"7 days",st30:"30 days",stAll:"total",stInstClick:"“Download” clicks",stInst:"Installs",stOpen:"App opens",
+  stMembers:"Members",stNew7:"new in 7 days",stSrc:"Sources (7 days)",stPlat:"Devices (7 days)",stRefresh:"Refresh",stNone:"No data. Has SQL v130 been run?",
+  lgQ2:LANGS.en.lgQ2+" We count page visits anonymously, without cookies or a device ID: only the event (e.g. visit or install), the source (e.g. Facebook) and the device type."});
+const IN={ua:navigator.userAgent||""};
+IN.ios=/iPhone|iPad|iPod/.test(IN.ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+IN.and=/Android/i.test(IN.ua);
+IN.inapp=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Messenger|MessengerLite|Line\/|Snapchat|TikTok|musical_ly|LinkedInApp|Twitter|GSA\/|; wv\)/i.test(IN.ua);
+IN.iosMaj=(IN.ua.match(/OS (\d+)_/)||[])[1]|0;
+IN.plat=IN.ios?"ios":IN.and?"android":"pc";
+IN.src=(()=>{try{const q=new URLSearchParams(location.search);const s=q.get("src")||q.get("utm_source");if(s)return s.toLowerCase().slice(0,30);
+  if(/FBAN|FBAV|FB_IAB|FBIOS|Messenger/i.test(IN.ua))return "facebook";if(/Instagram/i.test(IN.ua))return "instagram";
+  const r=document.referrer?new URL(document.referrer).hostname.replace(/^www\.|^l\.|^lm\.|^m\./,""):"";if(!r||r===location.hostname)return "direct";
+  if(/facebook|fb\.com/.test(r))return "facebook";if(/instagram/.test(r))return "instagram";if(/google/.test(r))return "google";if(/whatsapp/.test(r))return "whatsapp";return r.slice(0,30)}catch(_){return "direct"}})();
+const inStand=()=>typeof jaStandalone==="function"?jaStandalone():matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+/* count an event: no cookie, no device id */
+function inLog(ev){try{fetch(SB_URL+"/rest/v1/rpc/jn_visit",{method:"POST",keepalive:true,headers:{apikey:SB_KEY,"Content-Type":"application/json"},
+  body:JSON.stringify({p_ev:ev,p_src:IN.src,p_plat:IN.plat,p_sa:!!inStand(),p_member:!!(typeof jaIsIn==="function"&&jaIsIn())})}).catch(()=>{})}catch(_){}}
+if(!/localhost|127\.0\.0\.1/.test(location.hostname)||window.__inLogTest)setTimeout(()=>inLog(inStand()?"open_app":"visit"),1200);
+addEventListener("appinstalled",()=>{inLog("installed");try{toast("✅ JobNod nameščen")}catch(_){}});
+if(inStand()&&!st.instLogged){st.instLogged=true;try{save()}catch(_){}setTimeout(()=>inLog("first_open"),2000)}
+/* the guide */
+{const css=document.createElement("style");css.textContent=`
+#inGuide{position:fixed;inset:0;z-index:10003;background:rgba(10,10,20,.62);display:flex;align-items:flex-end;justify-content:center}
+#inGuide .ing{background:var(--card,#fff);color:var(--ink);width:100%;max-width:480px;border-radius:26px 26px 0 0;padding:22px 20px calc(110px + env(safe-area-inset-bottom,0px));box-shadow:0 -10px 40px rgba(0,0,0,.25)}
+#inGuide h2{margin:0 0 12px;font-size:21px}#inGuide ol{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px;counter-reset:s}
+#inGuide li{display:flex;gap:12px;align-items:flex-start;font-size:16px;line-height:1.35}#inGuide li:before{counter-increment:s;content:counter(s);flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;color:#fff;background:linear-gradient(135deg,#FF9F43,#FF5E3A 55%,#E5484D)}
+#inGuide .inico{display:inline-block;padding:0 6px;border-radius:7px;background:var(--soft,#eee);font-weight:800}
+#inGuide button.primary{width:100%;margin-top:16px}
+#inGuide .inarrow{position:fixed;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;color:#FF5E3A;font-weight:900;font-size:15px;pointer-events:none}
+#inGuide .inarrow i{font-style:normal;font-size:44px;line-height:1;animation:inb 1s ease-in-out infinite}@keyframes inb{0%,100%{transform:translateY(0)}50%{transform:translateY(10px)}}
+@media (prefers-reduced-motion:reduce){#inGuide .inarrow i{animation:none}}`;document.head.appendChild(css)}
+function inGuide(title,steps,arrowLeft){const old=$("inGuide");if(old)old.remove();const g=document.createElement("div");g.id="inGuide";g.setAttribute("role","dialog");g.setAttribute("aria-modal","true");
+  g.innerHTML=`<div class="ing"><h2>${title}</h2><ol>${steps.map(s=>`<li><span>${s}</span></li>`).join("")}</ol><button type="button" class="primary" id="inOk">${t("inOk")}</button></div>${arrowLeft?`<div class="inarrow" style="left:${arrowLeft}">${t("inHere")}<i>⬇</i></div>`:""}`;
+  document.body.appendChild(g);const close=()=>g.remove();$("inOk").onclick=close;g.onclick=e=>{if(e.target===g)close()}}
+jaInstall=function(){try{inLog("install_click")}catch(_){}
+  if(inStand()){toast(t("jlInstalled"));return}
+  /* inside Facebook / Messenger / Instagram: jump to the real browser */
+  if(IN.inapp){const url=location.origin+"/?src="+encodeURIComponent(IN.src);
+    if(IN.and){toast(t("inGo"));location.href="intent://"+location.host+"/?src="+encodeURIComponent(IN.src)+"#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url="+encodeURIComponent(url)+";end";
+      setTimeout(()=>{if(!document.hidden)inGuide(t("inT"),[t("inInApp"),t("inInAppA")])},1800);return}
+    if(IN.ios){toast(t("inGoI"));location.href="x-safari-"+url;setTimeout(()=>{if(!document.hidden)inGuide(t("inT"),[t("inInApp"),t("inInAppI")])},1800);return}}
+  /* Android Chrome: the real one-tap install */
+  if(typeof jaBIP!=="undefined"&&jaBIP){const p=jaBIP;jaBIP=null;p.prompt();p.userChoice&&p.userChoice.then(c=>{if(c&&c.outcome==="accepted")inLog("install_accept")}).finally(()=>document.documentElement.classList.remove("jacaninst"));return}
+  if(IN.ios){const nw=IN.iosMaj>=26;inGuide(t("inT"),nw?[t("inIos1n"),t("inIos2n"),t("inIos3"),t("inIos4")]:[t("inIos1o"),t("inIos3"),t("inIos4")],nw?"30%":"50%");return}
+  if(IN.and){inGuide(t("inT"),[t("inAnd1"),t("inAnd2"),t("inAnd3")]);return}
+  inGuide(t("inT"),[t("jlPc")||"Na računalniku: v Chromu ali Edgu klikni ikono za namestitev v naslovni vrstici.",t("jlAnd"),t("jlIos")])};
+/* the start page was drawn before this module: point its buttons at the new installer */
+{const rebind=()=>["jaGet","jaGet2"].forEach(id=>{const b=$(id);if(b)b.onclick=jaInstall});rebind();
+  const _g=jaGate;jaGate=function(...a){const x=_g(...a);rebind();return x}}
+/* admin statistics in Nastavitve */
+async function stLoad(){const c=$("stCard");if(!c)return;const box=c.querySelector(".stbox");box.innerHTML=`<p class="hint">…</p>`;
+  try{const r=await sb("rpc/jn_stats",{method:"POST",body:{}});const s=Array.isArray(r)?r[0]:r;if(!s||!s.visits){box.innerHTML=`<p class="hint">${t("stNone")}</p>`;return}
+    const v=s.visits,row=(lab,o)=>`<div class="strow"><b>${lab}</b><span>${num(o.d||0)}</span><span>${num(o.w||0)}</span><span>${num(o.m||0)}</span><span>${num(o.t||0)}</span></div>`;
+    const list=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span class="stchip">${esc(({direct:lang==="sl"?"neposredno":"direct",ios:"iPhone",android:"Android",pc:lang==="sl"?"računalnik":"computer"})[k]||k)} <b>${num(n)}</b></span>`).join("")||"–";
+    box.innerHTML=`<div class="strow sth"><b></b><span>${t("stToday")}</span><span>${t("st7")}</span><span>${t("st30")}</span><span>${t("stAll")}</span></div>
+     ${row(t("stVisits"),v)}${row(t("stInstClick"),s.clicks||{})}${row(t("stInst"),s.installs||{})}${row(t("stOpen"),s.opens||{})}
+     <p class="stp"><b>${t("stMembers")}:</b> ${num(s.members||0)} · ${t("stNew7")}: ${num(s.members7||0)}</p>
+     <p class="stp"><b>${t("stSrc")}:</b><br>${list(s.src)}</p><p class="stp"><b>${t("stPlat")}:</b><br>${list(s.plat)}</p>`}
+  catch(e){console.warn("stats",e);box.innerHTML=`<p class="hint">${t("stNone")}</p>`}}
+{const css=document.createElement("style");css.textContent=`#stCard .strow{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:4px;padding:6px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.08));font-size:14px}
+#stCard .strow span{text-align:right;font-variant-numeric:tabular-nums}#stCard .sth{color:var(--muted);font-size:12px}#stCard .stp{margin:10px 0 0;font-size:14px;line-height:1.7}
+#stCard .stchip{display:inline-block;margin:2px 4px 2px 0;padding:2px 9px;border-radius:999px;background:var(--soft);font-size:13px}#stCard .sthead{display:flex;align-items:center;justify-content:space-between;gap:8px}#stCard .sthead button{margin:0;padding:6px 12px;font-size:13px}`;document.head.appendChild(css)}
+{const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{if(st.isAdmin){const sc=$("setCard"),inn=sc&&(sc.querySelector(".setin")||sc);if(inn&&!$("stCard")){
+  inn.insertAdjacentHTML("afterbegin",`<div class="pcard" id="stCard"><div class="sthead"><div class="h3" style="margin:0">${t("stTitle")}</div><button type="button" class="ghost" id="stRef">${t("stRefresh")}</button></div><div class="stbox"></div></div>`);
+  $("stRef").onclick=stLoad;stLoad()}}}catch(e){console.warn("st card",e)}return x}}
+
+/* ================= WITHDRAW AN APPLICATION (v134): really withdraws it, the company no longer sees it; tap twice to confirm ================= */
+Object.assign(LANGS.sl,{wdSure:"Res umakni?",wdDone:"Prijava umaknjena",wdFail:"⚠️ Prijave ni bilo mogoče umakniti. Poskusi znova."});
+Object.assign(LANGS.en,{wdSure:"Really withdraw?",wdDone:"Application withdrawn",wdFail:"⚠️ Couldn't withdraw the application. Please try again."});
+document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.closest("[data-wd]");if(!b)return;
+  e.preventDefault();e.stopImmediatePropagation();
+  if(b.dataset.wdArm!=="1"){b.dataset.wdArm="1";b.dataset.wdTxt=b.textContent;b.textContent=t("wdSure");b.classList.add("wdarm");
+    setTimeout(()=>{if(b.isConnected&&b.dataset.wdArm==="1"){b.dataset.wdArm="";b.textContent=b.dataset.wdTxt;b.classList.remove("wdarm")}},4000);return}
+  const id=b.dataset.wd,x=st.applied.find(y=>y.id===id);b.disabled=true;
+  if(x&&x.rid){try{await sb(`applications?id=eq.${encodeURIComponent(x.rid)}`,{method:"PATCH",body:{status:"withdrawn"}})}
+    catch(err){console.warn("withdraw",err);b.disabled=false;b.dataset.wdArm="";b.textContent=b.dataset.wdTxt;b.classList.remove("wdarm");toast(t("wdFail"));return}}
+  st.applied=st.applied.filter(y=>y.id!==id);save();toast(t("wdDone"));
+  try{renderApps()}catch(_){}try{renderHire()}catch(_){}try{renderStud()}catch(_){}},true);
+{const css=document.createElement("style");css.textContent=`[data-wd].wdarm{background:#E5484D!important;color:#fff!important;border-color:#E5484D!important}`;document.head.appendChild(css)}
 
 function goHome(){closeSheet();$("onb").hidden=false;$("onb").scrollTop=0;const f=$("onb").querySelector(".choice");if(f)f.focus({preventScroll:true})}
 $("homeBtn").onclick=goHome;

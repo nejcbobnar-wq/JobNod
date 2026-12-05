@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>O JobNodu – mojstri, zaposlitve in študentsko delo v Sloveniji</title>
+<meta name="description" content="JobNod je mobilna aplikacija, ki v Sloveniji na enem mestu povezuje stranke z mojstri, podjetja s kandidati za zaposlitev in študente s študentskim delom. Brezplačno v testni fazi.">
+<link rel="canonical" href="https://jobnodapp.com/o-jobnodu.html">
+<meta name="theme-color" content="#FF5E3A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JobNod">
+<meta property="og:title" content="O JobNodu – delo na dlani">
+<meta property="og:description" content="Mojster za popravilo, nova služba ali študentsko delo – na enem mestu, v tvoji bližini. Brezplačno v testni fazi.">
+<meta property="og:url" content="https://jobnodapp.com/o-jobnodu.html">
+<meta property="og:image" content="https://jobnodapp.com/og-image.png">
+<meta property="og:locale" content="sl_SI">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#F4F2F7;--surface:#fff;--soft:#ECE9F1;--ink:#16141C;--muted:#6B6675;--line:#E2DEE8;--accent:#FF5E3A;--grad:linear-gradient(135deg,#FF9A3C,#FF5E3A 55%,#E8335A);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F0E13;--surface:#1B1A21;--soft:#24222B;--ink:#F3F1F7;--muted:#A29DAC;--line:#2E2C36;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F0E13;--surface:#1B1A21;--soft:#24222B;--ink:#F3F1F7;--muted:#A29DAC;--line:#2E2C36;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:820px;margin:0 auto;padding-block:0;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;color:var(--ink);text-decoration:none;letter-spacing:-.02em}
+.logo img{width:36px;height:36px;border-radius:10px}.logo em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:999px;font-weight:800;text-decoration:none;font-size:15px}
+.btn.p{background:var(--grad);color:#fff;box-shadow:0 8px 22px -8px rgba(255,94,58,.6)}.btn.g{background:var(--soft);color:var(--ink)}
+.hero{padding-block:44px 18px}
+.chip{display:inline-block;padding:5px 12px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:800;font-size:13px}
+h1{font-size:clamp(32px,7vw,52px);line-height:1.05;letter-spacing:-.03em;margin:14px 0 14px;text-wrap:balance}
+h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:19px;color:var(--muted);max-width:62ch;margin:0 0 22px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+h2{font-size:clamp(24px,5vw,32px);letter-spacing:-.02em;margin:46px 0 14px;text-wrap:balance}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;min-width:0}
+.card .ic{width:44px;height:44px;border-radius:13px;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:22px;margin-bottom:10px}
+.card ul{margin:8px 0 0;padding-left:20px}.card li{margin:4px 0}
+ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
+ol.steps li:before{counter-increment:s;content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;background:var(--grad);color:#fff;font-weight:800;display:grid;place-items:center}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15px;table-layout:fixed}th:first-child,td:first-child{width:46%}td{overflow-wrap:anywhere}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td.y{font-weight:700}
+.note{background:var(--soft);border-radius:16px;padding:14px 16px;color:var(--muted);font-size:15px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0 18px;margin:0 0 10px}
+summary{cursor:pointer;font-weight:800;padding:16px 0;list-style:none}summary::-webkit-details-marker{display:none}
+summary:after{content:"+";float:right;color:var(--accent);font-size:20px;line-height:1}details[open] summary:after{content:"–"}
+details p{color:var(--muted)}
+.en{color:var(--muted);font-size:15px}
+footer{margin-top:50px;border-top:1px solid var(--line);padding-block:24px 40px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
+a{color:var(--accent)}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@graph":[
+ {"@type":"WebApplication","name":"JobNod","url":"https://jobnodapp.com/","applicationCategory":"BusinessApplication","operatingSystem":"Android, iOS, splet",
+  "inLanguage":["sl","en"],"areaServed":{"@type":"Country","name":"Slovenija"},
+  "description":"Mobilna aplikacija, ki v Sloveniji povezuje stranke z mojstri (povpraševanja in ponudbe), podjetja s kandidati za zaposlitev in študente s študentskim delom. Sporočila in obvestila na telefon. Brezplačno v testni fazi.",
+  "offers":{"@type":"Offer","price":"0","priceCurrency":"EUR","description":"Brezplačno v testni fazi"},
+  "featureList":["Objava povpraševanja za mojstra","Ponudbe mojstrov s ceno","Iskanje po razdalji in kraju","Sporočila med stranko in mojstrom","Obvestila na telefon","Oglasi za zaposlitev in prijave kandidatov","Vabila na razgovor","Študentsko delo","Ocene po opravljenem delu","Prikaz kot seznam ali swipe"]},
+ {"@type":"Organization","name":"JobNod","url":"https://jobnodapp.com/","email":"jobnodapp@gmail.com","logo":"https://jobnodapp.com/icon-512.png"},
+ {"@type":"FAQPage","mainEntity":[
+  {"@type":"Question","name":"Kaj je JobNod?","acceptedAnswer":{"@type":"Answer","text":"JobNod je mobilna aplikacija za Slovenijo, ki na enem mestu združuje tri stvari: iskanje mojstra za popravilo ali delo na domu, zaposlitve in študentsko delo. Stranke objavijo, kaj potrebujejo, mojstri iz bližine pošljejo ponudbe, podjetja objavijo oglase za zaposlitev, kandidati in študenti pa se prijavijo."}},
+  {"@type":"Question","name":"Ali je JobNod brezplačen?","acceptedAnswer":{"@type":"Answer","text":"Da. V testni fazi je JobNod brezplačen za vse: stranke, mojstre, podjetja in študente. JobNod ne zaračunava provizije in ne obdeluje plačil – plačilo za delo se stranka in izvajalec dogovorita neposredno."}},
+  {"@type":"Question","name":"Kako najdem mojstra na JobNodu?","acceptedAnswer":{"@type":"Answer","text":"V zavihku Iščem mojstra objaviš, kaj potrebuješ, kje in okvirno kdaj. Mojstri v tvoji bližini objavo vidijo in ti pošljejo ponudbo. Izbereš ponudbo, podrobnosti se dogovorita v sporočilih, po opravljenem delu pa mojstra oceniš."}},
+  {"@type":"Question","name":"Kako kot mojster dobim stranke?","acceptedAnswer":{"@type":"Answer","text":"Izpolniš profil mojstra s področji dela in krajem. Povpraševanja strank v tvojem radiju vidiš na seznamu, ponudbo pošlješ z enim tapom, o novih sporočilih pa te obvesti telefon."}},
+  {"@type":"Question","name":"Ali JobNod deluje na Androidu in iPhonu?","acceptedAnswer":{"@type":"Answer","text":"Da. JobNod se namesti s strani jobnodapp.com: na Androidu v Chromu z gumbom Prenesi aplikacijo, na iPhonu v Safariju z možnostjo Dodaj na začetni zaslon. Deluje tudi v brskalniku na računalniku."}},
+  {"@type":"Question","name":"Ali je JobNod program za vodenje projektov?","acceptedAnswer":{"@type":"Answer","text":"Ne. JobNod je namenjen hitremu iskanju dela in ljudi – mojstrov, delavcev in študentov – v tvoji bližini. Ni program za delovne naloge, evidenco ur, obračun ali PDF poročila gradbišča."}},
+  {"@type":"Question","name":"Ali je JobNod že odprt za vse?","acceptedAnswer":{"@type":"Answer","text":"JobNod je trenutno v zaprti testni fazi, vstop je s povabilno kodo. Na strani jobnodapp.com se lahko vpišeš na čakalni seznam in te obvestimo ob javnem zagonu."}}
+ ]}
+]}
+</script>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="./"><img src="icon-192.png" alt="" width="36" height="36"><span>Job<em>Nod</em></span></a><a class="btn p" href="./">Odpri JobNod</a></div></header>
+<main class="wrap">
+ <section class="hero">
+  <span class="chip">🇸🇮 Slovenija · zaprta testna faza</span>
+  <h1>Mojster, služba ali študentsko delo – <em>na enem mestu.</em></h1>
+  <p class="lead">JobNod je mobilna aplikacija, ki te poveže z ljudmi in podjetji v tvoji bližini: stranke z mojstri, podjetja s kandidati za zaposlitev in študente s študentskim delom. V testni fazi je brezplačna.</p>
+  <div class="cta"><a class="btn p" href="./">⬇ Prenesi aplikacijo</a><a class="btn g" href="#vprasanja">Pogosta vprašanja</a></div>
+ </section>
+
+ <h2>Tri stvari v eni aplikaciji</h2>
+ <div class="grid">
+  <article class="card"><div class="ic" aria-hidden="true">🔧</div><h3>Iščem mojstra</h3>
+   <p>Za popravila, montažo, prenovo in dela na domu.</p>
+   <ul><li><b>Stranka</b> objavi, kaj potrebuje in kje.</li><li><b>Mojstri iz bližine</b> pošljejo ponudbo s ceno.</li><li>Dogovor v sporočilih, po delu ocena.</li></ul></article>
+  <article class="card"><div class="ic" aria-hidden="true">💼</div><h3>Zaposlitve</h3>
+   <p>Za podjetja, ki iščejo sodelavce, in ljudi, ki iščejo službo.</p>
+   <ul><li><b>Podjetje</b> objavi oglas z opisom, plačo in krajem.</li><li><b>Kandidat</b> se prijavi s profilom in življenjepisom.</li><li>Vabilo na razgovor kar v aplikaciji.</li></ul></article>
+  <article class="card"><div class="ic" aria-hidden="true">🎓</div><h3>Študentsko delo</h3>
+   <p>Kratka in občasna dela za študente.</p>
+   <ul><li>Dela z urno postavko in krajem.</li><li>Prijava z enim tapom.</li><li>Napotnice ureja študentski servis po tvoji izbiri.</li></ul></article>
+ </div>
+
+ <h2>Kako deluje</h2>
+ <ol class="steps">
+  <li><div><b>Namesti JobNod</b> s strani jobnodapp.com – na Androidu, iPhonu ali v brskalniku.</div></li>
+  <li><div><b>Objavi ali poišči:</b> povpraševanje za mojstra, oglas za zaposlitev ali študentsko delo. Ponudbe vidiš kot <b>seznam</b> ali kot kartice, ki jih <b>povlečeš</b> levo ali desno.</div></li>
+  <li><div><b>Dogovorita se</b> v sporočilih. Telefon te obvesti o novih sporočilih, ponudbah in prijavah, tudi ko je aplikacija zaprta.</div></li>
+ </ol>
+
+ <h2>Zakaj JobNod</h2>
+ <div class="grid">
+  <div class="card"><h3>📍 Lokalno</h3><p>Vidiš, kar je v tvoji bližini – po kraju in razdalji, na seznamu ali zemljevidu.</p></div>
+  <div class="card"><h3>📱 Narejeno za telefon</h3><p>Hitro objavljanje, ponudba z enim tapom, sporočila in obvestila kot v aplikacijah, ki jih že poznaš.</p></div>
+  <div class="card"><h3>🧩 Vse na enem mestu</h3><p>Mojstri, zaposlitve in študentsko delo – en profil, ena aplikacija.</p></div>
+  <div class="card"><h3>💶 Brez provizije</h3><p>V testni fazi brezplačno. JobNod ne posega v plačilo – dogovorita se neposredno.</p></div>
+ </div>
+
+ <h2>JobNod in klasični portali</h2>
+ <p>Če primerjaš JobNod z drugimi portali za mojstre ali zaposlitev, je tu iskren pregled, kaj JobNod je in česa ni.</p>
+ <div class="tbl"><table>
+  <thead><tr><th>Lastnost</th><th>JobNod</th></tr></thead>
+  <tbody>
+   <tr><td>Pridobivanje strank za mojstre</td><td class="y">✅ Povpraševanja strank v tvoji bližini</td></tr>
+   <tr><td>Ponudbe</td><td class="y">✅ Mojster pošlje ponudbo s ceno</td></tr>
+   <tr><td>Komunikacija s strankami</td><td class="y">✅ Sporočila v aplikaciji + obvestila na telefon</td></tr>
+   <tr><td>Ocene</td><td class="y">✅ Po opravljenem delu</td></tr>
+   <tr><td>Zaposlitve in prijave kandidatov</td><td class="y">✅ Oglasi, prijave, življenjepis, vabila na razgovor</td></tr>
+   <tr><td>Študentsko delo</td><td class="y">✅ Da</td></tr>
+   <tr><td>Mobilna uporaba</td><td class="y">✅ Aplikacija za Android in iPhone (namestitev s spletne strani)</td></tr>
+   <tr><td>Cena</td><td class="y">✅ Brezplačno v testni fazi, brez provizije</td></tr>
+   <tr><td>Vodenje projektov, delovni nalogi, ure, PDF poročila</td><td>❌ Ne – JobNod ni program za vodenje gradbišča</td></tr>
+  </tbody></table></div>
+ <p class="note" style="margin-top:12px">JobNod je v zaprti testni fazi (vstop s povabilom). Funkcije se še dopolnjujejo; ta stran opisuje, kar aplikacija omogoča danes.</p>
+
+ <h2 id="vprasanja">Pogosta vprašanja</h2>
+ <details><summary>Kaj je JobNod?</summary><p>JobNod je mobilna aplikacija za Slovenijo, ki na enem mestu združuje iskanje mojstra, zaposlitve in študentsko delo. Stranke objavijo, kaj potrebujejo, mojstri iz bližine pošljejo ponudbe, podjetja objavijo oglase, kandidati in študenti pa se prijavijo.</p></details>
+ <details><summary>Ali je JobNod brezplačen?</summary><p>Da. V testni fazi je brezplačen za vse. JobNod ne zaračunava provizije in ne obdeluje plačil – plačilo za delo se stranka in izvajalec dogovorita neposredno.</p></details>
+ <details><summary>Kako najdem mojstra?</summary><p>V zavihku <b>Iščem mojstra</b> objaviš, kaj potrebuješ, kje in okvirno kdaj. Mojstri v bližini ti pošljejo ponudbe. Izbereš eno, se dogovorita v sporočilih in po delu mojstra oceniš.</p></details>
+ <details><summary>Kako kot mojster dobim stranke?</summary><p>Izpolniš profil mojstra s področji dela in krajem. Povpraševanja v tvojem radiju vidiš na seznamu, ponudbo pošlješ z enim tapom, o novih sporočilih pa te obvesti telefon.</p></details>
+ <details><summary>Kako namestim aplikacijo?</summary><p><b>Android:</b> odpri jobnodapp.com v Chromu in tapni <b>Prenesi aplikacijo</b>. <b>iPhone:</b> odpri jobnodapp.com v Safariju, tapni Deli (ali ≡ → Deli) in <b>Dodaj na začetni zaslon</b>. Deluje tudi v brskalniku na računalniku.</p></details>
+ <details><summary>Ali je JobNod program za vodenje projektov?</summary><p>Ne. JobNod je za hitro iskanje dela in ljudi v bližini. Ni program za delovne naloge, evidenco ur, obračun ali poročila gradbišča.</p></details>
+ <details><summary>Ali je JobNod že odprt za vse?</summary><p>Trenutno je v zaprti testni fazi z vstopom s povabilno kodo. Na <a href="./">jobnodapp.com</a> se lahko vpišeš na čakalni seznam in te obvestimo ob javnem zagonu.</p></details>
+ <details><summary>Kako vas kontaktiram?</summary><p>Piši na <b>jobnodapp@gmail.com</b>.</p></details>
+
+ <h2>In English</h2>
+ <p class="en"><b>JobNod</b> is a mobile app for Slovenia that brings three things together: finding a local tradesperson (clients post a request, nearby pros send offers with a price, chat and rate after the job), job ads (companies post, candidates apply with a profile and CV, interview invitations in the app) and student jobs. It installs from jobnodapp.com on Android and iPhone, sends phone notifications, and is free during the closed test phase. JobNod does not process payments and is not a project-management or timesheet tool.</p>
+</main>
+<footer><div class="wrap"><span>© 2026 JobNod · <a href="./">jobnodapp.com</a></span><span>jobnodapp@gmail.com</span></div></footer>
+</body>
+</html>

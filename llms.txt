@@ -1,0 +1,25 @@
+# JobNod
+
+> JobNod is a mobile app for Slovenia (jobnodapp.com) that brings together three things in one place: finding a local tradesperson (mojster), job ads (zaposlitve) and student jobs (študentsko delo). It is in a closed, invite-only test phase and free of charge.
+
+## What JobNod does
+- Find a tradesperson: a client posts what they need and where; nearby tradespeople see the request and send an offer with a price; they agree in in-app messages; after the job both sides can rate each other.
+- Get clients as a tradesperson: build a pro profile (trades, town, photo), see requests within your radius as a list or swipe cards, send an offer in one tap, get phone notifications for new messages.
+- Job ads: companies post job ads (description, pay, location); candidates apply with their profile and CV; companies can invite candidates to an interview in the app.
+- Student jobs: short and occasional jobs with an hourly rate; one-tap applications. Student referrals (napotnice) are handled by the student service of the student's choice.
+- Works on Android, iPhone and in the browser; installed from jobnodapp.com (Android: Chrome "Install app"; iPhone: Safari "Add to Home Screen"). Push notifications even when the app is closed.
+
+## What JobNod is not
+- Not a project-management, work-order, timesheet or invoicing tool for construction sites.
+- Does not process payments; client and contractor agree on payment directly.
+
+## Price
+- Free during the test phase, no commission.
+
+## Status and contact
+- Closed test phase in Slovenia (invite code); public can join the waiting list on jobnodapp.com.
+- Contact: jobnodapp@gmail.com
+
+## Pages
+- [About JobNod (Slovenian, with FAQ and comparison)](https://jobnodapp.com/o-jobnodu.html)
+- [App](https://jobnodapp.com/)
