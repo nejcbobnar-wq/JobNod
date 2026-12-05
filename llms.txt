@@ -21,5 +21,6 @@
 - Contact: jobnodapp@gmail.com
 
 ## Pages
+- [About JobNod (English, with FAQ and comparison)](https://jobnodapp.com/about.html)
 - [About JobNod (Slovenian, with FAQ and comparison)](https://jobnodapp.com/o-jobnodu.html)
 - [App](https://jobnodapp.com/)

@@ -14,7 +14,7 @@
 <meta property="og:image" content="https://jobnodapp.com/og-image.png">
 <meta property="og:locale" content="sl_SI">
 <meta name="twitter:card" content="summary_large_image">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"JobNod","url":"https://jobnodapp.com/","applicationCategory":"BusinessApplication","operatingSystem":"Android, iOS, splet","inLanguage":["sl","en"],"areaServed":{"@type":"Country","name":"Slovenija"},"description":"Mobilna aplikacija, ki v Sloveniji povezuje stranke z mojstri (povpraševanja in ponudbe), podjetja s kandidati za zaposlitev in študente s študentskim delom. Sporočila in obvestila na telefon. Brezplačno v testni fazi.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"sameAs":["https://jobnodapp.com/o-jobnodu.html"]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"JobNod","url":"https://jobnodapp.com/","applicationCategory":"BusinessApplication","operatingSystem":"Android, iOS, splet","inLanguage":["sl","en"],"areaServed":{"@type":"Country","name":"Slovenija"},"description":"Mobilna aplikacija, ki v Sloveniji povezuje stranke z mojstri (povpraševanja in ponudbe), podjetja s kandidati za zaposlitev in študente s študentskim delom. Sporočila in obvestila na telefon. Brezplačno v testni fazi.","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"sameAs":["https://jobnodapp.com/o-jobnodu.html","https://jobnodapp.com/about.html"]}</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="JobNod">
@@ -2733,7 +2733,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="135";
+const APP_VER="136";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod demo · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -6951,14 +6951,14 @@ function jaGate(){if(jaIsIn()){const g=$("jaGate");if(g)g.remove();jaClose();ret
   g.innerHTML=`<div class="jtop"><div class="jw"><div class="jbrand">${logo}<span>Job<b>Nod</b></span></div>
     <div class="jtopr"><button type="button" class="ghost jlg" id="jaLg">${lang==="sl"?"EN":"SL"}</button><button type="button" class="primary jsign" id="jaSign">${t("jlSign")}</button></div></div></div>
    <main class="jw"><section class="jhero"><div><span class="jpill">🧪 ${t("jlPill")}</span><h1>${t("jlH").replace(/(dlani|fingertips)/,"<em>$1</em>")}</h1><div class="jchips">${modes.map(([k,a])=>`<span><i>${ic(k)}</i>${t(a)}</span>`).join("")}</div><p class="jsub">${t("jlSub")}</p>
-     <div class="jcta"><button type="button" class="primary jget" id="jaGet">⬇ ${t("jlGet")}</button><button type="button" class="ghost" id="jaSign2">${t("jlSign")}</button></div><p class="jfree">${t("jlFree")}</p><p class="jfree"><a href="o-jobnodu.html" class="jabout" style="color:var(--accent);font-weight:700;text-decoration:none">${t("jlAbout")}</a></p></div>
+     <div class="jcta"><button type="button" class="primary jget" id="jaGet">⬇ ${t("jlGet")}</button><button type="button" class="ghost" id="jaSign2">${t("jlSign")}</button></div><p class="jfree">${t("jlFree")}</p><p class="jfree"><a href="${lang==="en"?"about.html":"o-jobnodu.html"}" class="jabout" style="color:var(--accent);font-weight:700;text-decoration:none">${t("jlAbout")}</a></p></div>
     <div class="jphone" aria-hidden="true"><div class="jscreen"><div class="jseg"><span class="on">${t("modePro")}</span><span>${t("modeZap")}</span><span>${t("modeStud").split(" ")[0]}</span></div>
      <div class="jstack"><div class="jcard jback" id="jaCard2"></div><div class="jcard" id="jaCard"></div></div>
      <div class="jbtns"><i class="n">✕</i><i class="y" id="jaYes">✓</i></div></div></div></div></section>
    <section class="jsec"><div class="jmodes">${modes.map(([k,a,b])=>`<div class="jmode"><span class="ci">${ic(k)}</span><div><h3>${t(a)}</h3><p>${t(b)}</p></div></div>`).join("")}</div></section>
    <section class="jsec"><h2>${t("jlHow")}</h2><div class="jsteps"><div class="jstep"><div><b>${t("jlS1")}</b><span>${t("jlS1d")}</span></div></div><div class="jstep"><div><b>${t("jlS2")}</b><span>${t("jlS2d")}</span></div></div><div class="jstep"><div><b>${t("jlS3")}</b><span>${t("jlS3d")}</span></div></div></div></section>
    <div class="jband jget"><h2>${t("jlGet")}</h2><button type="button" id="jaGet2">⬇ ${t("jlGet")}</button></div></main>
-   <div class="jfoot jw"><a href="o-jobnodu.html">${t("jlAboutS")}</a><a data-lg="terms">${t("lgTerms")}</a><a data-lg="privacy">${t("lgPrivacy")}</a><span>${JN_CONTACT||""}</span><span>© 2026 JobNod · ${t("jlRights")}</span></div>`;
+   <div class="jfoot jw"><a href="${lang==="en"?"about.html":"o-jobnodu.html"}">${t("jlAboutS")}</a><a data-lg="terms">${t("lgTerms")}</a><a data-lg="privacy">${t("lgPrivacy")}</a><span>${JN_CONTACT||""}</span><span>© 2026 JobNod · ${t("jlRights")}</span></div>`;
   jaRot(0);clearInterval(window.jaRotT);if(!matchMedia("(prefers-reduced-motion: reduce)").matches){window.jaRotT=setInterval(()=>{if(!jaCycle())clearInterval(window.jaRotT)},3300)}else{window.jaRotT=setInterval(()=>{if(!$("jaCard"))clearInterval(window.jaRotT);else jaRot((JA.rot+1)%3)},3300)}
   $("jaLg").onclick=()=>{try{setLang(lang==="sl"?"en":"sl")}catch(_){}jaGate()};
   ["jaSign","jaSign2"].forEach(id=>$(id).onclick=jaLogin);["jaGet","jaGet2"].forEach(id=>$(id).onclick=jaInstall);
