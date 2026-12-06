@@ -2737,7 +2737,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="151";
+const APP_VER="152";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod demo · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -7823,6 +7823,250 @@ function pfDecorate(){const g=$("jaGate");if(!g||!PF.data)return;const keys=["mo
     el.insertAdjacentHTML("beforeend",`<b>${PF.data[k].n}</b>`);el.onclick=()=>pfOpen(k);el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pfOpen(k)}}})}
 {const _g=jaGate;jaGate=function(...a){const x=_g(...a);if($("jaGate"))pfLoad().then(pfDecorate);return x}}
 if($("jaGate"))pfLoad().then(pfDecorate);
+/* ================= v152: ACCOUNT WITH E-MAIL + PASSWORD, PROFILE BACKUP, REPORTS TO ADMIN, LIMITS ================= */
+Object.assign(LANGS.sl,{acT:"🔐 Moj račun",acNo:"Tvoj račun je zdaj shranjen samo na tem telefonu. Če zamenjaš telefon ali izbrišeš aplikacijo, ga izgubiš. Dodaj e-pošto in geslo, pa se lahko prijaviš kjer koli.",
+ acBtn:"Dodaj e-pošto in geslo",acYes:"Prijavljen si kot <b>{e}</b>. Na novem telefonu se prijaviš z e-pošto in geslom.",acPw:"Spremeni geslo",acBk:"Kopija profila shranjena: {x}.",acBkNo:"Kopija profila se shranjuje samodejno.",
+ acMail:"E-pošta",acPass:"Geslo (vsaj 8 znakov)",acPass2:"Novo geslo (vsaj 8 znakov)",acNext:"Naprej",acSendT:"Dodaj e-pošto in geslo",acSendL:"Na e-pošto ti pošljemo kodo, da preverimo, da je naslov res tvoj.",
+ acCodeL:"Vpiši kodo, ki smo jo poslali na <b>{e}</b>. Če je ni, poglej tudi v Vsiljeno pošto (Spam).",acCode:"Koda iz e-pošte",acConfirm:"Potrdi",acAgain:"Pošlji kodo znova",acSent:"Nova koda je poslana.",
+ acDone:"✅ Račun je zavarovan. Na novem telefonu se prijaviš z e-pošto in geslom.",acBadMail:"Vpiši pravilen e-naslov.",acShort:"Geslo mora imeti vsaj 8 znakov.",
+ acBadCode:"Koda ni pravilna ali je potekla. Poskusi znova ali pošlji novo kodo.",acTaken:"Ta e-pošta že pripada drugemu računu JobNod. Uporabi drugo e-pošto.",
+ acFail:"Ni uspelo. Preveri internet in poskusi znova.",acRate:"Preveč poskusov. Počakaj nekaj minut in poskusi znova.",acPwOk:"✅ Geslo je spremenjeno.",acPwPart:"E-pošta je potrjena, gesla pa ni bilo mogoče shraniti. V Nastavitvah → Moj račun klikni »Spremeni geslo«.",
+ acHave:"Že imaš račun? Prijavi se z e-pošto",acLoginT:"Prijava z e-pošto",acLoginL:"Za račun, ki mu je že dodana e-pošta in geslo.",acPassL:"Geslo",acLogin:"Prijava",acForgot:"Pozabil sem geslo",
+ acWrong:"E-pošta ali geslo ni pravilno.",acUnconf:"Ta e-pošta še ni potrjena. Na starem telefonu dokončaj potrditev s kodo.",acNoMember:"Ta račun še nima dostopa. Zapri okno in vpiši povabilno kodo.",
+ acForgotT:"Novo geslo",acForgotL:"Vpiši e-pošto svojega računa. Poslali ti bomo kodo za novo geslo.",acSendCode:"Pošlji kodo",acCodeL2:"Če račun z <b>{e}</b> obstaja, smo ti poslali kodo. Vpiši jo in izberi novo geslo.",acSaveNew:"Shrani geslo in se prijavi",
+ acRestored:"Dobrodošel nazaj! Tvoj profil je naložen.",acBack:"← Nazaj",acNudgeT:"Zavaruj svoj račun",acNudge:"Tvoj račun je zdaj samo na tem telefonu. Dodaj e-pošto in geslo, da ga ne izgubiš, če zamenjaš telefon ali izbrišeš aplikacijo.",acLater:"Kasneje",
+ acOut:"Odjava s tega telefona",acOutSure:"Res se odjavim? Profil ostane shranjen v računu, prijaviš se z e-pošto in geslom.",acOutYes:"Da, odjavi me",
+ rpPost:"🚩 Prijavi objavo",rpLimit:"Danes si poslal že veliko prijav. Hvala, pregledali jih bomo.",
+ limPosts:"Danes si objavil že 10 objav. Nova objava se pokaže, ko mine 24 ur.",limOffers:"Danes si poslal že veliko ponudb ali prijav. Poskusi znova jutri.",limMsgs:"Pošiljaš zelo hitro, zato sporočilo ni bilo poslano. Počakaj nekaj minut.",
+ limWait:"Na ta e-naslov smo kodo danes že poslali. Poglej v e-pošto, tudi v Vsiljeno pošto (Spam)."});
+Object.assign(LANGS.en,{acT:"🔐 My account",acNo:"Your account is only stored on this phone. If you change phones or delete the app, it's gone. Add an email and password so you can sign in anywhere.",
+ acBtn:"Add email and password",acYes:"Signed in as <b>{e}</b>. On a new phone, sign in with your email and password.",acPw:"Change password",acBk:"Profile backup saved: {x}.",acBkNo:"Your profile is backed up automatically.",
+ acMail:"Email",acPass:"Password (at least 8 characters)",acPass2:"New password (at least 8 characters)",acNext:"Next",acSendT:"Add email and password",acSendL:"We'll email you a code to check the address is yours.",
+ acCodeL:"Enter the code we sent to <b>{e}</b>. If you can't find it, check your Spam folder.",acCode:"Code from the email",acConfirm:"Confirm",acAgain:"Send the code again",acSent:"A new code is on its way.",
+ acDone:"✅ Your account is secured. On a new phone, sign in with your email and password.",acBadMail:"Enter a valid email.",acShort:"The password needs at least 8 characters.",
+ acBadCode:"The code is wrong or has expired. Try again or send a new code.",acTaken:"This email already belongs to another JobNod account. Use a different email.",
+ acFail:"That didn't work. Check your internet and try again.",acRate:"Too many attempts. Wait a few minutes and try again.",acPwOk:"✅ Password changed.",acPwPart:"Your email is confirmed but the password couldn't be saved. Go to Settings → My account and tap “Change password”.",
+ acHave:"Already have an account? Sign in with email",acLoginT:"Sign in with email",acLoginL:"For an account that already has an email and password.",acPassL:"Password",acLogin:"Sign in",acForgot:"I forgot my password",
+ acWrong:"Wrong email or password.",acUnconf:"This email isn't confirmed yet. Finish the confirmation with the code on your old phone.",acNoMember:"This account has no access yet. Close this and enter an invite code.",
+ acForgotT:"New password",acForgotL:"Enter your account's email. We'll send you a code for a new password.",acSendCode:"Send code",acCodeL2:"If an account with <b>{e}</b> exists, we've sent you a code. Enter it and choose a new password.",acSaveNew:"Save password and sign in",
+ acRestored:"Welcome back! Your profile is loaded.",acBack:"← Back",acNudgeT:"Secure your account",acNudge:"Your account only lives on this phone. Add an email and password so you don't lose it when you change phones or delete the app.",acLater:"Later",
+ acOut:"Sign out on this phone",acOutSure:"Sign out? Your profile stays saved in your account; sign in again with your email and password.",acOutYes:"Yes, sign me out",
+ rpPost:"🚩 Report this post",rpLimit:"You've sent a lot of reports today. Thanks, we'll review them.",
+ limPosts:"You've posted 10 times today. Your new post will appear once 24 hours have passed.",limOffers:"You've sent a lot of offers or applications today. Try again tomorrow.",limMsgs:"You're sending very fast, so the message wasn't sent. Wait a few minutes.",
+ limWait:"We already sent a code to this email today. Check your inbox, including Spam."});
+LANGS.sl.lgQ2=(LANGS.sl.lgQ2||"")+" Če računu dodaš e-pošto in geslo, shranimo e-naslov, geslo pa samo v šifrirani obliki. Da lahko profil obnoviš na novem telefonu, hranimo kopijo tvojega profila in nastavitev.";
+LANGS.en.lgQ2=(LANGS.en.lgQ2||"")+" If you add an email and password to your account, we store the email; the password is only stored encrypted. So you can restore your profile on a new phone, we keep a copy of your profile and settings.";
+{const css=document.createElement("style");css.textContent=`.acerr{color:var(--bad,#E11D48);font-size:14px;font-weight:600}.acerr:empty{display:none}.acok{color:var(--good,#16A34A);font-size:14px;font-weight:600}.acok:empty{display:none}
+.acform{display:flex;flex-direction:column;gap:12px}.acform label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:13px;color:var(--muted)}
+.acform input{width:100%;box-sizing:border-box;font-size:17px;padding:12px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}.acform button{margin:0}
+#acCard .acbtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}#acCard .acbtns button{margin:0;width:auto}#acCard p{margin:0}#acCard.acwarn{border:2px solid color-mix(in srgb,#FF5E3A 45%,transparent)}
+#jaModal input[type=password]{font-size:18px;padding:13px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+#jaModal .aclink{align-self:center;margin:0;background:none;border:0;color:#E0482C;font-weight:700;padding:6px 0;min-height:0;cursor:pointer;text-decoration:underline;font-size:15px}
+.rplink{display:block;margin:16px auto 4px;background:none;border:0;color:var(--muted);font-size:14px;text-decoration:underline;min-height:0;padding:6px;width:auto}`;document.head.appendChild(css)}
+
+/* ---- auth helpers ---- */
+function acClaims(){try{const p=st.auth.at.split(".")[1].replace(/-/g,"+").replace(/_/g,"/");return JSON.parse(decodeURIComponent(escape(atob(p+"===".slice((p.length+3)%4)))))||{}}catch(_){return {}}}
+const acEmail=()=>{const c=acClaims();return c.is_anonymous===false&&c.email?String(c.email):""};
+async function acApi(path,body,method,tok){method=method||"POST";if(tok!==false)await jaRefresh();const h={apikey:SB_KEY,"Content-Type":"application/json"};
+  if(tok!==false&&st.auth&&st.auth.at)h.Authorization="Bearer "+st.auth.at;let r,j=null;
+  try{r=await fetch(`${SB_URL}/auth/v1/${path}`,{method,headers:h,body:body?JSON.stringify(body):undefined})}catch(_){return {ok:false,status:0,j:{},code:"net",msg:""}}
+  try{j=await r.json()}catch(_){}j=j||{};return {ok:r.ok,status:r.status,j,code:String(j.error_code||j.code||j.error||""),msg:String(j.msg||j.message||j.error_description||"").toLowerCase()}}
+function acErr(r){const c=String(r.code).toLowerCase(),m=r.msg||"";
+  if(r.status===429||c.includes("rate")||m.includes("rate limit")||m.includes("security purposes"))return t("acRate");
+  if(c.includes("email_exists")||c.includes("user_already_exists")||m.includes("already been registered")||m.includes("already registered"))return t("acTaken");
+  if(c.includes("invalid_credentials")||m.includes("invalid login"))return t("acWrong");
+  if(c.includes("email_not_confirmed")||m.includes("not confirmed"))return t("acUnconf");
+  if(c.includes("otp_expired")||m.includes("token has expired")||m.includes("invalid")&&m.includes("token")||m.includes("otp"))return t("acBadCode");
+  if(c.includes("weak_password")||m.includes("password should")||m.includes("at least"))return t("acShort");
+  if(c.includes("email_address_invalid")||m.includes("unable to validate email")||m.includes("invalid format"))return t("acBadMail");
+  return t("acFail")}
+const acMailOk=m=>/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(m);
+const acDigits=s=>String(s||"").replace(/\D/g,"").slice(0,10);
+
+/* ---- profile backup on the server (so a new phone gets everything back) ---- */
+const PB_SKIP=new Set(["auth","member","isAdmin","locked","liveCache","jaHello","puEp","puAt","puOff","instLogged","srvPro","srvCoPro","srvVer","srvBadges","oldLiveId","acRestored","acNudge","pro","coPro"]);
+function pbData(){const o={};for(const k in st)if(!PB_SKIP.has(k)&&typeof st[k]!=="function")o[k]=st[k];return o}
+function pbHash(s){let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return s.length+":"+h}
+const PB={busy:false};
+async function pbUpload(force){if(TM||!st.member||!st.auth||!st.auth.at||st.locked||PB.busy)return false;let d,s;try{d=pbData();s=JSON.stringify(d)}catch(_){return false}
+  const sig=pbHash(s);if(!force&&sig===localStorage.getItem("jn-pb-sig"))return true;PB.busy=true;
+  try{const r=await sb("rpc/jn_profile_save",{method:"POST",body:{p_data:d}});if(r==="ok"){localStorage.setItem("jn-pb-sig",sig);localStorage.setItem("jn-pb-at",String(Date.now()));return true}}
+  catch(e){console.warn("backup",e)}finally{PB.busy=false}return false}
+setTimeout(()=>pbUpload(),15000);setInterval(()=>{if(!document.hidden)pbUpload()},90000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)pbUpload()});
+
+/* signed in with e-mail: take the profile from the server and start fresh on this phone */
+async function acFinish(sess,errEl){if(!jaSet(sess)){errEl.textContent=t("acFail");return}
+  let me=null;try{me=await sb("rpc/jn_me",{method:"POST",body:{}})}catch(_){}
+  if(!me||!me.member){errEl.textContent=t("acNoMember");return}
+  let bk=null;try{bk=await sb("rpc/jn_profile_get",{method:"POST",body:{}})}catch(_){}
+  const uid=st.auth.uid,auth=st.auth;let ns;
+  if(bk&&bk.data&&typeof bk.data==="object")ns=bk.data;else if(st.liveId===uid)ns=JSON.parse(JSON.stringify(st));else ns={lang:st.lang,v:st.v};
+  Object.assign(ns,{auth,member:true,isAdmin:!!me.admin,liveId:uid,consent:ns.consent||{at:new Date().toISOString(),v:1},jaHello:null,acRestored:1});
+  try{localStorage.setItem(KEY,JSON.stringify(ns));localStorage.removeItem("jn-pb-sig")}catch(_){}
+  save=function(){};setTimeout(()=>location.reload(),80)}
+if(st.acRestored){delete st.acRestored;save();setTimeout(()=>toast(t("acRestored")),900)}
+
+/* ---- sign in with e-mail + forgot password (on the entry screen) ---- */
+function acLogin(mail){const m=jaModal(`<h2>${t("acLoginT")}</h2><p>${t("acLoginL")}</p>
+  <form class="jcard2" id="alF" novalidate><label class="jf">${t("acMail")}<input type="email" id="alM" autocomplete="email" value="${esc(mail||"")}"></label>
+   <label class="jf">${t("acPassL")}<input type="password" id="alP" autocomplete="current-password"></label><div class="jerr" id="alE" role="alert"></div>
+   <button class="primary" type="submit" id="alGo">${t("acLogin")}</button></form>
+  <button type="button" class="aclink" id="alFg">${t("acForgot")}</button><button type="button" class="pfback" id="alBk">${t("acBack")}</button>`);
+  $("alBk").onclick=()=>jaLogin();$("alFg").onclick=()=>acForgot($("alM").value.trim());
+  $("alF").onsubmit=async e=>{e.preventDefault();const em=$("alM").value.trim().toLowerCase(),pw=$("alP").value,E=$("alE"),b=$("alGo");E.textContent="";
+    if(!acMailOk(em)){E.textContent=t("acBadMail");return}if(!pw){E.textContent=t("acWrong");return}
+    b.disabled=true;const r=await acApi("token?grant_type=password",{email:em,password:pw},"POST",false);
+    if(!r.ok){b.disabled=false;E.textContent=acErr(r);return}await acFinish(r.j,E);b.disabled=false};
+  setTimeout(()=>{const x=$(mail?"alP":"alM");if(x)x.focus()},60)}
+function acForgot(mail,sent){const m=jaModal(sent?`<h2>${t("acForgotT")}</h2><p>${t("acCodeL2",{e:esc(mail)})}</p>
+   <form class="jcard2" id="afF" novalidate><label class="jf">${t("acCode")}<input type="text" id="afC" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>
+    <label class="jf">${t("acPass2")}<input type="password" id="afP" autocomplete="new-password"></label><div class="jerr" id="afE" role="alert"></div><div class="jok" id="afOk"></div>
+    <button class="primary" type="submit" id="afGo">${t("acSaveNew")}</button></form><button type="button" class="aclink" id="afRe">${t("acAgain")}</button><button type="button" class="pfback" id="afBk">${t("acBack")}</button>`
+  :`<h2>${t("acForgotT")}</h2><p>${t("acForgotL")}</p><form class="jcard2" id="afF" novalidate><label class="jf">${t("acMail")}<input type="email" id="afM" autocomplete="email" value="${esc(mail||"")}"></label>
+    <div class="jerr" id="afE" role="alert"></div><button class="primary" type="submit" id="afGo">${t("acSendCode")}</button></form><button type="button" class="pfback" id="afBk">${t("acBack")}</button>`);
+  $("afBk").onclick=()=>acLogin(mail);
+  const send=async em=>{const r=await acApi("recover",{email:em},"POST",false);return r.ok?"":acErr(r)};
+  if(!sent){$("afF").onsubmit=async e=>{e.preventDefault();const em=$("afM").value.trim().toLowerCase(),E=$("afE"),b=$("afGo");E.textContent="";
+      if(!acMailOk(em)){E.textContent=t("acBadMail");return}b.disabled=true;const er=await send(em);b.disabled=false;if(er){E.textContent=er;return}acForgot(em,true)};
+    setTimeout(()=>{const x=$("afM");if(x)x.focus()},60);return}
+  $("afRe").onclick=async()=>{$("afE").textContent="";$("afOk").textContent="";const er=await send(mail);if(er)$("afE").textContent=er;else $("afOk").textContent=t("acSent")};
+  $("afF").onsubmit=async e=>{e.preventDefault();const code=acDigits($("afC").value),pw=$("afP").value,E=$("afE"),b=$("afGo");E.textContent="";$("afOk").textContent="";
+    if(code.length<6){E.textContent=t("acBadCode");return}if(pw.length<8){E.textContent=t("acShort");return}
+    b.disabled=true;const r=await acApi("verify",{type:"recovery",email:mail,token:code},"POST",false);
+    if(!r.ok||!r.j.access_token){b.disabled=false;E.textContent=r.ok?t("acFail"):acErr(r);return}
+    const r2=await fetch(`${SB_URL}/auth/v1/user`,{method:"PUT",headers:{apikey:SB_KEY,"Content-Type":"application/json",Authorization:"Bearer "+r.j.access_token},body:JSON.stringify({password:pw})})
+      .then(async x=>({ok:x.ok,status:x.status,j:await x.json().catch(()=>({}))})).catch(()=>({ok:false,status:0,j:{}}));
+    if(!r2.ok){b.disabled=false;const j=r2.j||{};E.textContent=acErr({status:r2.status,code:String(j.error_code||j.code||""),msg:String(j.msg||j.message||"").toLowerCase()});return}
+    await acFinish(r.j,E);b.disabled=false};
+  setTimeout(()=>{const x=$("afC");if(x)x.focus()},60)}
+/* the invite-code window gets a link to the e-mail sign in; the waitlist explains its limit */
+{const _jm=jaModal;jaModal=function(html){const m=_jm(html);try{if(m.querySelector("#jaF")&&!m.querySelector("#acHave")){
+  m.querySelector("#jaF").insertAdjacentHTML("afterend",`<button type="button" class="aclink" id="acHave">${t("acHave")}</button>`);m.querySelector("#acHave").onclick=()=>acLogin();
+  setTimeout(()=>{const f=m.querySelector("#jaWF");if(!f)return;f.onsubmit=async e=>{e.preventDefault();const mm=$("jaMail").value.trim();$("jaWErr").textContent="";$("jaWOk").textContent="";
+    if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(mm)){$("jaWErr").textContent=t("jaWaitBad");return}
+    try{const r=await fetch(`${SB_URL}/rest/v1/jn_waitlist`,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:JSON.stringify({email:mm.slice(0,200)})});
+      if(!r.ok){const tx=await r.text();$("jaWErr").textContent=tx.includes("jn_limit_wait")?t("limWait"):t("jaNet");return}
+      $("jaWOk").textContent=t("jaWaitOk");$("jaMail").value=""}catch(_){$("jaWErr").textContent=t("jaNet")}}},0)}}catch(_){}return m}}
+
+/* ---- inside the app: add e-mail + password to this account ---- */
+function acSecure(mail,pw){sheetOpts={acct:1};const S=$("sheet");
+  if(!pw){S.innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button><h2 class="section-title" style="margin-top:4px">${t("acSendT")}</h2><p class="hint">${t("acSendL")}</p>
+   <form class="pcard acform" id="acF" novalidate><label>${t("acMail")}<input type="email" id="acM" autocomplete="email" value="${esc(mail||"")}"></label>
+    <label>${t("acPass")}<input type="password" id="acP" autocomplete="new-password"></label><div class="acerr" id="acE" role="alert"></div><button class="primary" type="submit" id="acGo">${t("acNext")}</button></form>`;
+    $("cls").onclick=closeSheet;
+    $("acF").onsubmit=async e=>{e.preventDefault();const m=$("acM").value.trim().toLowerCase(),p=$("acP").value,E=$("acE"),b=$("acGo");E.textContent="";
+      if(!acMailOk(m)){E.textContent=t("acBadMail");return}if(p.length<8){E.textContent=t("acShort");return}
+      b.disabled=true;const r=await acApi("user",{email:m},"PUT");b.disabled=false;if(!r.ok){E.textContent=acErr(r);return}acSecure(m,p)};
+    openSheet(t("acSendT"));setTimeout(()=>{const x=$("acM");if(x)x.focus()},80);return}
+  S.innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button><h2 class="section-title" style="margin-top:4px">${t("acSendT")}</h2><p class="hint">${t("acCodeL",{e:esc(mail)})}</p>
+   <form class="pcard acform" id="acF2" novalidate><label>${t("acCode")}<input type="text" id="acC" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>
+    <div class="acerr" id="acE" role="alert"></div><div class="acok" id="acOk"></div><button class="primary" type="submit" id="acGo">${t("acConfirm")}</button><button type="button" class="ghost" id="acRe">${t("acAgain")}</button></form>
+   <button type="button" class="pfback" id="acBk" style="background:none;border:0;color:var(--accent);font-weight:700;min-height:0">${t("acBack")}</button>`;
+  $("cls").onclick=closeSheet;$("acBk").onclick=()=>acSecure(mail);
+  $("acRe").onclick=async()=>{$("acE").textContent="";$("acOk").textContent="";const r=await acApi("user",{email:mail},"PUT");if(r.ok)$("acOk").textContent=t("acSent");else $("acE").textContent=acErr(r)};
+  $("acF2").onsubmit=async e=>{e.preventDefault();const code=acDigits($("acC").value),E=$("acE"),b=$("acGo");E.textContent="";$("acOk").textContent="";
+    if(code.length<6){E.textContent=t("acBadCode");return}b.disabled=true;
+    const r=await acApi("verify",{type:"email_change",email:mail,token:code});if(!r.ok){b.disabled=false;E.textContent=acErr(r);return}
+    if(r.j&&r.j.access_token)jaSet(r.j);else await jaRefresh(true);
+    const r2=await acApi("user",{password:pw},"PUT");await jaRefresh(true);b.disabled=false;
+    st.acct={email:mail,at:Date.now()};save();pbUpload(true);closeSheet();toast(t(r2.ok?"acDone":"acPwPart"));setOpen=true;renderProfile()};
+  setTimeout(()=>{const x=$("acC");if(x)x.focus()},80)}
+function acPassword(){sheetOpts={acct:1};const S=$("sheet");
+  S.innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button><h2 class="section-title" style="margin-top:4px">${t("acPw")}</h2>
+   <form class="pcard acform" id="acF3" novalidate><label>${t("acPass2")}<input type="password" id="acP2" autocomplete="new-password"></label><div class="acerr" id="acE" role="alert"></div><button class="primary" type="submit" id="acGo">${t("acPw")}</button></form>`;
+  $("cls").onclick=closeSheet;
+  $("acF3").onsubmit=async e=>{e.preventDefault();const p=$("acP2").value,E=$("acE"),b=$("acGo");E.textContent="";if(p.length<8){E.textContent=t("acShort");return}
+    b.disabled=true;const r=await acApi("user",{password:p},"PUT");b.disabled=false;if(!r.ok){E.textContent=acErr(r);return}closeSheet();toast(t("acPwOk"))};
+  openSheet(t("acPw"));setTimeout(()=>{const x=$("acP2");if(x)x.focus()},80)}
+async function acSignOut(){await pbUpload(true);try{await acApi("logout",null,"POST")}catch(_){}
+  try{localStorage.setItem(KEY,JSON.stringify({lang:st.lang,v:st.v,pilot:st.pilot}));localStorage.removeItem("jn-pb-sig");localStorage.removeItem("jn-pb-at")}catch(_){}
+  save=function(){};setTimeout(()=>location.reload(),60)}
+/* account card: above Nastavitve while the account is only on this phone, inside Nastavitve once it is safe */
+{const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{if(JN_CLOSED&&st.member&&st.auth&&!TM&&!$("acCard")){const sc=$("setCard"),inn=sc&&(sc.querySelector(".setin")||sc);
+  const mail=acEmail(),at=+localStorage.getItem("jn-pb-at")||0;
+  const h=`<div class="pcard${mail?"":" acwarn"}" id="acCard"><div class="h3" style="margin:0 0 6px">${t("acT")}</div>
+   <p class="hint">${mail?t("acYes",{e:esc(mail)}):t("acNo")}</p>${mail?`<p class="hint" style="margin-top:6px;font-size:12.5px">${at?t("acBk",{x:new Date(at).toLocaleString(lang==="sl"?"sl-SI":"en-GB",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"})}):t("acBkNo")}</p>`:""}
+   <div class="acbtns" id="acBtns">${mail?`<button type="button" class="ghost" id="acPwB">${t("acPw")}</button><button type="button" class="ghost" id="acOutB">${t("acOut")}</button>`:`<button type="button" class="primary" id="acGoB">${t("acBtn")}</button>`}</div></div>`;
+  if(mail&&inn)inn.insertAdjacentHTML("afterbegin",h);else if(sc)sc.insertAdjacentHTML("beforebegin",h);else return x;
+  if($("acGoB"))$("acGoB").onclick=()=>acSecure();if($("acPwB"))$("acPwB").onclick=acPassword;
+  if($("acOutB"))$("acOutB").onclick=()=>{$("acBtns").innerHTML=`<p style="margin:0 0 8px;width:100%"><b>${t("acOutSure")}</b></p><button type="button" class="ghost" id="acOutN">${t("jaDelNo")}</button><button type="button" class="danger" id="acOutY">${t("acOutYes")}</button>`;
+    $("acOutN").onclick=()=>{setOpen=true;renderProfile()};$("acOutY").onclick=()=>{$("acOutY").disabled=true;acSignOut()}}}}catch(e){console.warn("acct card",e)}return x}}
+/* a gentle reminder (at most once a week) for accounts that live only on this phone */
+setTimeout(()=>{try{if(!JN_CLOSED||!st.member||!st.auth||TM||st.locked||acEmail())return;if((st.opens||0)<2)return;if(st.acNudge&&Date.now()-st.acNudge<7*864e5)return;
+  if(!$("sheetWrap").hidden||$("jnAdm")||$("onb")&&!$("onb").hidden)return;st.acNudge=Date.now();save();sheetOpts={acnudge:1};
+  $("sheet").innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button><h2 style="margin:4px 40px 10px 0">🔐 ${t("acNudgeT")}</h2><p style="line-height:1.55;margin:0">${t("acNudge")}</p>
+   <div class="two" style="margin-top:16px"><button class="ghost" type="button" id="acNL">${t("acLater")}</button><button class="primary" type="button" id="acNG">${t("acBtn")}</button></div>`;
+  $("cls").onclick=closeSheet;$("acNL").onclick=closeSheet;$("acNG").onclick=()=>acSecure();openSheet(t("acNudgeT"))}catch(e){console.warn("nudge",e)}},6000);
+
+/* ---- reports go to the admin (not only to this phone) ---- */
+function rpUid(id){id=String(id||"");return id.startsWith("lv_co_")?id.slice(6):id.startsWith("lv_")?id.slice(3):""}
+{const _or=openReport;openReport=function(tg){_or(tg);const y=$("rpYes");if(!y)return;const old=y.onclick;
+  y.onclick=()=>{const S=$("sheet"),c=S.querySelector('[name="rp"]:checked'),reason=c?c.value:"rpOther",note=(($("rpNote")||{}).value||"").trim().slice(0,400);old&&old();
+    const uid=tg.uid||rpUid(tg.id);if(!st.member||!st.auth||!(tg.post||uid))return;
+    sb("rpc/jn_report",{method:"POST",body:{p_kind:tg.post?tg.kind:"user",p_target:String(tg.post||uid),p_user:uid||null,p_reason:reason,p_note:note,p_title:String(tg.title||tg.name||"").slice(0,120)}})
+      .then(r=>{if(r==="limit")toast(t("rpLimit"))}).catch(e=>console.warn("report",e))}}}
+function rpPostBtn(kind,item,owner){const uid=rpUid(owner);if(!item||!item.live||!item.rid||!uid||uid===st.liveId)return;const S=$("sheet");if(!S||S.querySelector("#rpPostB"))return;
+  S.insertAdjacentHTML("beforeend",`<button type="button" class="rplink" id="rpPostB">${t("rpPost")}</button>`);
+  $("rpPostB").onclick=()=>openReport({type:kind==="ad"?"co":"person",id:owner,name:L(item.title),title:L(item.title),post:item.rid,kind,uid})}
+{const _o=openJobDetail;openJobDetail=function(id){const x=_o(id);try{const j=jobById(id);if(j)rpPostBtn("job",j,j.client)}catch(_){}return x}}
+{const _o=openJobCard;openJobCard=function(id){const x=_o(id);try{const j=jobById(id);if(x!==false&&j)rpPostBtn("job",j,j.client)}catch(_){}return x}}
+{const _o=openAd;openAd=function(id){const x=_o(id);try{const a=adById(id);if(a)rpPostBtn("ad",a,a.co)}catch(_){}return x}}
+
+/* ---- limits from the database: explain them instead of failing silently ---- */
+const LIM={posts:0,offers:0,msgs:0,toast:0};
+{const _sb=sb;sb=async function(path,opt={}){const m=String(opt.method||"GET").toUpperCase(),base=String(path).split("?")[0];
+  const grp=m==="POST"?({jobs:"posts",ads:"posts",offers:"offers",applications:"offers",invites:"offers",messages:"msgs",app_messages:"msgs",dms:"msgs",feedback:"msgs"})[base]:null;
+  if(grp&&LIM[grp]>Date.now())throw new Error("429 jn_limit_"+grp);
+  try{return await _sb(path,opt)}catch(e){const s=String(e&&e.message||e),g=s.match(/jn_limit_(posts|offers|msgs)/);
+    if(g){LIM[g[1]]=Date.now()+(g[1]==="msgs"?3*60e3:30*60e3);if(Date.now()-LIM.toast>8000){LIM.toast=Date.now();toast(t({posts:"limPosts",offers:"limOffers",msgs:"limMsgs"}[g[1]]))}}
+    throw e}}}
+
+/* ---- admin: reports page (#prijave) ---- */
+const RP={list:null,err:"",confirm:null,tab:"open",open:0,busy:false};
+const RP_REASON={rpFake:"Lažen profil ali objava",rpScam:"Prevara",rpRude:"Žaljivo vedenje",rpNoShow:"Ni prišel",rpIllegal:"Nezakonito",rpOther:"Drugo"};
+{const src=[...document.querySelectorAll("style")].map(s=>s.textContent).filter(x=>x.includes("#jnAdm")).join("\n");
+  const css=document.createElement("style");css.textContent=src.split("#jnAdm").join("#jnRep")+`\n#jnRep .rpi{margin:10px 0;padding:14px;border-radius:16px;background:var(--surface);box-shadow:0 6px 16px -12px rgba(40,20,60,.35)}
+#jnRep .rpi.done{opacity:.6}#jnRep .rpi h4{margin:0 0 4px;font-size:16px}#jnRep .rpi p{margin:4px 0;font-size:14px;line-height:1.45}#jnRep .rptabs{display:flex;gap:8px;margin:10px 0}
+#jnRep .rptabs button{margin:0;width:auto}#jnRep .rptabs .on{background:var(--ink);color:var(--bg)}`;document.head.appendChild(css)}
+function rpCheck(){if(location.hash==="#prijave"&&st.isAdmin)rpLoad();else{const w=$("jnRep");if(w)w.remove();RP.confirm=null}}
+addEventListener("hashchange",rpCheck);setTimeout(rpCheck,500);
+async function rpLoad(){rpDraw();try{RP.list=(await sb("rpc/jn_admin_reports",{method:"POST",body:{}}))||[];RP.err=""}catch(e){RP.err="Prijav ni bilo mogoče naložiti. Preveri internet (ali ali je SQL v152 že zagnan)."}
+  RP.open=(RP.list||[]).filter(r=>r.open).length;rpBtn();rpDraw()}
+async function rpCount(){if(!st.isAdmin||!st.auth)return;try{const l=await sb("rpc/jn_admin_reports",{method:"POST",body:{}});RP.open=(l||[]).filter(r=>r.open).length;rpBtn()}catch(_){}}
+function rpBtn(){const b=$("adRep");if(b)b.textContent="🚩 Prijave"+(RP.open?` (${RP.open})`:"")}
+setTimeout(rpCount,2500);setInterval(()=>{if(!document.hidden)rpCount()},10*60000);
+function rpDraw(){if(location.hash!=="#prijave")return;let w=$("jnRep");if(!w){w=document.createElement("div");w.id="jnRep";document.body.appendChild(w);w.addEventListener("click",rpClick)}
+  const L0=RP.list||[],list=L0.filter(r=>RP.tab==="open"?r.open:!r.open),nO=L0.filter(r=>r.open).length;
+  const item=r=>{const ic=r.kind==="job"?"🔧":r.kind==="ad"?"💼":"👤",c=RP.confirm,key=x=>x+":"+r.id;let when="";try{when=tsAgo(r.at)}catch(_){when=new Date(r.at).toLocaleString("sl-SI")}
+    const post=(r.kind==="job"||r.kind==="ad");
+    return `<div class="rpi${r.open?"":" done"}"><h4>${ic} ${esc(r.title||(post?"Objava":"Uporabnik"))}</h4>
+     <p><b>${esc(RP_REASON[r.reason]||r.reason||"Drugo")}</b> · ${esc(when)} · prijavil: ${esc(r.by||"uporabnik")}</p>${r.note?`<p>»${esc(r.note)}«</p>`:""}
+     <p class="hint">${r.user?`Ta uporabnik je bil prijavljen ${num(+r.n||1)}×`:""}${r.locked?" · 🔒 že zaklenjen":""}${post&&r.exists===false?" · objava je že odstranjena":""}</p>
+     <div class="adbtns">${post&&r.exists?(c===key("del")?`<button class="adred" data-r="delpost" data-id="${r.id}">Da, izbriši objavo</button><button class="ghost" data-r="cancel">Ne</button>`:`<button class="ghost" data-r="ask" data-c="${key("del")}">🗑 Izbriši objavo</button>`):""}
+      ${r.user&&!r.locked?(c===key("lock")?`<button class="adred" data-r="lock" data-id="${r.id}">Da, zakleni</button><button class="ghost" data-r="cancel">Ne</button>`:`<button class="ghost" data-r="ask" data-c="${key("lock")}">🔒 Zakleni uporabnika</button>`):""}
+      ${r.user?`<button class="ghost" data-r="user" data-id="${r.id}">👤 Odpri uporabnika</button>`:""}
+      ${r.open?`<button class="primary" data-r="done" data-id="${r.id}">✓ Rešeno</button>`:`<button class="ghost" data-r="reopen" data-id="${r.id}">↩ Ponovno odpri</button>`}</div></div>`};
+  w.innerHTML=`<div class="adin"><div class="adhead"><h1>🚩 Prijave</h1><div><button class="ghost sm" data-r="reload">Osveži</button><button class="ghost sm" data-r="close">Zapri</button></div></div>
+   <p class="hint">Uporabniki lahko prijavijo objavo, profil ali pogovor. Ob novi prijavi dobiš obvestilo na telefon. Zaklenjen uporabnik ne more več objavljati ne pisati.</p>
+   <div class="rptabs"><button class="ghost${RP.tab==="open"?" on":""}" data-r="tab" data-t="open">Odprte (${nO})</button><button class="ghost${RP.tab==="done"?" on":""}" data-r="tab" data-t="done">Rešene</button></div>
+   ${RP.err?`<p class="adwarn">${esc(RP.err)}</p>`:RP.list===null?`<p class="hint">Nalagam …</p>`:list.length?list.map(item).join(""):`<p class="hint" style="text-align:center;padding:20px">${RP.tab==="open"?"Ni odprtih prijav. 👍":"Ni rešenih prijav."}</p>`}</div>`}
+async function rpRpc(fn,body){if(RP.busy)return null;RP.busy=true;try{return await sb("rpc/"+fn,{method:"POST",body})}catch(e){toast("⚠️ Ni uspelo. Preveri internet.");return null}finally{RP.busy=false;RP.confirm=null}}
+async function rpClick(e){const b=e.target.closest&&e.target.closest("[data-r]");if(!b)return;const a=b.dataset.r,r=(RP.list||[]).find(x=>String(x.id)===b.dataset.id);
+  if(a==="close"){history.replaceState(null,"",location.pathname+location.search);return rpCheck()}
+  if(a==="reload")return rpLoad();if(a==="tab"){RP.tab=b.dataset.t;return rpDraw()}
+  if(a==="ask"){RP.confirm=b.dataset.c;return rpDraw()}if(a==="cancel"){RP.confirm=null;return rpDraw()}
+  if(!r)return;
+  if(a==="user"){AD.open=r.user;AD.q="";location.hash="admin";return}
+  if(a==="delpost"){const x=await rpRpc("jn_admin_del_post",{p_kind:r.kind,p_id:r.target});if(x==="ok"){await rpRpc("jn_admin_report_done",{p_id:r.id,p_open:false});toast("🗑 Objava izbrisana")}return rpLoad()}
+  if(a==="lock"){const x=await rpRpc("jn_admin_set",{p_uid:r.user,p_what:"locked",p_n:1});if(x==="ok"){await rpRpc("jn_admin_report_done",{p_id:r.id,p_open:false});toast("🔒 Uporabnik zaklenjen")}else if(x)toast(x==="noadmin"?"⚠️ Admina ni mogoče zakleniti.":"⚠️ Ni uspelo ("+x+")");return rpLoad()}
+  if(a==="done"||a==="reopen"){await rpRpc("jn_admin_report_done",{p_id:r.id,p_open:a==="reopen"});return rpLoad()}}
+/* admin card gets the reports button; the user list shows who has e-mail sign in and who was reported */
+{const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{const c=$("adCard");if(c&&!$("adRep")){const bs=c.querySelector(".adbtns");if(bs){bs.insertAdjacentHTML("beforeend",`<button type="button" class="ghost" id="adRep">🚩 Prijave</button>`);
+  $("adRep").onclick=()=>{location.hash="prijave"};rpBtn()}}}catch(_){}return x}}
+{const _al=adListDraw;adListDraw=function(){_al();try{const box=$("adList");if(!box)return;box.querySelectorAll(".adrow[data-u]").forEach(row=>{const u=(AD.users||[]).find(z=>z.id===row.dataset.u),b=row.querySelector("b");if(!u||!b)return;
+  b.insertAdjacentHTML("afterend",`${u.secured?'<span class="adchip vr">🔐 e-pošta</span>':""}${+u.reports?`<span class="adchip lk">🚩 ${+u.reports}</span>`:""}`)})}catch(_){}}}
+
 if(st.mode==="podjetje")st.mode="zap";
 if(st.mode==="stranka")st.mode="mojster";
 if(!st.v3){st.done=[];st.doneA=[];st.doneM=[];st.pos=0;st.posA=0;st.last=null;st.lastA=null;st.v3=1;save()}
