@@ -2548,7 +2548,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="162";
+const APP_VER="163";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -7547,6 +7547,24 @@ function mpMerge(){const P=$("profile");if(!P)return;
   try{const em=co.querySelector(":scope>summary em");if(em&&typeof pcStatus==="function"){const [c,x]=pcStatus(co);em.className=c;em.textContent=x}}catch(_){}
   if(on&&co.tagName==="DETAILS"&&!co.open&&co.querySelector(".mpbox [aria-invalid]"))co.open=true}
 {const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{mpMerge()}catch(e){console.warn("mp",e)}return x}}
+/* v163: »Sem mojster« and »Zaposlujem« are tiles at the top again (Nejc: you should see straight away that you can sign up as a pro or as an employer); both open »💼 Moj posel« */
+Object.assign(LANGS.sl,{rtPro:"Sem mojster",rtProD:"Nudim storitve kot s.p. ali podjetje in prevzemam dela.",rtEmp:"Zaposlujem",rtEmpD:"Kot podjetje ali s.p. objavljam zaposlitve in študentsko delo."});
+Object.assign(LANGS.en,{rtPro:"I'm a pro",rtProD:"I offer services as a sole trader or company and take on jobs.",rtEmp:"I'm hiring",rtEmpD:"As a company or sole trader I post jobs and student work."});
+{const css=document.createElement("style");css.textContent=`#p-roles .roles .rolebox:has(input[value="pro"]){display:flex!important}`;document.head.appendChild(css)}
+function rtOpenMp(){setTimeout(()=>{const c=$("profile")&&$("profile").querySelector(".cocard");if(!c)return;if(c.tagName==="DETAILS"){c.open=true;try{PCO[c.dataset.pc]=true}catch(_){}}
+  try{scrollToEl(c,"start")}catch(_){c.scrollIntoView({block:"start"})};c.classList.add("flash");setTimeout(()=>c.classList.remove("flash"),1400)},220)}
+const rtEmpOn=()=>!!pd.hasCo&&(!!pd.emp||!!(st.myAds&&st.myAds.length)||!(pd.roles||[]).includes("pro"));
+function rtTiles(){const R=$("p-roles");if(!R)return;const g=R.querySelector(".roles");if(!g)return;
+  const pi=g.querySelector('input[value="pro"]');if(pi){const l=pi.closest("label");const b=l.querySelector("b"),sm=l.querySelector("small");if(b)b.textContent=t("rtPro");if(sm)sm.textContent=t("rtProD")}
+  if(!$("rtEmp")){g.insertAdjacentHTML("beforeend",`<label class="rolebox"><input type="checkbox" id="rtEmp"${rtEmpOn()?" checked":""}><span><b>${esc(t("rtEmp"))}</b><small>${esc(t("rtEmpD"))}</small></span></label>`);
+    $("rtEmp").addEventListener("change",e=>{const on=e.target.checked;pd.emp=on;pdDirty=true;
+      const hc=$("profile").querySelector('[data-tog="hasCo"]');
+      if(on){if(hc&&!hc.checked){hc.checked=true;hc.dispatchEvent(new Event("change",{bubbles:true}))}pd.hasCo=true;rtOpenMp()}
+      else if(!(pd.roles||[]).includes("pro")&&!(st.myAds&&st.myAds.length)&&hc&&hc.checked&&!hc.disabled){hc.checked=false;hc.dispatchEvent(new Event("change",{bubbles:true}))}
+      setTimeout(()=>{const x=$("rtEmp");if(x)x.checked=rtEmpOn()},300)})}
+  else $("rtEmp").checked=rtEmpOn()}
+{const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{rtTiles()}catch(e){console.warn("rt",e)}return x}}
+document.addEventListener("change",e=>{const cb=e.target;if(cb.matches&&cb.matches('#p-roles input[data-arr="roles"][value="pro"]')&&cb.checked)rtOpenMp()});
 /* v151: landing page shows real posts read-only (title, category, town, date, pay) once a section has 5+ */
 Object.assign(LANGS.sl,{pfSee:"Poglej {n} objav →",pfT_mojster:"Iščem mojstra – objave",pfT_zap:"Zaposlitve – objave",pfT_stud:"Študentsko delo – objave",pfLead:"To so prave objave iz aplikacije. Prikazani so samo naslov, kraj in datum.",
   pfLock:"🔒 Za prijavo ali odgovor se vpiši",pfLockD:"Podrobnosti, pogovor in prijava so na voljo v aplikaciji.",pfBack:"← Nazaj na seznam",pfToday:"danes",pfYest:"včeraj",pfGross:"bruto",pfDeal:"po dogovoru"});
