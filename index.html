@@ -2738,7 +2738,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="154";
+const APP_VER="155";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod demo · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -8170,6 +8170,47 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 {const _d=adDraw;adDraw=function(){_d();if(st.isAdmin)return;const w=$("jnAdm");if(!w)return;
   const nb=$("adNewsBox");if(nb)nb.remove();const h=w.querySelector(".adhead h1");if(h)h.textContent="🛡️ Oskrbovalec";
   const sx=w.querySelector(".adstats");if(sx)[...sx.children].forEach((d,i)=>{if(i===1||i===2)d.remove()})}}
+
+/* ================= v155: ADMIN PRICE LIST PREVIEW (#cenik) – only the admin sees it, no payments ================= */
+const PRICES={adOne:29,adPack5:99,coPro:49,boost:5,studFreeMonth:1,studEach:5,partners:30,proFee:2,proOffers:15,proMonth:9.9};
+const eur=n=>(Math.round(n*100)/100).toLocaleString("sl-SI",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+" €";
+/* the (hidden in pilot) price cards use the same numbers */
+Object.assign(LANGS.sl,{ccPackP:`${eur(PRICES.adPack5)} (${eur(PRICES.adPack5/5)} na oglas)`,ccProP:`${eur(PRICES.coPro)} / mesec – neomejeno oglasov, na vrhu`,ccBoostP:`+ ${eur(PRICES.boost)} (7 dni na vrhu)`,
+ cnProP:`${eur(PRICES.proMonth)} / mesec`,cnFeeB:`${eur(PRICES.proFee)} samo, ko stranka sprejme ponudbo`});
+{const _rc=renderCoAds;renderCoAds=function(...r){const x=_rc(...r);try{const c=$("ccCard");if(c)c.querySelectorAll("td b").forEach(b=>{if(b.textContent==="19 €")b.textContent=eur(PRICES.adOne)})}catch(_){}return x}}
+{const css=document.createElement("style");css.textContent=`#jnCen{position:fixed;inset:0;z-index:900;background:var(--bg);overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+#jnCen .adin{max-width:640px;margin:0 auto}#jnCen .adhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}#jnCen h1{margin:0;font-size:24px;letter-spacing:-.03em}
+#jnCen .adbox{background:var(--card,#fff);border:1px solid var(--line,rgba(0,0,0,.08));border-radius:16px;padding:14px;margin:0 0 14px}#jnCen .adbox h2{margin:0 0 4px;font-size:18px}
+#jnCen .cnote{background:#FFF4D6;color:#5C3D00;border-radius:12px;padding:10px 12px;font-size:14px;margin:0 0 14px}
+#jnCen .cpl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:0;margin:8px 0 0}#jnCen .cpl>*{padding:9px 2px;border-bottom:1px solid var(--line,rgba(0,0,0,.08));font-size:14.5px}
+#jnCen .cpl>b{text-align:right;white-space:nowrap}#jnCen .cpl small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}
+#jnCen .cpro{background:linear-gradient(135deg,rgba(123,92,255,.10),rgba(180,76,255,.10))}
+#jnCen .cntbl td:nth-child(3),#jnCen .cntbl th:nth-child(3){background:rgba(155,92,255,.08)}`;document.head.appendChild(css)}
+function cenRow(a,b,sub,pro){return `<span${pro?' class="cpro"':""}>${a}${sub?`<small>${sub}</small>`:""}</span><b${pro?' class="cpro"':""}>${b}</b>`}
+function cenDraw(){let w=$("jnCen");if(!w){w=document.createElement("div");w.id="jnCen";document.body.appendChild(w);w.addEventListener("click",e=>{if(e.target.closest('[data-a="close"]')){history.replaceState(null,"",location.pathname+location.search);cenCheck()}})}
+  const P=PRICES;
+  w.innerHTML=`<div class="adin"><div class="adhead"><h1>💎 Cenik</h1><button class="ghost sm" data-a="close">Zapri</button></div>
+   <p class="cnote">👁️ <b>Predogled samo za admina.</b> Uporabniki cenika še ne vidijo, plačila so izklopljena. Cene so brez DDV.</p>
+   <section class="adbox"><h2>🏢 Za podjetja</h2><p class="hint" style="margin:0">Oglasi za zaposlitev in študentsko delo</p><div class="cpl">
+    ${cenRow("Prvi oglas","brezplačno")}
+    ${cenRow("En oglas",eur(P.adOne),"30 dni objave")}
+    ${cenRow("Paket 5 oglasov",eur(P.adPack5),eur(P.adPack5/5)+" na oglas")}
+    ${cenRow("💎 PRO podjetje",eur(P.coPro)+" / mesec","neomejeno oglasov, na vrhu seznama, značka 💎, študenti vključeni",1)}
+    ${cenRow("Izpostavljen oglas","+ "+eur(P.boost),"7 dni na vrhu seznama")}
+    ${cenRow("Študentsko delo",eur(P.studEach)+" / študent",P.studFreeMonth+" študent na mesec brezplačno, vsak naslednji "+eur(P.studEach))}
+   </div><p class="hint" style="margin:10px 0 0">🤝 Prvih ${P.partners} partnerskih podjetij je brezplačnih: v Admin → Uporabniki jim dodeliš PRO podjetje.<br>Primerjava: en oglas na velikih portalih stane okoli 150 € ali več.</p></section>
+   <section class="adbox"><h2>🔧 Za mojstre</h2><p class="hint" style="margin:0">Ponudbe strankam, ki iščejo mojstra</p>
+    <div style="overflow-x:auto"><table class="cntbl"><thead><tr><th></th><th>Osnovni</th><th>💎 PRO mojster</th></tr></thead><tbody>
+     <tr><th>Cena</th><td><b>brezplačno</b></td><td><b>${eur(P.proMonth)} / mesec</b></td></tr>
+     <tr><th>Provizija</th><td>${eur(P.proFee)} samo, ko stranka sprejme ponudbo</td><td>brez provizije</td></tr>
+     <tr><th>Ponudbe</th><td>${P.proOffers} na mesec</td><td>neomejeno</td></tr>
+     <tr><th>Mesto pri stranki</th><td>običajno</td><td>na vrhu seznama</td></tr>
+     <tr><th>Obvestila</th><td>za tvoja področja</td><td>takoj, tudi širša okolica</td></tr></tbody></table></div></section>
+   <p class="hint" style="text-align:center">PRO mojster in PRO podjetje sta dva ločena paketa. Dokler so plačila izklopljena, PRO dodeljuješ ročno v Admin → Uporabniki.</p></div>`}
+function cenCheck(){if(location.hash==="#cenik"&&st.isAdmin)cenDraw();else{const w=$("jnCen");if(w)w.remove()}}
+addEventListener("hashchange",cenCheck);setTimeout(cenCheck,450);
+{const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{const c=$("adCard");if(st.isAdmin&&c&&c.dataset.r==="a"&&!$("adCen")){const b=c.querySelector(".adbtns");
+  if(b){b.insertAdjacentHTML("beforeend",`<button type="button" class="ghost" id="adCen">💎 Cenik (predogled)</button>`);$("adCen").onclick=()=>{location.hash="cenik"}}}}catch(e){console.warn("cenik",e)}return x}}
 
 if(st.mode==="podjetje")st.mode="zap";
 if(st.mode==="stranka")st.mode="mojster";
