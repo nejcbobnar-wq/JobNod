@@ -2737,7 +2737,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="150";
+const APP_VER="151";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod demo · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -7777,6 +7777,52 @@ function mpMerge(){const P=$("profile");if(!P)return;
   try{const em=co.querySelector(":scope>summary em");if(em&&typeof pcStatus==="function"){const [c,x]=pcStatus(co);em.className=c;em.textContent=x}}catch(_){}
   if(on&&co.tagName==="DETAILS"&&!co.open&&co.querySelector(".mpbox [aria-invalid]"))co.open=true}
 {const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{mpMerge()}catch(e){console.warn("mp",e)}return x}}
+/* v151: landing page shows real posts read-only (title, category, town, date, pay) once a section has 5+ */
+Object.assign(LANGS.sl,{pfSee:"Poglej {n} objav →",pfT_mojster:"Iščem mojstra – objave",pfT_zap:"Zaposlitve – objave",pfT_stud:"Študentsko delo – objave",pfLead:"To so prave objave iz aplikacije. Prikazani so samo naslov, kraj in datum.",
+  pfLock:"🔒 Za prijavo ali odgovor se vpiši",pfLockD:"Podrobnosti, pogovor in prijava so na voljo v aplikaciji.",pfBack:"← Nazaj na seznam",pfToday:"danes",pfYest:"včeraj",pfGross:"bruto",pfDeal:"po dogovoru"});
+Object.assign(LANGS.en,{pfSee:"See {n} posts →",pfT_mojster:"Find a pro – posts",pfT_zap:"Jobs – posts",pfT_stud:"Student work – posts",pfLead:"These are real posts from the app. Only the title, town and date are shown.",
+  pfLock:"🔒 Sign in to apply or reply",pfLockD:"Details, chat and applying are available in the app.",pfBack:"← Back to the list",pfToday:"today",pfYest:"yesterday",pfGross:"gross",pfDeal:"negotiable"});
+{const css=document.createElement("style");css.textContent=`
+#jaGate .jmode.pfon,#jaGate .jchips span.pfon{cursor:pointer;transition:transform .15s,box-shadow .15s}#jaGate .jmode.pfon:hover{transform:translateY(-2px);box-shadow:0 14px 30px -16px rgba(236,59,95,.45)}
+#jaGate .pfsee{display:inline-block;margin-top:10px;padding:8px 14px;border-radius:999px;border:0;background:linear-gradient(90deg,#FF9E3D,#EC3B5F);color:#fff;font-weight:800;font-size:14px;min-height:0}
+#jaGate .jchips span.pfon b{margin-left:2px;padding:1px 7px;border-radius:999px;background:linear-gradient(90deg,#FF9E3D,#EC3B5F);color:#fff;font-size:12px}
+#jaModal .pfl{display:flex;flex-direction:column;gap:8px;margin:0;padding:0;list-style:none}
+#jaModal .pfi{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:0;padding:12px;border-radius:16px;border:0;background:var(--surface);color:var(--ink);font:inherit;min-height:0;box-shadow:0 6px 16px -12px rgba(40,20,60,.35);cursor:pointer}
+#jaModal .pfi .pfic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;overflow:hidden}#jaModal .pfi .pfic svg{width:30px;height:30px}
+#jaModal .pfi .pfm{flex:1;min-width:0}#jaModal .pfi strong{display:block;font-size:15.5px;line-height:1.25;overflow-wrap:anywhere}#jaModal .pfi small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+#jaModal .pfi .pfp{flex:none;font-weight:800;font-size:13.5px;white-space:nowrap}
+#jaModal .pflock{background:color-mix(in srgb,#FF5E3A 10%,var(--surface));border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+#jaModal .pflock b{font-size:17px}#jaModal .pfbtns{display:flex;flex-wrap:wrap;gap:8px}#jaModal .pfbtns button{flex:1;margin:0}
+#jaModal .pfback{align-self:flex-start;margin:0;background:none;border:0;color:var(--accent);font-weight:700;padding:4px 0;min-height:0;cursor:pointer}`;document.head.appendChild(css)}
+const PF={data:null,busy:null};
+async function pfLoad(){if(PF.data)return PF.data;if(PF.busy)return PF.busy;
+  PF.busy=fetch(`${SB_URL}/rest/v1/rpc/jn_public_feed`,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:"{}"})
+    .then(r=>r.ok?r.json():{}).catch(()=>({})).then(d=>{PF.data=d&&typeof d==="object"?d:{};return PF.data}).finally(()=>{PF.busy=null});return PF.busy}
+const pfOk=k=>{const s=PF.data&&PF.data[k];return !!(s&&Array.isArray(s.items)&&s.items.length&&+s.n>=5)};
+const pfNum=v=>{const n=+v;return n>0?n.toLocaleString(lang==="sl"?"sl-SI":"en-GB",{maximumFractionDigits:2}):""};
+function pfPay(k,it){const a=pfNum(it.min),b=pfNum(it.max);if(!a&&!b)return k==="mojster"?"":t("pfDeal");const r=a&&b&&a!==b?a+"–"+b:(a||b);
+  return k==="mojster"?r+" €":it.u==="h"?r+" €/h":r+" € "+t("pfGross")}
+function pfDate(d){const x=new Date(d+"T12:00:00");if(isNaN(x))return "";const days=Math.round((new Date().setHours(12,0,0,0)-x)/864e5);
+  return days<=0?t("pfToday"):days===1?t("pfYest"):x.getDate()+". "+(x.getMonth()+1)+"."}
+function pfCat(k,it){try{if(k==="mojster")return CATS[it.cat]?{n:catName(it.cat),bg:CATS[it.cat].bg,svg:CATS[it.cat].svg}:{n:it.cc||it.cat||"",bg:"linear-gradient(135deg,#FF9E3D,#EC3B5F)",svg:""};
+  return SECTORS[it.cat]?{n:it.cc||secName(it.cat),bg:SECTORS[it.cat].bg,svg:SECTORS[it.cat].svg}:{n:it.cc||"",bg:"linear-gradient(135deg,#FF9E3D,#EC3B5F)",svg:""}}catch(_){return {n:"",bg:"#888",svg:""}}}
+function pfItem(k,it,i,big){const c=pfCat(k,it),p=pfPay(k,it),meta=[c.n,it.loc,pfDate(it.d)].filter(Boolean).map(esc).join(" · ");
+  return `<button type="button" class="pfi" data-pfi="${i}"${big?' tabindex="-1" style="cursor:default"':""}><span class="pfic" style="background:${c.bg}">${c.svg||""}</span><span class="pfm"><strong>${esc(it.ti||"—")}</strong><small>${meta}</small></span>${p?`<span class="pfp">${esc(p)}</span>`:""}</button>`}
+function pfOpen(k){if(!pfOk(k))return;const s=PF.data[k];
+  const list=()=>{const m=jaModal(`<h2>${t("pfT_"+k)}</h2><p>${t("pfLead")}</p><div class="pfl">${s.items.map((it,i)=>pfItem(k,it,i)).join("")}</div>`);
+    m.querySelectorAll("[data-pfi]").forEach(b=>b.onclick=()=>one(+b.dataset.pfi))};
+  const one=i=>{const m=jaModal(`<button type="button" class="pfback" id="pfBack">${t("pfBack")}</button><h2>${t("pfT_"+k)}</h2>${pfItem(k,s.items[i],i,true)}
+     <div class="pflock"><b>${t("pfLock")}</b><p>${t("pfLockD")}</p><div class="pfbtns"><button type="button" class="primary" id="pfSign">${t("jlSign")}</button><button type="button" class="ghost jget" id="pfGet">⬇ ${t("jlGet")}</button></div></div>`);
+    $("pfBack").onclick=list;$("pfSign").onclick=jaLogin;$("pfGet").onclick=jaInstall};
+  list()}
+function pfDecorate(){const g=$("jaGate");if(!g||!PF.data)return;const keys=["mojster","zap","stud"];
+  g.querySelectorAll(".jmodes .jmode").forEach((el,i)=>{const k=keys[i];if(!pfOk(k)||el.classList.contains("pfon"))return;el.classList.add("pfon");el.setAttribute("role","button");el.tabIndex=0;
+    const p=el.querySelector("div");if(p)p.insertAdjacentHTML("beforeend",`<button type="button" class="pfsee">${t("pfSee",{n:PF.data[k].n})}</button>`);
+    el.onclick=()=>pfOpen(k);el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pfOpen(k)}}});
+  g.querySelectorAll(".jchips span").forEach((el,i)=>{const k=keys[i];if(!pfOk(k)||el.classList.contains("pfon"))return;el.classList.add("pfon");el.setAttribute("role","button");el.tabIndex=0;
+    el.insertAdjacentHTML("beforeend",`<b>${PF.data[k].n}</b>`);el.onclick=()=>pfOpen(k);el.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pfOpen(k)}}})}
+{const _g=jaGate;jaGate=function(...a){const x=_g(...a);if($("jaGate"))pfLoad().then(pfDecorate);return x}}
+if($("jaGate"))pfLoad().then(pfDecorate);
 if(st.mode==="podjetje")st.mode="zap";
 if(st.mode==="stranka")st.mode="mojster";
 if(!st.v3){st.done=[];st.doneA=[];st.doneM=[];st.pos=0;st.posA=0;st.last=null;st.lastA=null;st.v3=1;save()}
