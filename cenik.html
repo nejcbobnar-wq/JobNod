@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Predvideni cenik – JobNod</title>
+<meta name="description" content="Predvideni cenik JobNod: za stranke, iskalce dela in študente brezplačno, za mojstre brez provizije. Plačila pokrijejo le stroške delovanja.">
+<link rel="canonical" href="https://jobnodapp.com/cenik.html">
+<meta name="theme-color" content="#FF5E3A">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JobNod">
+<meta property="og:title" content="JobNod – pošten cenik, brez provizije">
+<meta property="og:description" content="Za stranke, iskalce dela in študente vedno brezplačno. Plačila pokrijejo le stroške delovanja.">
+<meta property="og:url" content="https://jobnodapp.com/cenik.html">
+<meta property="og:image" content="https://jobnodapp.com/og-image.png">
+<meta property="og:locale" content="sl_SI">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#F4F2F7;--surface:#fff;--soft:#ECE9F1;--ink:#16141C;--muted:#6B6675;--line:#E2DEE8;--accent:#FF5E3A;--grad:linear-gradient(135deg,#FF9A3C,#FF5E3A 55%,#E8335A);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F0E13;--surface:#1B1A21;--soft:#24222B;--ink:#F3F1F7;--muted:#A29DAC;--line:#2E2C36;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F0E13;--surface:#1B1A21;--soft:#24222B;--ink:#F3F1F7;--muted:#A29DAC;--line:#2E2C36;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:820px;margin:0 auto;padding-block:0;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:12px}
+.hr{display:flex;align-items:center;gap:8px}
+.lsw{display:flex;background:var(--soft);border-radius:999px;padding:3px}
+.lsw a{padding:8px 12px;border-radius:999px;font-weight:800;font-size:14px;color:var(--muted);text-decoration:none;line-height:1}
+.lsw a[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px -3px rgba(40,20,60,.35)}
+header .btn{padding:10px 16px}
+@media (max-width:380px){header .btn{display:none}.logo{font-size:20px}}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;color:var(--ink);text-decoration:none;letter-spacing:-.02em}
+.logo img{width:36px;height:36px;border-radius:10px}.logo em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:999px;font-weight:800;text-decoration:none;font-size:15px}
+.btn.p{background:var(--grad);color:#fff;box-shadow:0 8px 22px -8px rgba(255,94,58,.6)}.btn.g{background:var(--soft);color:var(--ink)}
+.hero{padding-block:44px 18px}
+.chip{display:inline-block;padding:5px 12px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:800;font-size:13px}
+h1{font-size:clamp(32px,7vw,52px);line-height:1.05;letter-spacing:-.03em;margin:14px 0 14px;text-wrap:balance}
+h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:19px;color:var(--muted);max-width:62ch;margin:0 0 22px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+h2{font-size:clamp(24px,5vw,32px);letter-spacing:-.02em;margin:46px 0 14px;text-wrap:balance}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;min-width:0}
+.card .ic{width:44px;height:44px;border-radius:13px;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:22px;margin-bottom:10px}
+.card ul{margin:8px 0 0;padding-left:20px}.card li{margin:4px 0}
+ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
+ol.steps li:before{counter-increment:s;content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;background:var(--grad);color:#fff;font-weight:800;display:grid;place-items:center}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15px;table-layout:fixed}th:first-child,td:first-child{width:46%}td{overflow-wrap:anywhere}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td.y{font-weight:700}
+.note{background:var(--soft);border-radius:16px;padding:14px 16px;color:var(--muted);font-size:15px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0 18px;margin:0 0 10px}
+summary{cursor:pointer;font-weight:800;padding:16px 0;list-style:none}summary::-webkit-details-marker{display:none}
+summary:after{content:"+";float:right;color:var(--accent);font-size:20px;line-height:1}details[open] summary:after{content:"–"}
+details p{color:var(--muted)}
+.en{color:var(--muted);font-size:15px}
+footer{margin-top:50px;border-top:1px solid var(--line);padding-block:24px 40px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
+a{color:var(--accent)}
+</style>
+<style>
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.plan{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;min-width:0;display:flex;flex-direction:column}
+.plan.pro{border:2px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(135deg,#7B5CFF,#B44CFF) border-box}
+.plan .pr{font-size:32px;font-weight:800;letter-spacing:-.03em;margin:4px 0 2px}.plan .pr small{font-size:15px;color:var(--muted);font-weight:600}
+.plan ul{margin:10px 0 0;padding:0;list-style:none}.plan li{padding:6px 0 6px 26px;position:relative;font-size:15px}.plan li:before{content:"✓";position:absolute;left:2px;color:var(--accent);font-weight:800}
+.plan .tag{align-self:flex-start;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--muted);margin-bottom:8px}
+.plan.pro .tag{background:linear-gradient(135deg,#7B5CFF,#B44CFF);color:#fff}
+.rows{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:6px 20px}
+.row{display:flex;justify-content:space-between;align-items:baseline;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}.row:last-child{border-bottom:0}
+.row b{white-space:nowrap;font-size:17px}.row small{display:block;color:var(--muted);font-size:13.5px}
+.free{background:linear-gradient(135deg,color-mix(in srgb,#10B981 14%,transparent),color-mix(in srgb,#10B981 6%,transparent));border:1px solid color-mix(in srgb,#10B981 35%,transparent);border-radius:22px;padding:20px}
+.free h3{margin-bottom:8px}.free .ppl{display:flex;flex-wrap:wrap;gap:8px}.free .ppl span{background:var(--surface);border-radius:999px;padding:7px 14px;font-weight:700;font-size:15px}
+.cost{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin-top:12px}
+.cost div{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}.cost b{display:block;margin:6px 0 2px}.cost span{color:var(--muted);font-size:14.5px}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebPage","name":"Predvideni cenik JobNod","url":"https://jobnodapp.com/cenik.html","inLanguage":"sl",
+ "description":"Predvideni cenik aplikacije JobNod. Za stranke, iskalce dela in študente brezplačno, brez provizije za mojstre. Plačila pokrijejo le stroške delovanja.",
+ "isPartOf":{"@type":"WebSite","name":"JobNod","url":"https://jobnodapp.com/"}}
+</script>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="./"><img src="icon-192.png" alt="" width="36" height="36"><span>Job<em>Nod</em></span></a><div class="hr"><a class="btn g" href="o-jobnodu.html">O JobNodu</a><a class="btn p" href="./">Odpri</a></div></div></header>
+<main class="wrap">
+ <section class="hero">
+  <span class="chip">💎 Predvideni cenik</span>
+  <h1>Pošteno, preprosto in <em>brez provizije.</em></h1>
+  <p class="lead">JobNod je majhen slovenski projekt. Za večino ljudi bo vedno brezplačen. Plačali bodo le podjetja, ki iščejo ljudi, in mojstri, ki iščejo stranke. Pa še to samo toliko, da aplikacija lahko teče naprej.</p>
+  <p class="note">Cene so predvidene in se lahko še spremenijo. Vse cene so brez DDV.</p>
+ </section>
+
+ <div class="free"><h3>💚 Vedno brezplačno</h3><div class="ppl"><span>🏠 Stranke, ki iščejo mojstra</span><span>👤 Iskalci zaposlitve</span><span>🎓 Študentje in dijaki</span></div>
+  <p style="margin:12px 0 0;color:var(--muted)">Objavi povpraševanje, prijavi se na oglas, piši v sporočilih. Brez naročnine in brez skritih stroškov.</p></div>
+
+ <h2>🏢 Za podjetja</h2>
+ <p>Oglas na velikih portalih za zaposlitev stane okoli 150 € ali več. Pri nas je precej ceneje, ker ne plačujete velike pisarne in reklam.</p>
+ <div class="plans">
+  <div class="plan"><span class="tag">Po oglasu</span><h3>Plačilo po oglasu</h3><div class="pr">29 € <small>/ oglas</small></div><ul>
+   <li><b>Prvi oglas brezplačno</b></li><li>Oglas je objavljen 30 dni</li><li>Prijave kandidatov z življenjepisom</li><li>Sporočila in vabila na razgovor</li></ul></div>
+  <div class="plan"><span class="tag">Paket</span><h3>Paket 5 oglasov</h3><div class="pr">99 € <small>/ 5 oglasov</small></div><ul>
+   <li>19,80 € na oglas</li><li>Za podjetja, ki večkrat iščejo ljudi</li><li>Vse kot pri enem oglasu</li></ul></div>
+  <div class="plan pro"><span class="tag">💎 PRO podjetje</span><h3>Za redno zaposlovanje</h3><div class="pr">49 € <small>/ mesec</small></div><ul>
+   <li>Neomejeno oglasov</li><li>Oglasi na vrhu seznama</li><li>Značka 💎 PRO podjetje</li><li>Študentsko delo vključeno</li></ul></div>
+ </div>
+ <div class="rows" style="margin-top:14px">
+  <div class="row"><span>Izpostavljen oglas<small>7 dni na vrhu seznama</small></span><b>+ 5 €</b></div>
+  <div class="row"><span>Študentsko delo<small>1 študent na mesec brezplačno, vsak naslednji 5 €</small></span><b>5 € / študent</b></div>
+  <div class="row"><span>🤝 Prvih 30 partnerskih podjetij<small>za podporo na začetku</small></span><b>brezplačno</b></div>
+ </div>
+
+ <h2>🔧 Za mojstre</h2>
+ <p><b>Brez provizije.</b> Pregled objavljenih del je brezplačen. Plačaš samo, ko izbereš delo, na katerega želiš poslati ponudbo. Kar zaslužiš s stranko, ostane tebi. JobNod ne posega v vajin dogovor in ne obdeluje plačil za delo.</p>
+ <div class="plans">
+  <div class="plan"><span class="tag">Osnovni</span><h3>Poglej, kaj se išče</h3><div class="pr">0 € <small>brezplačno</small></div><ul>
+   <li>Profil mojstra z ocenami</li><li>Vidiš, kakšna dela so objavljena v bližini</li></ul></div>
+  <div class="plan"><span class="tag">Po delu</span><h3>Ko izbereš delo</h3><div class="pr">5 € <small>/ izbrano delo</small></div><ul>
+   <li>Pošlješ ponudbo stranki</li><li>Dogovor v sporočilih</li><li>Plačaš samo za dela, ki te zanimajo</li><li>Brez provizije od zaslužka</li></ul></div>
+  <div class="plan pro"><span class="tag">💎 PRO mojster</span><h3>Za več strank</h3><div class="pr">9,90 € <small>/ mesec</small></div><ul>
+   <li><b>Izbereš, kolikor del želiš</b></li><li>Ponudbe na vrhu pri strankah</li><li>Takojšnja obvestila, tudi širša okolica</li><li>Brez provizije</li></ul><p style="margin:10px 0 0;color:var(--muted);font-size:14px">💡 Splača se že pri 2 delih na mesec.</p></div>
+ </div>
+
+ <h2>Zakaj sploh kaj plačati?</h2>
+ <p>Ker želimo, da JobNod ostane zanesljiv in hiter. Denar ne gre za velik zaslužek, ampak pokrije stroške, ki jih ima aplikacija vsak mesec:</p>
+ <div class="cost">
+  <div>🖥️<b>Strežniki in baza</b><span>da so objave, profili in sporočila varno shranjeni</span></div>
+  <div>📨<b>E-pošta in obvestila</b><span>kode za prijavo in obvestila na telefon</span></div>
+  <div>🛠️<b>Razvoj in podpora</b><span>popravki, nove funkcije in odgovori na vaša vprašanja</span></div>
+  <div>🛡️<b>Varnost</b><span>varnostne kopije in zaščita pred zlorabami</span></div>
+ </div>
+ <p class="note" style="margin-top:14px">Vprašanja ali predlogi? Piši na <b>jobnodapp@gmail.com</b>.</p>
+ <div class="cta" style="margin-top:20px"><a class="btn p" href="./">⬇ Prenesi aplikacijo</a><a class="btn g" href="o-jobnodu.html#vprasanja">Pogosta vprašanja</a></div>
+</main>
+<footer><div class="wrap"><span>© 2026 JobNod · <a href="./">jobnodapp.com</a> · <a href="o-jobnodu.html">O JobNodu</a></span><span>jobnodapp@gmail.com</span></div></footer>
+</body>
+</html>

@@ -15,6 +15,7 @@
 
 ## Price
 - Free during the test phase, no commission.
+- Planned prices (excl. VAT, may change): always free for clients, job seekers and students; companies: first ad free, one ad €29 (30 days), 5 ads €99, PRO company €49/month; student work: 1 student a month free, then €5 each; tradespeople: no commission; seeing posted jobs is free; choosing a job to send an offer costs €5 per job, or PRO at €9.90/month for unlimited jobs. Fees only cover running costs.
 
 ## Status and contact
 - Closed test phase in Slovenia (invite code); public can join the waiting list on jobnodapp.com.
@@ -23,4 +24,5 @@
 ## Pages
 - [About JobNod (English, with FAQ and comparison)](https://jobnodapp.com/about.html)
 - [About JobNod (Slovenian, with FAQ and comparison)](https://jobnodapp.com/o-jobnodu.html)
+- [Planned prices (Slovenian)](https://jobnodapp.com/cenik.html)
 - [App](https://jobnodapp.com/)
