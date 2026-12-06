@@ -2737,7 +2737,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="143";
+const APP_VER="144";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod demo · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -3114,15 +3114,15 @@ applyStatic();
 
 /* ================= LIVE TEST MODE: testers share jobs, offers and chat through Supabase ================= */
 const SB_URL="https://eivqantbqesybjhlrdpp.supabase.co",SB_KEY="sb_publishable_3tckIMPjhDhSoH8XEC_Yww_Z-aU9hGv";
-Object.assign(LANGS.sl,{liveBadge:"● V živo",liveOn:"Povezano s testerji",liveOff:"Ni povezave s skupno bazo, deluje samo demo.",nLiveOffer:"Prava ponudba za »{y}«: {x}, {p}",nLiveMsg:"{x}: {y}",nLiveAcc:"{x} je sprejel/a vašo ponudbo za »{y}«",nLiveDec:"{x} je izbral/a drugega izvajalca za »{y}«",nLiveJob:"Nova prava objava v bližini: {y}",liveHint:"Objave z oznako »V živo« so objavili pravi testerji."});
-Object.assign(LANGS.en,{liveBadge:"● Live",liveOn:"Connected to testers",liveOff:"No connection to the shared database, demo only.",nLiveOffer:"Real offer for “{y}”: {x}, {p}",nLiveMsg:"{x}: {y}",nLiveAcc:"{x} accepted your offer for “{y}”",nLiveDec:"{x} chose another pro for “{y}”",nLiveJob:"New real post nearby: {y}",liveHint:"Posts marked “Live” were posted by real testers."});
+Object.assign(LANGS.sl,{liveBadge:"● V živo",liveOn:"Povezano s testerji",liveOff:"Ni povezave s skupno bazo, deluje samo demo.",nLiveOffer:"Prava ponudba za »{y}«: {x}, {p}",nLiveMsg:"{x}: {y}",nLiveAcc:"{x} je sprejel/a vašo ponudbo za »{y}«",nLiveDec:"{x} je izbral/a drugega izvajalca za »{y}«",nLiveJob:"Nova prava objava v bližini: {y}",liveHint:""});
+Object.assign(LANGS.en,{liveBadge:"● Live",liveOn:"Connected to testers",liveOff:"No connection to the shared database, demo only.",nLiveOffer:"Real offer for “{y}”: {x}, {p}",nLiveMsg:"{x}: {y}",nLiveAcc:"{x} accepted your offer for “{y}”",nLiveDec:"{x} chose another pro for “{y}”",nLiveJob:"New real post nearby: {y}",liveHint:""});
 if(!st.liveId){st.liveId=(crypto.randomUUID?crypto.randomUUID():"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,10));save()}
 const LIVE={ok:null,offers:{},seen:new Set(),busy:false,first:true};
-const liveName=()=>meName()||("Tester "+st.liveId.slice(0,4).toUpperCase());
+const liveName=()=>meName()||(lang==="en"?"User":"Uporabnik");
 async function sb(path,opt={}){const r=await fetch(`${SB_URL}/rest/v1/${path}`,{method:opt.method||"GET",headers:Object.assign({apikey:SB_KEY,"Content-Type":"application/json"},opt.prefer?{Prefer:opt.prefer}:{}),body:opt.body?JSON.stringify(opt.body):undefined});
   if(!r.ok)throw new Error(r.status+" "+(await r.text()).slice(0,200));const tx=await r.text();return tx?JSON.parse(tx):null}
-function livePerson(id,name,role,town){const pid="lv_"+id;let p=PMAP.get(pid);if(!p){p={id:pid,role,name:name||"Tester",loc:town||"",since:2026,jobs:0,bio:null,cats:role==="mojster"?Object.keys(CATS):[],skills:[],rate:0,live:true};PEOPLE.push(p);PMAP.set(pid,p)}
-  else{if(name)p.name=name;if(town)p.loc=town}return pid}
+function livePerson(id,name,role,town){const pid="lv_"+id;let p=PMAP.get(pid);if(!p){p={id:pid,role,name:jnNm(name),loc:town||"",since:2026,jobs:0,bio:null,cats:role==="mojster"?Object.keys(CATS):[],skills:[],rate:0,live:true};PEOPLE.push(p);PMAP.set(pid,p)}
+  else{if(name)p.name=jnNm(name);if(town)p.loc=town}return pid}
 /* --- push my new job --- */
 async function pushJob(j){if(j.rid||j.example)return;const ph=j.photo&&j.photo.length<400000?j.photo:null;
   try{const [row]=await sb("jobs",{method:"POST",prefer:"return=representation",body:{author_id:st.liveId,author_name:liveName(),cat:j.cat,cat_custom:j.catCustom||null,title:String(L(j.title)).slice(0,80),
@@ -3190,7 +3190,7 @@ async function liveTick(){if(LIVE.busy||document.hidden||LIVE.ok===false&&!LIVE.
     if(live.length){const rows=await sb(`messages?offer_id=in.(${live.map(d=>d.rid).join(",")})&order=created_at.asc&select=*`);
       rows.forEach(m=>{if(m.from_id===st.liveId)return;const d=live.find(x=>x.rid===m.offer_id);if(!d)return;d.seenM=d.seenM||[];if(d.seenM.includes(m.id))return;d.seenM.push(m.id);
         theirMsg(d,m.body);if(!LIVE.first&&sheetOpts.chat!==d.id)notify("nLiveMsg",{x:m.from_name,y:m.body.slice(0,60)},{chat:d.id})})}
-    save();if(LIVE.ok!==true){LIVE.ok=true;toast(t("liveOn"))}LIVE.first=false;
+    save();if(LIVE.ok!==true){LIVE.ok=true}LIVE.first=false;
     if(changed){const top=$("stack")&&$("stack").querySelector(".card:not(.back)");if(!top||!top.classList.contains("dragging"))render();if(!$("v-mine").hidden){renderPosts();renderMine()}}updBell()}
   catch(e){console.warn("live",e);if(LIVE.ok===null){LIVE.ok=false;setTimeout(()=>{LIVE.retry=true},30000)}}
   finally{LIVE.busy=false}}
@@ -3198,8 +3198,8 @@ async function liveTick(){if(LIVE.busy||document.hidden||LIVE.ok===false&&!LIVE.
 setTimeout(liveTick,800);setInterval(liveTick,6000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)liveTick()});
 
 /* ================= LIVE: JOB ADS & STUDENT JOBS BETWEEN TESTERS ================= */
-Object.assign(LANGS.sl,{stRejected:"Zavrnjeno",nLiveRej:"{x} je zavrnil/a vašo prijavo »{y}«.",nLiveAd:"Nov oglas v živo: {x} – {y}",liveApplicants:"Demo: kandidati brez oznake so izmišljeni, prijave z oznako »V živo« so od pravih testerjev.",mIvOk:"Potrjujem razgovor {d} ob {h}."});
-Object.assign(LANGS.en,{stRejected:"Declined",nLiveRej:"{x} declined your application “{y}”.",nLiveAd:"New live ad: {x} – {y}",liveApplicants:"Demo: unmarked candidates are fictional, the ones marked “Live” are real testers.",mIvOk:"I confirm the interview on {d} at {h}."});
+Object.assign(LANGS.sl,{stRejected:"Zavrnjeno",nLiveRej:"{x} je zavrnil/a vašo prijavo »{y}«.",nLiveAd:"Nov oglas v živo: {x} – {y}",liveApplicants:"Prijave na tvoje oglase.",mIvOk:"Potrjujem razgovor {d} ob {h}."});
+Object.assign(LANGS.en,{stRejected:"Declined",nLiveRej:"{x} declined your application “{y}”.",nLiveAd:"New live ad: {x} – {y}",liveApplicants:"Applications to your ads.",mIvOk:"I confirm the interview on {d} at {h}."});
 if(!Array.isArray(st.liveSeen))st.liveSeen=[];
 const LA={first:true,busy:false,apps:{},sig:"",seen:new Set(),pushing:new Set()};
 function liveCo(id,name,sec,loc){const cid="lv_co_"+id;let c=CO_MAP.get(cid);
@@ -3223,7 +3223,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   if(a&&a.rid)sb(`ads?id=eq.${a.rid}`,{method:"PATCH",body:{status:"removed"}}).catch(()=>{})},true);
 /* real applicants replace the made-up ones */
 {const _ca=coApplicants;coApplicants=function(a){if(!a.rid)return _ca(a);
-  const real=(LA.apps[a.rid]||[]).map(r=>{const d=r.data||{};return {k:"L"+r.id,name:r.user_name||"Tester",town:d.town||"—",m:+d.m||70,cv:!!d.cv,age:0,live:true}});
+  const real=(LA.apps[a.rid]||[]).map(r=>{const d=r.data||{};return {k:"L"+r.id,name:jnNm(r.user_name),town:d.town||"—",m:+d.m||70,cv:!!d.cv,age:0,live:true}});
   return [...real,..._ca(a)].sort((x,y)=>y.m-x.m)}}
 /* invite or decline a real applicant */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-cainv],[data-carej]");if(!b)return;const inv=!!b.dataset.cainv,[id,k]=(b.dataset.cainv||b.dataset.carej).split("|");
@@ -3263,7 +3263,7 @@ async function adTick(){if(LA.busy||document.hidden)return;LA.busy=true;let chan
       const rids=st.myAds.filter(a=>a.rid).map(a=>a.rid);
       if(rids.length){const rows=(await sb(`applications?ad_id=in.(${rids.join(",")})&order=created_at.asc&select=*`)).filter(r=>r.status!=="withdrawn"),by={};
         rows.forEach(r=>{(by[r.ad_id]=by[r.ad_id]||[]).push(r);if(!LA.seen.has("ap"+r.id)){const a=st.myAds.find(x=>x.rid===r.ad_id);
-          if(!LA.first){notify("nApplicant",{x:r.user_name||"Tester",y:a?L(a.title):""},{view:"coads"});if(a)a.seenN=(a.seenN||0)+1}LA.seen.add("ap"+r.id)}});
+          if(!LA.first){notify("nApplicant",{x:jnNm(r.user_name),y:a?L(a.title):""},{view:"coads"});if(a)a.seenN=(a.seenN||0)+1}LA.seen.add("ap"+r.id)}});
         st.myAds.forEach(a=>{if(!a.rid)return;const list=by[a.rid]||[];a.apSt=a.apSt||{};
           list.forEach(r=>{if(r.status==="interview")a.apSt["L"+r.id]="inv";else if(r.status==="rejected")a.apSt["L"+r.id]="rej"})});
         const s=JSON.stringify(rows.map(r=>r.id+r.status));if(s!==LA.asig){LA.asig=s;changed=true}LA.apps=by}}
@@ -3520,13 +3520,13 @@ const faWhen=s=>{const d=new Date(s);return isNaN(d)?"":d.toLocaleString(lang===
 const FA_K={bug:["🐞","Napaka","Napake"],idea:["💡","Predlog","Predlogi"],praise:["👍","Pohvala","Pohvale"]};
 function faDraw(err){let w=$("fbAdmin");if(!w){w=document.createElement("div");w.id="fbAdmin";document.body.appendChild(w)}
   const rows=faRows||[],n=k=>rows.filter(r=>r.kind===k).length,rated=rows.filter(r=>r.rating),avg=rated.length?(rated.reduce((s,r)=>s+r.rating,0)/rated.length):0,list=faTab==="all"?rows:rows.filter(r=>r.kind===faTab);
-  w.innerHTML=`<div class="fahead"><h1>Mnenja testerjev</h1><div style="display:flex;gap:8px"><button class="ghost sm" id="faR" style="margin:0">Osveži</button><button class="ghost sm" id="faX" style="margin:0">Zapri</button></div></div>
+  w.innerHTML=`<div class="fahead"><h1>Mnenja uporabnikov</h1><div style="display:flex;gap:8px"><button class="ghost sm" id="faR" style="margin:0">Osveži</button><button class="ghost sm" id="faX" style="margin:0">Zapri</button></div></div>
    ${err?`<p class="ferr">${esc(err)}</p>`:faRows===null?`<p class="hint">Nalagam …</p>`:`
    <div class="fastats"><div><b>${rows.length}</b><span>vseh</span></div><div><b>${n("bug")}</b><span>napak</span></div><div><b>${n("idea")}</b><span>predlogov</span></div><div><b>${avg?f1(avg):"—"}</b><span>ocena ★</span></div></div>
    <div class="fatabs">${[["all","Vse",rows.length],...Object.keys(FA_K).map(k=>[k,FA_K[k][0]+" "+FA_K[k][2],n(k)])].map(([k,l,c])=>`<button class="${faTab===k?"primary":"ghost"}" data-fa="${k}">${esc(l)} (${c})</button>`).join("")}</div>
    ${list.length?list.map(r=>{const c=r.ctx||{},k=FA_K[r.kind]||["","?"];return `<div class="facard"><div class="fatop"><span class="kb ${esc(r.kind)}">${k[0]} ${k[1]}</span>${r.rating?`<span class="stars">${"★".repeat(r.rating)}${"☆".repeat(5-r.rating)}</span>`:""}</div>
      <p>${esc(r.body)}</p>${r.shot&&/^data:image\//.test(r.shot)?`<img src="${r.shot}" alt="Posnetek zaslona" data-big="1">`:""}
-     <div class="meta"><b>${esc(r.user_name||"Tester")}</b> · ${esc(faWhen(r.created_at))} · različica ${esc(c.ver||"?")} · zaslon: ${esc(c.view||"?")} · ${esc(faPhone(c.ua))}</div></div>`}).join("")
+     <div class="meta"><b>${esc(jnNm(r.user_name))}</b> · ${esc(faWhen(r.created_at))} · različica ${esc(c.ver||"?")} · zaslon: ${esc(c.view||"?")} · ${esc(faPhone(c.ua))}</div></div>`}).join("")
      :`<p class="hint">Še ni mnenj${faTab==="all"?"":" te vrste"}.</p>`}`}`;
   $("faX").onclick=()=>{history.replaceState(null,"",location.pathname+location.search);w.remove()};
   $("faR").onclick=faLoad;
@@ -3573,9 +3573,9 @@ const tsAgo=s=>{const m=Math.round((Date.now()-new Date(s))/60000);return m<2?"z
 {const _fd=faDraw;faDraw=function(err){_fd(err);const w=$("fbAdmin");if(!w||err)return;const head=w.querySelector(".fahead");if(!head)return;
   const T=faTesters,now=Date.now(),day=T?T.filter(x=>now-new Date(x.last_seen)<864e5).length:0,week=T?T.filter(x=>now-new Date(x.last_seen)<7*864e5).length:0,live=T?T.filter(x=>now-new Date(x.last_seen)<15*60000).length:0;
   const list=T?(faTsAll?T:T.slice(0,8)):[];
-  head.insertAdjacentHTML("afterend",`<div class="tsbox"><h2>👥 Testerji</h2>${T===null?`<p class="hint">Nalagam …</p>`:`
+  head.insertAdjacentHTML("afterend",`<div class="tsbox"><h2>👥 Uporabniki</h2>${T===null?`<p class="hint">Nalagam …</p>`:`
    <div class="fastats" style="margin-bottom:6px"><div><b>${T.length}</b><span>vseh</span></div><div><b>${live}</b><span>zdaj v aplikaciji</span></div><div><b>${day}</b><span>danes</span></div><div><b>${week}</b><span>ta teden</span></div></div>
-   ${list.map(x=>`<div class="tsrow"><span><i class="tsdot${now-new Date(x.last_seen)<15*60000?" on":""}"></i><b>${esc(x.name||"Tester")}</b></span><small>${esc(tsAgo(x.last_seen))}</small>
+   ${list.map(x=>`<div class="tsrow"><span><i class="tsdot${now-new Date(x.last_seen)<15*60000?" on":""}"></i><b>${esc(jnNm(x.name))}</b></span><small>${esc(tsAgo(x.last_seen))}</small>
      <small>${esc(x.device||"—")} · različica ${esc(x.ver||"?")}${x.place?" · "+esc(x.place):""}</small><small>${x.opens||1}× odprl</small></div>`).join("")}
    ${T.length>8?`<button class="tsmore" id="tsMore">${faTsAll?"Pokaži manj":`Pokaži vse (${T.length})`}</button>`:""}`}</div>`);
   if($("tsMore"))$("tsMore").onclick=()=>{faTsAll=!faTsAll;faDraw()}}}
@@ -4434,10 +4434,10 @@ const sdOpenSet=new Set();
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#studSec [data-hrs],#studSec [data-sdel]");if(!b)return;const c=b.closest(".studc"),h=c&&c.querySelector("[data-sopen]");if(h)sdOpenSet.add(h.dataset.sopen)},true);
 
 /* ================= DELA: JOB CARD LIKE THE AD CARD; EDIT MY POST UNTIL AGREED; DELETE ALERTS ================= */
-Object.assign(LANGS.sl,{jcTake:"✓ Prevzamem delo",jcOffer:"Pošlji ponudbo",jcChat:"💬 Odpri pogovor",jcBudget:"proračun",jcQuotes:"stranka zbira ponudbe",jcClient:"Stranka",jcWhy:"Zakaj je zate",jcNear:"Blizu tebe ({d})",jcFresh:"Objavljeno pred kratkim",jcLive:"Prava objava testerja",jcMine:"To je tvoja objava.",
+Object.assign(LANGS.sl,{jcTake:"✓ Prevzamem delo",jcOffer:"Pošlji ponudbo",jcChat:"💬 Odpri pogovor",jcBudget:"proračun",jcQuotes:"stranka zbira ponudbe",jcClient:"Stranka",jcWhy:"Zakaj je zate",jcNear:"Blizu tebe ({d})",jcFresh:"Objavljeno pred kratkim",jcLive:"",jcMine:"To je tvoja objava.",
  peEdit:"✏️ Uredi",peTitle:"Uredi objavo",peName:"Naslov",peDesc:"Opis",peQty:"Količina ({u})",peMin:"Cena od (€)",peMax:"Cena do (€)",peUMin:"Cena od (€/{u})",peUMax:"Cena do (€/{u})",peWhere:"Kraj",peWhen:"Kdaj",peSave:"Shrani spremembe",peSaved:"Objava je posodobljena.",peBad:"Preveri naslov in cene.",peLocked:"Urejanje ni več mogoče – dogovor je sklenjen.",
  ntDelAll:"🗑 Izbriši vse",ntDelQ:"Res izbriši vse?",ntDel:"Izbriši obvestilo",ntDeleted:"Obvestila so izbrisana."});
-Object.assign(LANGS.en,{jcTake:"✓ Take the job",jcOffer:"Send an offer",jcChat:"💬 Open chat",jcBudget:"budget",jcQuotes:"client is collecting offers",jcClient:"Client",jcWhy:"Why it suits you",jcNear:"Near you ({d})",jcFresh:"Posted recently",jcLive:"Real post by a tester",jcMine:"This is your post.",
+Object.assign(LANGS.en,{jcTake:"✓ Take the job",jcOffer:"Send an offer",jcChat:"💬 Open chat",jcBudget:"budget",jcQuotes:"client is collecting offers",jcClient:"Client",jcWhy:"Why it suits you",jcNear:"Near you ({d})",jcFresh:"Posted recently",jcLive:"",jcMine:"This is your post.",
  peEdit:"✏️ Edit",peTitle:"Edit post",peName:"Title",peDesc:"Description",peQty:"Quantity ({u})",peMin:"Price from (€)",peMax:"Price to (€)",peUMin:"Price from (€/{u})",peUMax:"Price to (€/{u})",peWhere:"Town",peWhen:"When",peSave:"Save changes",peSaved:"Post updated.",peBad:"Check the title and prices.",peLocked:"Editing is no longer possible – an agreement was made.",
  ntDelAll:"🗑 Delete all",ntDelQ:"Really delete all?",ntDel:"Delete alert",ntDeleted:"Alerts deleted."});
 {const css=document.createElement("style");css.textContent=`.jcico{width:92px;height:92px;border-radius:26px;display:grid;place-items:center;overflow:hidden;box-shadow:0 10px 24px rgba(0,0,0,.12)}.jcico svg{width:62%;height:62%}.jcico img{width:100%;height:100%;object-fit:cover}
@@ -4881,7 +4881,7 @@ renderPeople=function(){const el=$("people");if(!el)return;const V=$("v-people")
     const byR=(a,b)=>b.rt.avg-a.rt.avg||b.rt.n-a.rt.n,byD=(a,b)=>(a.d??999)-(b.d??999),byC=(a,b)=>(a.p.rate||99)-(b.p.rate||99);
     list.sort(PL.sort==="rate"?byR:PL.sort==="near"?byD:PL.sort==="cheap"?byC:(a,b)=>(b.pro?1:0)-(a.pro?1:0)||byD(a,b));
     list=list.filter(x=>x.p.livePro).concat(list.filter(x=>!x.p.livePro));$("plN").textContent=t("plN",{n:list.length});
-    el.innerHTML=list.length?list.slice(0,80).map(({p,rt,d,pro})=>`<div class="plrow${pro?" isPro":""}"><button type="button" class="pltop" data-person="${p.id}">${av(p,"md")}<div><h4>${esc(p.name)}${vBadge(p.id)}${p.livePro?`<span class="lptag">${t("lpTag")}</span>`:""}</h4>
+    el.innerHTML=list.length?list.slice(0,80).map(({p,rt,d,pro})=>`<div class="plrow${pro?" isPro":""}"><button type="button" class="pltop" data-person="${p.id}">${av(p,"md")}<div><h4>${esc(p.name)}${vBadge(p.id)}</h4>
        <p>${rt.n?stars(rt.avg)+" "+f1(rt.avg)+" ("+nRev(rt.n)+")":t("newPro")}</p><p>${esc(p.cats.map(catName).join(" · "))}</p><p>${esc(p.loc||"")} ${d!==null&&d!==undefined?t("plNear",{d:fkm(d)}):""}</p></div>
        <span class="plr">${p.rate?t("plFrom",{x:money(p.rate)}):""}</span></button>${bgHtml(p.id)}
        <button type="button" class="${plInvited(p.id)?"ghost":"primary"} sm plinv" data-inv="${p.id}">${plInvited(p.id)?t("plInvited"):t("plInvite")}</button></div>`).join("")
@@ -5095,7 +5095,7 @@ async function lpLoad(){if(LP.busy||LP.ok===false)return;LP.busy=true;
   try{const rows=await sb("pros?active=eq.true&select=*&order=updated_at.desc&limit=200");const ids=new Set();
     (rows||[]).forEach(r=>{if(!r||r.id===st.liveId)return;const pid="lv_"+r.id;ids.add(pid);let p=PMAP.get(pid);
       if(!p){p={id:pid,role:"mojster",since:2026,jobs:0,live:true};PEOPLE.push(p);PMAP.set(pid,p)}
-      Object.assign(p,{name:r.name||"Tester",loc:TOWNS[r.town]?r.town:(r.town||""),cats:(r.cats||[]).filter(k=>CATS[k]),skills:(r.skills||[]).filter(k=>SKILLS[k]),rate:+r.rate||0,
+      Object.assign(p,{name:jnNm(r.name),loc:TOWNS[r.town]?r.town:(r.town||""),cats:(r.cats||[]).filter(k=>CATS[k]),skills:(r.skills||[]).filter(k=>SKILLS[k]),rate:+r.rate||0,
         years:+r.years||0,bio:r.bio?{sl:r.bio,en:r.bio}:null,photo:r.photo||p.photo||"",lpBadges:(r.badges||[]).concat(r.is_pro?["pro"]:[]),livePro:true,role:"mojster"})});
     PEOPLE.forEach(p=>{if(p.livePro&&!ids.has(p.id))p.livePro=false});LP.ids=ids;if(!$("v-people").hidden&&st.mode==="mojster")renderPeople()}
   catch(e){console.warn("pros load",e)}finally{LP.busy=false}}
@@ -6992,7 +6992,7 @@ Object.assign(LANGS.sl,{lgPrivacy:"Varstvo osebnih podatkov",lgTerms:"Pogoji upo
   lgQ1h:"Kdo upravlja podatke",lgQ1:`JobNod je v zaprti testni fazi, v katero vstopijo le povabljeni. Za vsa vprašanja o tvojih podatkih, popravke ali izbris nam piši: ${contact}.`,
   lgQ2h:"Katere podatke zbiramo",lgQ2:"Samo tiste, ki jih vpišeš sam: podatke profila (ime, kraj, telefon, e-pošta, opis, fotografija, podatki podjetja), objave, ponudbe, prijave in sporočila ter življenjepis (CV), če ga naložiš. Za odpravljanje napak shranimo še različico aplikacije in vrsto naprave. Lokacije telefona ne shranjujemo, kraj izbereš sam. Če se vpišeš na čakalni seznam, tvoj e-naslov uporabimo samo za pošiljanje osebne kode in obvestil o JobNodu; e-pošto pošiljamo preko ponudnika Brevo.",
   lgQ3h:"Zakaj jih uporabljamo",lgQ3:"Da aplikacija deluje: povezuje stranke z mojstri ter podjetja s kandidati, in da v testu najdemo in popravimo napake. Pravna podlaga je tvoje soglasje ob vstopu in izvajanje storitve, ki jo uporabljaš. Soglasje lahko kadar koli umakneš z izbrisom računa.",
-  lgQ4h:"Kdo jih vidi",lgQ4:"Drugi povabljeni testerji vidijo tvoje objave in tvoj profil mojstra. Tvoj CV vidi samo podjetje, na katerega oglas se prijaviš. Sporočila vidita samo udeleženca pogovora. Podatki so shranjeni pri ponudniku baze Supabase, aplikacija pa gostuje na GitHubu. Podatkov ne prodajamo in jih ne uporabljamo za oglaševanje.",
+  lgQ4h:"Kdo jih vidi",lgQ4:"Drugi povabljeni uporabniki vidijo tvoje objave in tvoj profil mojstra. Tvoj CV vidi samo podjetje, na katerega oglas se prijaviš. Sporočila vidita samo udeleženca pogovora. Podatki so shranjeni pri ponudniku baze Supabase, aplikacija pa gostuje na GitHubu. Podatkov ne prodajamo in jih ne uporabljamo za oglaševanje.",
   lgQ5h:"Kako jih varujemo",lgQ5:"Vsak telefon ima svoj varen ključ. Baza je zaklenjena tako, da vsak lahko ureja samo svoje podatke in vidi samo tisto, kar mu pripada. Kdor ni povabljen, ne vidi ničesar.",
   lgQ6h:"Kako dolgo jih hranimo",lgQ6:"Do konca testne faze ali dokler ne izbrišeš računa. Ob koncu testa testne podatke izbrišemo ali te vprašamo, ali jih želiš obdržati.",
   lgQ7h:"Tvoje pravice",lgQ7:"Podatke lahko pogledaš (Profil → Nastavitve → Moji podatki), popraviš (Profil) in izbrišeš (Profil → Nastavitve → Izbriši moj račun). Imaš pravico do ugovora in pritožbe pri Informacijskem pooblaščencu RS (www.ip-rs.si).",
@@ -7032,7 +7032,7 @@ Object.assign(LANGS.en,{dmBtn:"💬 Send a message",dmTitle:"Messages",dmSec:"�
 const DM_START=()=>!!st.isAdmin;           /* who may START a conversation (anyone may reply) */
 if(!st.dm||typeof st.dm!=="object")st.dm={};   /* uid -> {name, msgs:[{id,me,text,ts}], unread} */
 const DMS={busy:false,ok:true,init:false};
-function dmThread(uid,name){const T=st.dm[uid]=st.dm[uid]||{name:name||"Tester",msgs:[],unread:0};if(name)T.name=name;return T}
+function dmThread(uid,name){const T=st.dm[uid]=st.dm[uid]||{name:jnNm(name),msgs:[],unread:0};if(name)T.name=jnNm(name);return T}
 function dmUnread(){return Object.values(st.dm).reduce((a,T)=>a+(T.unread||0),0)}
 function dmAv(uid){const p=person("lv_"+uid),nm=(st.dm[uid]||{}).name||(p&&p.name)||"?";return av(p&&p.photo?p:{id:"dm_"+uid,name:nm},"sm")}
 async function dmSync(){if(!st.liveId||!jaIsIn())return;if(DMS.busy){DMS.again=true;return}DMS.busy=true;DMS.again=false;
@@ -7627,6 +7627,9 @@ let admSecOpen=false;
     a=$("admSec");a.addEventListener("toggle",()=>{admSecOpen=a.open})}
   const inn=a.querySelector(".setin");["adCard","stCard"].forEach(id=>{const el=$(id);if(el&&el.parentElement!==inn)inn.appendChild(el)})}
   else{const a=$("admSec");if(a)a.remove()}}catch(e){console.warn("admSec",e)}return x}}
+/* ================= v144 NO "TESTER" FOR REAL PEOPLE ================= */
+function jnNm(n){n=String(n||"").trim();return (!n||/^tester( [0-9a-f]{4})?$/i.test(n))?(lang==="en"?"User":"Uporabnik"):n}
+{const css=document.createElement("style");css.textContent=`.glass.live,.livb,.lptag{display:none!important}`;document.head.appendChild(css)}
 function goHome(){closeSheet();$("onb").hidden=false;$("onb").scrollTop=0;const f=$("onb").querySelector(".choice");if(f)f.focus({preventScroll:true})}
 $("homeBtn").onclick=goHome;
 {const b=document.querySelector(".brand");b.setAttribute("role","button");b.tabIndex=0;b.onclick=goHome;b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();goHome()}}}
