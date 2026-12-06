@@ -2548,7 +2548,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="159";
+const APP_VER="160";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -2774,6 +2774,7 @@ function openJobDetail(id){const j=jobById(id);if(!j)return;sheetOpts={job:id};
    <div class="kv"><span>${t("dPrice")}</span><b>${esc(priceT)}${totalT?`<br><small style="font-weight:600;color:var(--muted)">${esc(totalT)}</small>`:""}</b></div>
    <div class="kv"><span>${t("dWhere")}</span><b>${esc(j.loc||"—")}${d!==null?" · "+fkm(d):""}</b></div>
    <div class="kv"><span>${t("dWhen")}</span><b>${esc(whenTxt(j.when))}</b></div>
+   ${j.size?`<div class="kv"><span>${t("dSize")}</span><b>${esc(t(j.size==="big"?"szBig":"szSmall"))}</b></div>`:""}
   </div>
   <div class="h3">${t("dDesc")}</div><p class="jdesc">${typeof j.desc==="object"&&j.desc&&L(j.desc)?esc(L(j.desc)):j.desc&&typeof j.desc==="string"?esc(j.desc):`<span style="color:var(--muted)">${t("dNoDesc")}</span>`}</p>
   ${mine?"":`<div class="jdbtns"><button class="ghost" id="jdClose">${t("close")}</button><button class="primary" id="jdGo">${deal?t("openChat"):t("sendOffer")}</button></div>`}`;
@@ -2913,10 +2914,13 @@ async function sb(path,opt={}){const r=await fetch(`${SB_URL}/rest/v1/${path}`,{
 function livePerson(id,name,role,town){const pid="lv_"+id;let p=PMAP.get(pid);if(!p){p={id:pid,role,name:jnNm(name),loc:town||"",since:2026,jobs:0,bio:null,cats:role==="mojster"?Object.keys(CATS):[],skills:[],rate:0,live:true};PEOPLE.push(p);PMAP.set(pid,p)}
   else{if(name)p.name=jnNm(name);if(town)p.loc=town}return pid}
 /* --- push my new job --- */
+async function sbJobNoSize(j,ph){return sb("jobs",{method:"POST",prefer:"return=representation",body:{author_id:st.liveId,author_name:liveName(),cat:j.cat,cat_custom:j.catCustom||null,title:String(L(j.title)).slice(0,80),
+      descr:typeof j.desc==="string"?j.desc.slice(0,1000):null,qty:Number(j.qty)||null,unit:j.unit||null,per:!!j.per,umin:j.umin||null,umax:j.umax||null,min:j.min||null,max:j.max||null,quotes:!!j.quotes,
+      loc:j.loc||null,from_town:j.from||null,to_town:j.to||null,when_:j.when||null,photo:ph}})}
 async function pushJob(j){if(j.rid||j.example)return;const ph=j.photo&&j.photo.length<400000?j.photo:null;
   try{const [row]=await sb("jobs",{method:"POST",prefer:"return=representation",body:{author_id:st.liveId,author_name:liveName(),cat:j.cat,cat_custom:j.catCustom||null,title:String(L(j.title)).slice(0,80),
       descr:typeof j.desc==="string"?j.desc.slice(0,1000):null,qty:Number(j.qty)||null,unit:j.unit||null,per:!!j.per,umin:j.umin||null,umax:j.umax||null,min:j.min||null,max:j.max||null,quotes:!!j.quotes,
-      loc:j.loc||null,from_town:j.from||null,to_town:j.to||null,when_:j.when||null,photo:ph}});
+      loc:j.loc||null,from_town:j.from||null,to_town:j.to||null,when_:j.when||null,photo:ph,size:j.size==="big"?"big":"small"}}).catch(e=>{if(/size/.test(String(e)))return sbJobNoSize(j,ph);throw e});
     j.rid=row.id;save();renderPosts()}catch(e){console.warn("live push",e)}}
 {const f=$("f");if(f)f.addEventListener("submit",()=>setTimeout(()=>{const j=st.userJobs[0];if(j&&!j.rid&&Date.now()-(+String(j.id).slice(1)||0)<4000)pushJob(j)},60))}
 /* removing my post closes it for everyone */
@@ -2926,7 +2930,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
 function liveJobFromRow(r){const client=livePerson(r.author_id,r.author_name,"stranka",r.loc);
   return {id:"L"+r.id,rid:r.id,live:true,cat:CATS[r.cat]?r.cat:"drugo",catCustom:r.cat_custom||(CATS[r.cat]?null:r.cat),client,title:{sl:r.title,en:r.title},desc:r.descr?{sl:r.descr,en:r.descr}:{sl:"",en:""},
     qty:Number(r.qty)||1,unit:r.unit||"pcs",per:!!r.per,umin:r.umin!=null?Number(r.umin):undefined,umax:r.umax!=null?Number(r.umax):undefined,min:Number(r.min)||0,max:Number(r.max)||0,quotes:!!r.quotes,
-    loc:r.loc||st.home,from:r.from_town||undefined,to:r.to_town||undefined,when:r.when_||"deal",photo:r.photo||undefined,urgent:false,ts:Date.parse(r.created_at)}}
+    loc:r.loc||st.home,from:r.from_town||undefined,to:r.to_town||undefined,when:r.when_||"deal",photo:r.photo||undefined,urgent:false,size:r.size==="big"?"big":r.size==="small"?"small":undefined,ts:Date.parse(r.created_at)}}
 /* jobs that a deal of mine points at stay available even once they are taken */
 if(!st.liveCache||typeof st.liveCache!=="object")st.liveCache={};
 function cacheLive(){const keep={};st.deals.forEach(d=>{const j=DEMO_JOBS.find(x=>x.id===d.item&&x.live);if(j)keep[j.id]=Object.assign({},j,{clientName:person(j.client).name,closed:true})||null;else if(st.liveCache[d.item])keep[d.item]=st.liveCache[d.item]});st.liveCache=keep}
@@ -4190,6 +4194,7 @@ function openJobCard(id){const j=jobById(id);if(!j)return false;sheetOpts={job:i
   <div class="pstats"><div><strong>${esc(priceT)}</strong><span>${j.quotes?t("dPrice"):t("jcBudget")}</span></div><div><strong>${esc(fmtQty(j))}</strong><span>${esc(s?L(s.q):t("dQty"))}</span></div><div><strong>${esc(whenTxt(j.when))}</strong><span>${t("dWhen")}</span></div></div>
   <div class="addesc">${desc?`<p>${esc(desc)}</p>`:`<p style="color:var(--muted)">${t("dNoDesc")}</p>`}
    <div class="kv"><span>${t("dCat")}</span><b>${esc(cn)}</b></div>
+   ${j.size&&typeof t==="function"&&LANGS.sl.dSize?`<div class="kv"><span>${t("dSize")}</span><b>${esc(t(j.size==="big"?"szBig":"szSmall"))}</b></div>`:""}
    ${j.from&&j.to?`<div class="kv"><span>${t("dRoute")}</span><b>${esc(j.from)} → ${esc(j.to)}</b></div>`:""}
    <div class="kv"><span>${t("dBill")}</span><b>${j.per?esc(t("billPer",{u:us})):esc(t("billTotal"))}</b></div>
    <div class="kv"><span>${t("dWhere")}</span><b>${esc(j.loc||"—")}${d!==null?" · "+fkm(d):""}</b></div>
@@ -7916,11 +7921,11 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   const sx=w.querySelector(".adstats");if(sx)[...sx.children].forEach((d,i)=>{if(i===1||i===2)d.remove()})}}
 
 /* ================= v155: ADMIN PRICE LIST PREVIEW (#cenik) – only the admin sees it, no payments ================= */
-const PRICES={adOne:29,adPack5:99,coPro:49,boost:5,studFreeMonth:1,studEach:5,partners:30,proFee:0,proOffers:0,perJob:5,proMonth:20,coProYear:490,proYear:118.8};
+const PRICES={adOne:29,adPack5:99,coPro:49,boost:5,studFreeMonth:1,studEach:5,partners:30,proFee:0,proOffers:0,perJob:5,perJobSmall:2.5,proMonth:20,coProYear:490,proYear:118.8};
 const eur=n=>(Math.round(n*100)/100).toLocaleString("sl-SI",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+" €";
 /* the (hidden in pilot) price cards use the same numbers */
 Object.assign(LANGS.sl,{ccPackP:`${eur(PRICES.adPack5)} (${eur(PRICES.adPack5/5)} na oglas)`,ccProP:`${eur(PRICES.coPro)} / mesec – neomejeno oglasov, na vrhu`,ccBoostP:`+ ${eur(PRICES.boost)} (7 dni na vrhu)`,
- cnProP:`${eur(PRICES.proMonth)} / mesec`,cnOffB:`${eur(PRICES.perJob)} za vsako izbrano delo`,cnOffP:"neomejeno izbranih del",cnFeeB:PRICES.proFee?`${eur(PRICES.proFee)} samo, ko stranka sprejme ponudbo`:"brez provizije"});
+ cnProP:`${eur(PRICES.proMonth)} / mesec`,cnOffB:`${eur(PRICES.perJobSmall)} manjše / ${eur(PRICES.perJob)} večje delo`,cnOffP:"neomejeno izbranih del",cnFeeB:PRICES.proFee?`${eur(PRICES.proFee)} samo, ko stranka sprejme ponudbo`:"brez provizije"});
 {const _rc=renderCoAds;renderCoAds=function(...r){const x=_rc(...r);try{const c=$("ccCard");if(c)c.querySelectorAll("td b").forEach(b=>{if(b.textContent==="19 €")b.textContent=eur(PRICES.adOne)})}catch(_){}return x}}
 {const css=document.createElement("style");css.textContent=`#jnCen{position:fixed;inset:0;z-index:900;background:var(--bg);overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
 #jnCen .adin{max-width:640px;margin:0 auto}#jnCen .adhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}#jnCen h1{margin:0;font-size:24px;letter-spacing:-.03em}
@@ -7949,14 +7954,33 @@ function cenDraw(){let w=$("jnCen");if(!w){w=document.createElement("div");w.id=
      <tr><th>Cena</th><td><b>brezplačno</b></td><td><b>PRO ${eur(P.proMonth)} / mesec</b><br><b>PRO PLUS ${eur(P.proYear)} / leto</b><br><small>(le ${eur(P.proYear/12)} na mesec)</small></td></tr>
      <tr><th>Provizija</th><td>${P.proFee?eur(P.proFee)+" samo, ko stranka sprejme ponudbo":"brez provizije"}</td><td>brez provizije</td></tr>
      <tr><th>Objavljena dela</th><td>vidi brezplačno</td><td>vidi brezplačno</td></tr>
-     <tr><th>Izbrano delo (ponudba stranki)</th><td><b>${eur(P.perJob)}</b> za vsako delo</td><td>✅ neomejeno</td></tr>
+     <tr><th>Izbrano delo (ponudba stranki)</th><td><b>${eur(P.perJobSmall)}</b> manjše delo<br><b>${eur(P.perJob)}</b> večje delo</td><td>✅ neomejeno</td></tr>
      <tr><th>Mesto pri stranki</th><td>običajno</td><td>na vrhu seznama</td></tr>
      <tr><th>Obvestila</th><td>za tvoja področja</td><td>takoj, tudi širša okolica</td></tr></tbody></table></div></section>
-   <p class="hint" style="text-align:center">💡 PRO se mojstru splača pri 4 delih na mesec, PRO PLUS že pri 2.<br>🌐 Isti cenik je za javnost na <a href="cenik.html" target="_blank">jobnodapp.com/cenik.html</a>.<br>Mesečni paket je PRO, letni je PRO PLUS. Za mojstre in podjetja sta ločena. Dokler so plačila izklopljena, PRO dodeljuješ ročno v Admin → Uporabniki.</p></div>`}
+   <p class="hint" style="text-align:center">💡 Velikost dela (manjše do 1 dan / večje več dni) izbere stranka ob objavi.<br>PRO se mojstru splača pri 4 večjih ali 8 manjših delih na mesec, PRO PLUS že pri 2 večjih ali 4 manjših.<br>🌐 Isti cenik je za javnost na <a href="cenik.html" target="_blank">jobnodapp.com/cenik.html</a>.<br>Mesečni paket je PRO, letni je PRO PLUS. Za mojstre in podjetja sta ločena. Dokler so plačila izklopljena, PRO dodeljuješ ročno v Admin → Uporabniki.</p></div>`}
 function cenCheck(){if(location.hash==="#cenik"&&st.isAdmin)cenDraw();else{const w=$("jnCen");if(w)w.remove()}}
 addEventListener("hashchange",cenCheck);setTimeout(cenCheck,450);
 {const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{const c=$("adCard");if(st.isAdmin&&c&&c.dataset.r==="a"&&!$("adCen")){const b=c.querySelector(".adbtns");
   if(b){b.insertAdjacentHTML("beforeend",`<button type="button" class="ghost" id="adCen">💎 Cenik (predogled)</button>`);$("adCen").onclick=()=>{location.hash="cenik"}}}}catch(e){console.warn("cenik",e)}return x}}
+
+/* ================= v160: JOB SIZE (small / big) – client picks when posting, pros see it; prices for pros depend on it ================= */
+Object.assign(LANGS.sl,{dSize:"Velikost dela",szSmall:"🔧 Manjše delo",szBig:"🏗️ Večje delo",szSmallD:"popravilo, montaža, menjava (do 1 dan)",szBigD:"prenova, kopalnica, fasada, streha (več dni)",szQ:"Kako veliko je delo?"});
+Object.assign(LANGS.en,{dSize:"Job size",szSmall:"🔧 Small job",szBig:"🏗️ Bigger job",szSmallD:"repair, fitting, replacement (up to 1 day)",szBigD:"renovation, bathroom, facade, roof (several days)",szQ:"How big is the job?"});
+{const css=document.createElement("style");css.textContent=`.szpick{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 12px}.szpick label{display:block;margin:0;cursor:pointer}
+.szpick input{position:absolute;opacity:0;pointer-events:none}.szpick span{display:block;height:100%;box-sizing:border-box;border:2px solid var(--line);border-radius:14px;padding:10px;background:var(--surface,#fff)}
+.szpick b{display:block;font-size:14.5px}.szpick small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:2px}.szpick input:checked+span{border-color:var(--accent,#FF5E3A);background:color-mix(in srgb,var(--accent,#FF5E3A) 8%,var(--surface,#fff))}
+.szpick input:focus-visible+span{outline:2px solid var(--accent,#FF5E3A);outline-offset:2px}`;document.head.appendChild(css)}
+function szDraw(){const f=$("f"),w=f&&f.querySelector(".spwarn");if(!f||!w)return;let box=$("szBox");const cur=(f.querySelector('input[name="f-size"]:checked')||{}).value||"small";
+  if(box)box.remove();w.insertAdjacentHTML("beforebegin",`<div id="szBox"><div class="szq" style="font-size:14px;font-weight:700;margin:0 0 6px">${t("szQ")}</div><div class="szpick" role="radiogroup">
+   <label><input type="radio" name="f-size" value="small"${cur==="small"?" checked":""}><span><b>${t("szSmall")}</b><small>${t("szSmallD")}</small></span></label>
+   <label><input type="radio" name="f-size" value="big"${cur==="big"?" checked":""}><span><b>${t("szBig")}</b><small>${t("szBigD")}</small></span></label></div></div>`)}
+szDraw();
+{const _a=applyStatic;applyStatic=function(...r){const x=_a(...r);try{szDraw()}catch(_){}return x}}
+let szPending=null;
+document.addEventListener("submit",e=>{if(e.target&&e.target.id==="f"){const r=e.target.querySelector('input[name="f-size"]:checked');szPending={v:r&&r.value==="big"?"big":"small",at:Date.now(),n:(st.userJobs||[]).length}}},true);
+{const f=$("f");if(f)f.addEventListener("submit",()=>{if(!szPending)return;const j=(st.userJobs||[])[0];
+  if(j&&!j.size&&!j.rid&&st.userJobs.length>szPending.n){j.size=szPending.v;save()}szPending=null;
+  const s=f.querySelector('input[name="f-size"][value="small"]');if(s)s.checked=true})}
 
 if(st.mode==="podjetje")st.mode="zap";
 if(st.mode==="stranka")st.mode="mojster";

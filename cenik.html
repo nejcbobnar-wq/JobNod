@@ -72,6 +72,9 @@ a{color:var(--accent)}
 </style>
 <style>
 .plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+@media (min-width:560px) and (max-width:899px){.plans{grid-template-columns:repeat(2,1fr)}}
+@media (min-width:900px){.wrap{max-width:1080px}.plans{grid-auto-flow:column;grid-auto-columns:1fr;grid-template-columns:none;gap:12px}
+ .plan{padding:16px}.plan .pr{font-size:27px}.plan h3{font-size:17px}.plan li{font-size:14px;padding-left:22px}.plan .yr{font-size:13px}}
 .plan{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;min-width:0;display:flex;flex-direction:column}
 .plan.pro{border:2px solid transparent;background:linear-gradient(var(--surface),var(--surface)) padding-box,linear-gradient(135deg,#7B5CFF,#B44CFF) border-box}
 .plan .yr{display:inline-block;margin:2px 0 4px;padding:5px 11px;border-radius:999px;background:color-mix(in srgb,#10B981 14%,transparent);color:#047857;font-weight:700;font-size:14px}
@@ -125,16 +128,16 @@ a{color:var(--accent)}
  </div>
 
  <h2>🔧 Za mojstre</h2>
- <p><b>Brez provizije.</b> Pregled objavljenih del je brezplačen. Plačaš samo, ko izbereš delo, na katerega želiš poslati ponudbo. Kar zaslužiš s stranko, ostane tebi. JobNod ne posega v vajin dogovor in ne obdeluje plačil za delo.</p>
+ <p><b>Brez provizije.</b> Pregled objavljenih del je brezplačen. Plačaš samo, ko izbereš delo, na katerega želiš poslati ponudbo, in še to glede na velikost dela. Kar zaslužiš s stranko, ostane tebi. JobNod ne posega v vajin dogovor in ne obdeluje plačil za delo.</p>
  <div class="plans">
   <div class="plan"><span class="tag">Osnovni</span><h3>Poglej, kaj se išče</h3><div class="pr">0 € <small>brezplačno</small></div><ul>
    <li>Profil mojstra z ocenami</li><li>Vidiš, kakšna dela so objavljena v bližini</li></ul></div>
-  <div class="plan"><span class="tag">Po delu</span><h3>Ko izbereš delo</h3><div class="pr">5 € <small>/ izbrano delo</small></div><ul>
-   <li>Pošlješ ponudbo stranki</li><li>Dogovor v sporočilih</li><li>Plačaš samo za dela, ki te zanimajo</li><li>Brez provizije od zaslužka</li></ul></div>
+  <div class="plan"><span class="tag">Po delu</span><h3>Ko izbereš delo</h3><div class="pr">2,50 € <small>/ manjše delo</small></div><div class="pr" style="font-size:22px;margin-top:0">5 € <small>/ večje delo</small></div><ul>
+   <li><b>Manjše delo:</b> popravilo, montaža, menjava (do 1 dan)</li><li><b>Večje delo:</b> prenova, kopalnica, fasada, streha (več dni)</li><li>Velikost izbere stranka ob objavi, vidiš jo, preden izbereš</li><li>Pošlješ ponudbo, dogovor v sporočilih</li><li>Brez provizije od zaslužka</li></ul></div>
   <div class="plan pro"><span class="tag">💎 PRO</span><h3>Mesečna naročnina</h3><div class="pr">20 € <small>/ mesec</small></div><ul>
-   <li><b>Izbereš, kolikor del želiš</b></li><li>Ponudbe na vrhu pri strankah</li><li>Takojšnja obvestila, tudi širša okolica</li><li>Brez provizije</li></ul><p style="margin:10px 0 0;color:var(--muted);font-size:14px">💡 Splača se že pri 4 delih na mesec.</p></div>
+   <li><b>Izbereš, kolikor del želiš</b></li><li>Ponudbe na vrhu pri strankah</li><li>Takojšnja obvestila, tudi širša okolica</li><li>Brez provizije</li></ul><p style="margin:10px 0 0;color:var(--muted);font-size:14px">💡 Splača se že pri 4 večjih ali 8 manjših delih na mesec.</p></div>
   <div class="plan pro"><span class="tag">💎 PRO PLUS</span><h3>Letna naročnina</h3><div class="pr">118,80 € <small>/ leto</small></div><ul>
-   <li>Vse, kar ima PRO</li><li>Splača se že pri 2 delih na mesec</li></ul><span class="yr" style="margin-top:12px">le 9,90 € na mesec · pol ceneje</span></div>
+   <li>Vse, kar ima PRO</li><li>Splača se že pri 2 večjih ali 4 manjših delih na mesec</li></ul><span class="yr" style="margin-top:12px">le 9,90 € na mesec · pol ceneje</span></div>
  </div>
 
  <h2>Zakaj sploh kaj plačati?</h2>
