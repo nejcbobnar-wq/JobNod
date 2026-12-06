@@ -2737,7 +2737,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="140";
+const APP_VER="141";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod demo · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -7485,6 +7485,121 @@ function onbGo(hire){st.consent=st.consent||"2026-11-05";save();
   setTimeout(()=>{const P=$("profile");if(!P)return;const el=hire?P.querySelector("details.cocard"):P.querySelector("details.acc");if(el){el.open=true;scrollToEl(el,"start")}
     if(hire){toast(t("onbHireT"));clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("show"),5000)}},250)}
 $("onbHire").onclick=()=>onbGo(true);$("onbProf").onclick=()=>onbGo(false);
+/* ================= v141 TIDY CATEGORY PICKER: groups + search (posting a job, company "Dejavnost", profile "Vrste del") ================= */
+const CPK_GROUPS=[
+ ["gradnja","🏗️",{sl:"Gradnja in obnova",en:"Building & renovation"},["zidar","suhomont","fasada","izolacija","streha","tesar","izkop","kamnosek","varjenje","stopnice","ograja"]],
+ ["zakl","🎨",{sl:"Tla, stene in okna",en:"Floors, walls & windows"},["pleskanje","tlaki","parket","okna","steklar"]],
+ ["inst","🔧",{sl:"Inštalacije in energija",en:"Installations & energy"},["elektrika","vodovod","ogrevanje","dimnik","solar","alarm","omrezje","bazen"]],
+ ["dom","🛋️",{sl:"Pohištvo in popravila",en:"Furniture & repairs"},["mizar","kuhinje","montaza","pohistvo","tapetnik","aparati","hisnik"]],
+ ["cisc","🧽",{sl:"Čiščenje",en:"Cleaning"},["ciscenje","ciscenjeokna","dezinsekcija"]],
+ ["okol","🌳",{sl:"Vrt in okolica",en:"Garden & outdoors"},["kosnja","drevje","vrt","sneg","drva"]],
+ ["prevoz","🚚",{sl:"Selitve in odvoz",en:"Moving & disposal"},["selitev","odvoz"]],
+ ["voz","🚗",{sl:"Vozila in kolesa",en:"Vehicles & bikes"},["avto","avtopranje","kolo"]],
+ ["pomoc","🤝",{sl:"Pomoč na domu",en:"Help at home"},["gospodinja","varstvo","starejsi","zivali","sivilja"]],
+ ["stor","💻",{sl:"Druge storitve",en:"Other services"},["racunalnik","foto","catering","instrukcije","prevod","racunovodstvo"]]];
+const CPK_KEYS={vodovod:"vodovod vodovodar inštalater pipa odtok wc straniščna školjka kopalnica bojler tuš kad umivalnik zamašen puščanje voda plumber",
+ elektrika:"elektrika elektrikar vtičnica luč razsvetljava varovalke omarica napeljava stikalo polnilnica elektro electrician",
+ ogrevanje:"ogrevanje klima klimatska naprava toplotna črpalka radiator kotel talno gretje centralna heating",
+ dimnik:"dimnik dimnikar peč kamin štedilnik na drva",
+ zidar:"zidar zidarska omet beton zid estrih rušenje adaptacija prenova hiše gradnja",
+ suhomont:"knauf mavčne plošče spuščen strop predelna stena suhomontaža",
+ fasada:"fasada izolacija stiropor pranje fasade obnova fasade",
+ streha:"streha žleb žlebovi kritina strešnik krovec krovstvo kleparstvo",
+ tlaki:"ploščice keramika keramičar parket laminat vinil talne obloge tla polaganje kopalnica",
+ okna:"okna vrata rolete žaluzije senčila komarniki tende",
+ ograja:"ograja ograje dvoriščna vrata žična ograja",
+ izkop:"izkop bager zemeljska dela jarek kanalizacija tlakovci dovoz drenaža",
+ pleskanje:"pleskanje pleskar slikopleskar barvanje sten glajenje kitanje",
+ mizar:"mizar mizarstvo kuhinja omara pohištvo po meri vgradna omara stopnice",
+ montaza:"montaža pohištva ikea sestavljanje kuhinje omare",
+ hisnik:"hišnik manjša popravila mož za vse vzdrževanje",
+ ciscenje:"čiščenje pospravljanje okna steklo generalno čiščenje po gradnji",
+ kosnja:"košnja trava travnik kosilnica",
+ drevje:"drevje drevo obrezovanje podiranje dreves žaga sekanje",
+ vrt:"vrt urejanje vrta živa meja sajenje okolica namakanje",
+ sneg:"sneg pluženje kidanje snega",
+ selitev:"selitev prevoz kombi preselitev dostava transport",
+ odvoz:"odvoz kosovni odpadki smeti gradbeni odpadki praznjenje",
+ racunalnik:"računalnik pc wifi internet tiskalnik telefon nastavitev",
+ avto:"avto avtomehanik servis gume vozilo popravilo avta"};
+Object.assign(CPK_KEYS,{varjenje:"kovinar kovinarstvo varilec varjenje kovina inox",steklar:"steklo steklar ogledalo tuš kabina zasteklitev",
+ parket:"parket laminat brušenje parketa lakiranje",tesar:"tesar ostrešje nadstrešek pergola les lesena hiša",kamnosek:"kamen kamnosek tlakovci granit pult marmor",
+ bazen:"bazen jacuzzi masažni bazen",solar:"sončna elektrarna solarni paneli fotovoltaika",alarm:"alarm video nadzor kamere varovanje",
+ omrezje:"pametna hiša wifi omrežje internet mreža",aparati:"pralni stroj hladilnik pomivalni stroj štedilnik aparati popravilo",
+ gospodinja:"gospodinjska pomoč likanje kuhanje pospravljanje",varstvo:"varstvo otrok varuška",starejsi:"pomoč starejšim nega spremstvo",
+ zivali:"pes mačka sprehajanje varstvo živali",sivilja:"šivanje šivilja oblačila krojenje",kolo:"kolo kolesa skiro skiroji servis",
+ foto:"fotograf fotografiranje video snemanje poroka",catering:"catering zabava dogodek pogostitev",instrukcije:"inštrukcije matematika učenje pomoč pri učenju",
+ prevod:"prevajanje prevod prevajalec",avtopranje:"pranje avta poliranje čiščenje avta",dezinsekcija:"ščurki miši podgane mrčes stenice dezinsekcija",
+ tapetnik:"tapetnik sedežna garnitura oblazinjenje",drva:"drva sekanje cepljenje",izolacija:"izolacija hidroizolacija vlaga klet plesen",
+ kuhinje:"kuhinja kuhinje po meri",ciscenjeokna:"čiščenje oken steklo izložbe",stopnice:"stopnice kovinske ograja",
+ pohistvo:"obnova pohištva restavriranje starinsko",racunovodstvo:"računovodstvo davki dohodnina knjigovodstvo"});
+Object.assign(LANGS.sl,{cpkPick:"Izberi …",cpkSearch:"🔍 Išči, npr. kopalnica, žleb …",cpkNone:"Ni zadetkov. Izberi »Drugo« in vpiši sam.",cpkSecs:"Panoge (zaposlovanje)",cpkOther:"Drugo"});
+Object.assign(LANGS.en,{cpkPick:"Choose …",cpkSearch:"🔍 Search, e.g. bathroom, gutter …",cpkNone:"No matches. Choose “Other” and type it yourself.",cpkSecs:"Industries (hiring)",cpkOther:"Other"});
+const cpkNorm=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
+{const css=document.createElement("style");css.textContent=`
+.pkbtn{width:100%;display:flex;align-items:center;gap:10px;text-align:left;font:inherit;font-size:16px;padding:10px 12px;min-height:48px;border-radius:14px;border:1px solid var(--line,rgba(0,0,0,.12));background:var(--surface,var(--card,#fff));color:var(--ink);cursor:pointer;margin:0}
+.pkbtn .pkv{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pkbtn .pkv.ph{color:var(--muted)}.pkbtn::after{content:"›";font-size:22px;color:var(--muted);transform:rotate(90deg)}
+.pkic{flex:none;width:30px;height:30px;border-radius:9px;display:grid;place-items:center;overflow:hidden}.pkic svg{width:22px;height:22px}
+.pkhide{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important;overflow:hidden}
+#jnPick{position:fixed;inset:0;z-index:1500;background:rgba(15,10,25,.45);display:flex;align-items:flex-end;justify-content:center}
+#jnPick .pkin{background:var(--bg);width:100%;max-width:560px;max-height:88vh;border-radius:22px 22px 0 0;display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom,0px)}
+#jnPick .pkhd{display:flex;align-items:center;gap:10px;padding:16px max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left))}#jnPick .pkhd h2{flex:1;margin:0;font-size:19px;letter-spacing:-.02em}
+#jnPick .pkx{width:36px;height:36px;border-radius:50%;border:0;background:var(--soft);font-size:22px;line-height:1;color:var(--ink);cursor:pointer;margin:0;padding:0}
+#jnPick .pkq{box-sizing:border-box;width:auto;align-self:stretch;flex:none;margin:0 max(16px,env(safe-area-inset-right)) 8px max(16px,env(safe-area-inset-left));font:inherit;font-size:16px;padding:11px 14px;border-radius:14px;border:1px solid var(--line,rgba(0,0,0,.15));background:var(--surface,#fff);color:var(--ink)}
+#jnPick .pklist{overflow:auto;padding:0 max(16px,env(safe-area-inset-right)) 18px max(16px,env(safe-area-inset-left));-webkit-overflow-scrolling:touch}
+#jnPick .pkg{margin:14px 0 6px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+#jnPick .pkrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;font-size:16px;padding:9px 10px;border-radius:14px;border:0;background:transparent;color:var(--ink);cursor:pointer;margin:0}
+#jnPick .pkrow:active,#jnPick .pkrow.on{background:var(--soft)}#jnPick .pkrow>span:not(.pkic){flex:1}#jnPick .pkrow.on::after{content:"✓";font-weight:800;color:var(--accent,#FF5A36)}
+#jnPick .pknone{padding:14px 4px;color:var(--muted)}
+.cgh{width:100%;margin:12px 0 2px;padding:0 4px;box-sizing:border-box;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.cgh:first-child{margin-top:2px}.cgh[hidden]{display:none}`;document.head.appendChild(css)}
+/* option value → [group key, category key or null] */
+function cpkGroupOf(v){const c=String(v).startsWith("c:")?String(v).slice(2):String(v).startsWith("s:")?null:v;
+  if(String(v).startsWith("s:"))return ["secs",null];if(v==="other"||c==="drugo")return ["zz",c];
+  const g=CPK_GROUPS.find(x=>x[3].includes(c));return [g?g[0]:"stor",CATS[c]?c:null]}
+function cpkIcon(c,v){if(c&&CATS[c])return `<span class="pkic" style="background:${CATS[c].bg}">${CATS[c].svg}</span>`;
+  const s=String(v).startsWith("s:")?String(v).slice(2):null;if(s&&SECTORS[s])return `<span class="pkic" style="background:${SECTORS[s].bg}">${SECTORS[s].svg}</span>`;
+  return `<span class="pkic" style="background:var(--soft)">✏️</span>`}
+function cpkItems(sel){const hasOther=[...sel.options].some(o=>o.value==="other");return [...sel.options].filter(o=>o.value!==""&&!(hasOther&&o.value==="c:drugo")).map(o=>{const [g,c]=cpkGroupOf(o.value);return {v:o.value,n:o.textContent,g,c,k:cpkNorm(o.textContent+" "+(c&&CPK_KEYS[c]?CPK_KEYS[c]:""))}})}
+function cpkLabel(sel){const o=sel.options[sel.selectedIndex];return o&&o.value!==""?o.textContent:""}
+function cpkSync(sel){const b=sel._pkb;if(!b)return;const v=sel.value,[,c]=cpkGroupOf(v),l=cpkLabel(sel);
+  b.innerHTML=`${l?cpkIcon(c,v):""}<span class="pkv${l?"":" ph"}">${esc(l||t("cpkPick"))}</span>`}
+function cpkEnhance(sel,title){if(!sel)return;if(sel._pkb&&sel._pkb.isConnected){cpkSync(sel);return}
+  const b=document.createElement("button");b.type="button";b.className="pkbtn";sel._pkb=b;sel.classList.add("pkhide");sel.tabIndex=-1;sel.insertAdjacentElement("afterend",b);
+  b.onclick=()=>cpkOpen(sel,typeof title==="function"?title():title);sel.addEventListener("change",()=>cpkSync(sel));cpkSync(sel)}
+function cpkOpen(sel,title){cpkClose();const w=document.createElement("div");w.id="jnPick";
+  w.innerHTML=`<div class="pkin" role="dialog" aria-modal="true"><div class="pkhd"><h2>${esc(title||"")}</h2><button type="button" class="pkx" aria-label="${t("close")}">×</button></div>
+   <input class="pkq" type="search" placeholder="${esc(t("cpkSearch"))}" autocomplete="off"><div class="pklist"></div></div>`;
+  document.body.appendChild(w);const list=w.querySelector(".pklist"),q=w.querySelector(".pkq"),items=cpkItems(sel),cur=sel.value;
+  const row=it=>`<button type="button" class="pkrow${it.v===cur?" on":""}" data-v="${esc(it.v)}">${cpkIcon(it.c,it.v)}<span>${esc(it.n)}</span></button>`;
+  const coll=(a,b)=>a.n.localeCompare(b.n,lang==="sl"?"sl":"en");
+  const draw=()=>{const s=cpkNorm(q.value.trim());
+    if(s){const words=s.split(/\s+/);const hit=items.filter(it=>it.g!=="zz"&&words.every(x=>it.k.includes(x))).sort(coll);const other=items.filter(it=>it.g==="zz");
+      list.innerHTML=hit.length?hit.map(row).join("")+(other.length?`<div class="pkg">${esc(t("cpkOther"))}</div>${other.map(row).join("")}`:""):`<p class="pknone">${esc(t("cpkNone"))}</p>${other.map(row).join("")}`;return}
+    const order=[...CPK_GROUPS.map(g=>[g[0],g[1]+" "+L(g[2])]),["secs","💼 "+t("cpkSecs")],["zz","✏️ "+t("cpkOther")]];
+    list.innerHTML=order.map(([g,h])=>{const its=items.filter(it=>it.g===g).sort(coll);return its.length?`<div class="pkg">${esc(h)}</div>${its.map(row).join("")}`:""}).join("")};
+  draw();q.addEventListener("input",draw);
+  w.addEventListener("click",e=>{if(e.target===w||e.target.closest(".pkx"))return cpkClose();const r=e.target.closest(".pkrow");if(!r)return;
+    sel.value=r.dataset.v;sel.dispatchEvent(new Event("input",{bubbles:true}));sel.dispatchEvent(new Event("change",{bubbles:true}));cpkSync(sel);cpkClose()});
+  const sc=list.querySelector(".pkrow.on");if(sc)setTimeout(()=>sc.scrollIntoView({block:"center"}),30)}
+function cpkClose(){const w=$("jnPick");if(w)w.remove()}
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("jnPick"))cpkClose()});
+/* posting a job */
+cpkEnhance($("f-cat"),()=>t("fCat"));
+{const _as=applyStatic;applyStatic=function(){_as();try{cpkEnhance($("f-cat"),()=>t("fCat"))}catch(_){}}}
+/* profile: company "Dejavnost" and grouped "Vrste del" */
+{const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{const P=$("profile");if(P){
+  const act=P.querySelector('select[data-k="co.act"]');if(act)cpkEnhance(act,t("fCoAct"));
+  const cb=P.querySelector('input[data-arr="cats"]'),fs=cb&&cb.closest("fieldset"),list=fs&&fs.querySelector(".pklist");
+  if(list&&!list.dataset.grouped){list.dataset.grouped="1";const labs=[...list.querySelectorAll("label.benchip")],byG={};
+    labs.forEach(l=>{const v=l.querySelector("input").value,[g]=cpkGroupOf(v);l.dataset.kw=cpkNorm(l.textContent+" "+(CPK_KEYS[v]||""));l.dataset.g=g;(byG[g]=byG[g]||[]).push(l)});
+    const heads=[];[...CPK_GROUPS.map(g=>[g[0],g[1]+" "+L(g[2])]),["zz","✏️ "+t("cpkOther")]].forEach(([g,h])=>{const ls=byG[g];if(!ls||!ls.length)return;
+      const d=document.createElement("div");d.className="cgh";d.textContent=h;d.dataset.g=g;list.appendChild(d);heads.push(d);
+      ls.sort((a,b)=>a.textContent.localeCompare(b.textContent,lang==="sl"?"sl":"en")).forEach(l=>list.appendChild(l))});
+    const q=fs.querySelector(".pkpanel input[type=search]"),no=fs.querySelector(".pkno");
+    if(q){q.placeholder=t("cpkSearch");q.oninput=()=>{const s=cpkNorm(q.value.trim()),w=s?s.split(/\s+/):[];let n=0;
+      labs.forEach(l=>{const ok=!w.length||l.dataset.g==="zz"||w.every(x=>l.dataset.kw.includes(x));l.hidden=!ok;if(ok&&l.dataset.g!=="zz")n++});
+      heads.forEach(h=>{h.hidden=!labs.some(l=>l.dataset.g===h.dataset.g&&!l.hidden)});if(no)no.hidden=n>0||!w.length}}}}}catch(e){console.warn("picker",e)}return x}}
+
 function goHome(){closeSheet();$("onb").hidden=false;$("onb").scrollTop=0;const f=$("onb").querySelector(".choice");if(f)f.focus({preventScroll:true})}
 $("homeBtn").onclick=goHome;
 {const b=document.querySelector(".brand");b.setAttribute("role","button");b.tabIndex=0;b.onclick=goHome;b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();goHome()}}}
