@@ -702,6 +702,10 @@ nav button svg{width:21px;height:21px}
       <span><strong data-i18n="modeZap"></strong><small data-i18n="onbZap"></small></span></button>
     <button class="choice" data-pick="stud"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 9.5 12 5l10 4.5L12 14z"/><path d="M6 11.5V16c0 1.8 12 1.8 12 0v-4.5M21 10v5"/></svg></span>
       <span><strong data-i18n="modeStud"></strong><small data-i18n="onbStud"></small></span></button>
+    <button class="choice" type="button" id="onbHire"><span class="ci"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M18.5 8v6M15.5 11h6"/></svg></span>
+      <span><strong data-i18n="modeHireW"></strong><small data-i18n="onbHireW"></small></span></button>
+    <button class="ghost onbprof" type="button" id="onbProf" data-i18n="onbProfBtn"></button>
+    <p class="hint onbprofh" data-i18n="onbProfHint"></p>
     <p class="consent" id="consent"></p>
   </div>
 </div>
@@ -2733,7 +2737,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="139";
+const APP_VER="140";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod demo · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -7466,6 +7470,21 @@ function adClick(e){const b=e.target.closest&&e.target.closest("[data-a]");if(!b
   if(a==="deluser")return adRpc("jn_admin_del_user",{p_uid:uid},"🗑 Uporabnik izbrisan").then(()=>{AD.open=null;adListDraw()});
   if(a==="dm"){const u=(AD.users||[]).find(x=>x.id===uid);adClose();setTimeout(()=>{try{dmOpen(uid,(u&&u.name)||"Uporabnik")}catch(err){toast("⚠️ "+err)}},120)}}
 
+/* ================= v140 FIRST SCREEN: "Iščem delavca" + "Izpolni profil" ================= */
+Object.assign(LANGS.sl,{modeHireW:"Iščem delavca",onbHireW:"Podjetje, s.p. ali obrt: objavim oglas za zaposlitev ali študentsko delo in izberem kandidate.",
+ onbProfBtn:"👤 Izpolni profil",onbProfHint:"Z izpolnjenim profilom te stranke in podjetja hitreje izberejo.",onbHireT:"Vpiši podatke podjetja in klikni Shrani."});
+Object.assign(LANGS.en,{modeHireW:"Hire a worker",onbHireW:"Company or sole trader: post a job or student-work ad and pick candidates.",
+ onbProfBtn:"👤 Fill in your profile",onbProfHint:"With a complete profile, clients and companies pick you faster.",onbHireT:"Enter your company details and tap Save."});
+{const css=document.createElement("style");css.textContent=`.onboard .onbprof{margin:6px 0 0;width:100%;padding:14px;border-radius:18px;font-size:16px;font-weight:700}
+.onboard .onbprofh{margin:2px 0 0!important;text-align:center;font-size:13px}`;document.head.appendChild(css)}
+function onbGo(hire){st.consent=st.consent||"2026-11-05";save();
+  if(hire){setMode("zap");if(isCo()){show("coads");return}}
+  else setMode(["mojster","zap","stud"].includes(st.mode)?st.mode:"mojster");
+  show("profile");
+  if(hire){pd.hasCo=true;if(!(pd.roles||[]).length)pd.roles=[];try{markDirty()}catch(_){}renderProfile()}
+  setTimeout(()=>{const P=$("profile");if(!P)return;const el=hire?P.querySelector("details.cocard"):P.querySelector("details.acc");if(el){el.open=true;scrollToEl(el,"start")}
+    if(hire){toast(t("onbHireT"));clearTimeout(tt);tt=setTimeout(()=>$("toast").classList.remove("show"),5000)}},250)}
+$("onbHire").onclick=()=>onbGo(true);$("onbProf").onclick=()=>onbGo(false);
 function goHome(){closeSheet();$("onb").hidden=false;$("onb").scrollTop=0;const f=$("onb").querySelector(".choice");if(f)f.focus({preventScroll:true})}
 $("homeBtn").onclick=goHome;
 {const b=document.querySelector(".brand");b.setAttribute("role","button");b.tabIndex=0;b.onclick=goHome;b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();goHome()}}}
