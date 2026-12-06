@@ -2737,7 +2737,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="142";
+const APP_VER="143";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod demo · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -7614,6 +7614,19 @@ cpkEnhance($("f-cat"),()=>t("fCat"));
     labs.forEach(l=>l.querySelector("input").addEventListener("change",cnt));
     if(q){q.placeholder=t("cpkSearch");q.oninput=apply}apply()}}}catch(e){console.warn("picker",e)}return x}}
 
+/* ================= v143 ADMIN SECTION SEPARATE FROM SETTINGS ================= */
+{const css=document.createElement("style");css.textContent=`#admSec{padding:0;overflow:hidden}
+#admSec>summary{list-style:none;cursor:pointer;padding:16px 18px;display:flex;align-items:center;gap:10px}#admSec>summary::-webkit-details-marker{display:none}
+#admSec>summary b{font-size:17px}#admSec>summary small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px}#admSec>summary div{flex:1;min-width:0}
+#admSec>summary i{font-style:normal;color:var(--muted);font-size:20px;transition:transform .2s}#admSec[open]>summary i{transform:rotate(90deg)}
+#admSec .setin>.pcard{background:none;box-shadow:none;border-radius:0;margin:0;padding:16px 18px;border-top:1px solid var(--line)}
+#admSec #adCard>.h3,#admSec #adCard>.hint{display:none}`;document.head.appendChild(css)}
+let admSecOpen=false;
+{const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{const sc=$("setCard");if(st.isAdmin&&sc){
+  let a=$("admSec");if(!a){sc.insertAdjacentHTML("afterend",`<details class="pcard" id="admSec"${admSecOpen?" open":""}><summary><div><b>👑 Admin</b><small>Uporabniki, PRO, statistika, obvestilo vsem</small></div><i aria-hidden="true">›</i></summary><div class="setin"></div></details>`);
+    a=$("admSec");a.addEventListener("toggle",()=>{admSecOpen=a.open})}
+  const inn=a.querySelector(".setin");["adCard","stCard"].forEach(id=>{const el=$(id);if(el&&el.parentElement!==inn)inn.appendChild(el)})}
+  else{const a=$("admSec");if(a)a.remove()}}catch(e){console.warn("admSec",e)}return x}}
 function goHome(){closeSheet();$("onb").hidden=false;$("onb").scrollTop=0;const f=$("onb").querySelector(".choice");if(f)f.focus({preventScroll:true})}
 $("homeBtn").onclick=goHome;
 {const b=document.querySelector(".brand");b.setAttribute("role","button");b.tabIndex=0;b.onclick=goHome;b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();goHome()}}}
