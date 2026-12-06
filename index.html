@@ -2737,7 +2737,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="141";
+const APP_VER="142";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod demo · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -7550,11 +7550,17 @@ const cpkNorm=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g
 #jnPick .pkg{margin:14px 0 6px;font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
 #jnPick .pkrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;font-size:16px;padding:9px 10px;border-radius:14px;border:0;background:transparent;color:var(--ink);cursor:pointer;margin:0}
 #jnPick .pkrow:active,#jnPick .pkrow.on{background:var(--soft)}#jnPick .pkrow>span:not(.pkic){flex:1}#jnPick .pkrow.on::after{content:"✓";font-weight:800;color:var(--accent,#FF5A36)}
+#jnPick .pkgrp{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;font-size:16px;font-weight:700;padding:13px 12px;margin:6px 0 0;border-radius:14px;border:1px solid var(--line,rgba(0,0,0,.08));background:var(--surface,#fff);color:var(--ink);cursor:pointer}
+#jnPick .pkgrp .pke{font-size:22px;width:30px;text-align:center;flex:none}#jnPick .pkgrp .pkn{flex:1}#jnPick .pkgrp small{font-weight:600;color:var(--muted);font-size:13px}#jnPick .pkgrp small.sel{color:var(--accent,#FF5A36)}
+#jnPick .pkgrp::after{content:"›";font-size:22px;color:var(--muted);transition:transform .15s}#jnPick .pkgrp.open::after{transform:rotate(90deg)}#jnPick .pkgrp.open{border-color:var(--accent,#FF5A36)}
+#jnPick .pksub{padding:4px 0 6px 10px}
+.cgh.tg{display:flex;align-items:center;gap:8px;cursor:pointer;padding:11px 8px;margin:4px 0 0;border-radius:12px;border:1px solid var(--line,rgba(0,0,0,.08));background:var(--surface,#fff);text-transform:none;letter-spacing:0;font-size:15px;color:var(--ink)}
+.cgh.tg{text-align:left;font-weight:700;font-family:inherit}.cgh.tg span{flex:1}.cgh.tg small{color:var(--accent,#FF5A36);font-weight:700;font-size:12.5px}.cgh.tg::after{content:"›";font-size:20px;color:var(--muted);transition:transform .15s}.cgh.tg.open::after{transform:rotate(90deg)}.cgh.tg.open{border-color:var(--accent,#FF5A36)}
 #jnPick .pknone{padding:14px 4px;color:var(--muted)}
 .cgh{width:100%;margin:12px 0 2px;padding:0 4px;box-sizing:border-box;font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.cgh:first-child{margin-top:2px}.cgh[hidden]{display:none}`;document.head.appendChild(css)}
 /* option value → [group key, category key or null] */
 function cpkGroupOf(v){const c=String(v).startsWith("c:")?String(v).slice(2):String(v).startsWith("s:")?null:v;
-  if(String(v).startsWith("s:"))return ["secs",null];if(v==="other"||c==="drugo")return ["zz",c];
+  if(v==="s:drugo")return ["zz",null];if(String(v).startsWith("s:"))return ["secs",null];if(v==="other"||c==="drugo")return ["zz",c];
   const g=CPK_GROUPS.find(x=>x[3].includes(c));return [g?g[0]:"stor",CATS[c]?c:null]}
 function cpkIcon(c,v){if(c&&CATS[c])return `<span class="pkic" style="background:${CATS[c].bg}">${CATS[c].svg}</span>`;
   const s=String(v).startsWith("s:")?String(v).slice(2):null;if(s&&SECTORS[s])return `<span class="pkic" style="background:${SECTORS[s].bg}">${SECTORS[s].svg}</span>`;
@@ -7575,12 +7581,15 @@ function cpkOpen(sel,title){cpkClose();const w=document.createElement("div");w.i
   const draw=()=>{const s=cpkNorm(q.value.trim());
     if(s){const words=s.split(/\s+/);const hit=items.filter(it=>it.g!=="zz"&&words.every(x=>it.k.includes(x))).sort(coll);const other=items.filter(it=>it.g==="zz");
       list.innerHTML=hit.length?hit.map(row).join("")+(other.length?`<div class="pkg">${esc(t("cpkOther"))}</div>${other.map(row).join("")}`:""):`<p class="pknone">${esc(t("cpkNone"))}</p>${other.map(row).join("")}`;return}
-    const order=[...CPK_GROUPS.map(g=>[g[0],g[1]+" "+L(g[2])]),["secs","💼 "+t("cpkSecs")],["zz","✏️ "+t("cpkOther")]];
-    list.innerHTML=order.map(([g,h])=>{const its=items.filter(it=>it.g===g).sort(coll);return its.length?`<div class="pkg">${esc(h)}</div>${its.map(row).join("")}`:""}).join("")};
-  draw();q.addEventListener("input",draw);
-  w.addEventListener("click",e=>{if(e.target===w||e.target.closest(".pkx"))return cpkClose();const r=e.target.closest(".pkrow");if(!r)return;
+    const order=[...CPK_GROUPS.map(g=>[g[0],g[1],L(g[2])]),["secs","💼",t("cpkSecs")],["zz","✏️",t("cpkOther")]];
+    list.innerHTML=order.map(([g,e,h])=>{const its=items.filter(it=>it.g===g).sort(coll);if(!its.length)return "";const on=openG===g,has=its.some(it=>it.v===cur);
+      return `<button type="button" class="pkgrp${on?" open":""}" data-g="${g}" aria-expanded="${on}"><span class="pke">${e}</span><span class="pkn">${esc(h)}</span><small class="${has?"sel":""}">${has?"✓ ":""}${its.length}</small></button>${on?`<div class="pksub">${its.map(row).join("")}</div>`:""}`}).join("")};
+  let openG=cur?cpkGroupOf(cur)[0]:null;
+  q.addEventListener("input",draw);setTimeout(()=>{draw();const sc=list.querySelector(".pkgrp.open");if(sc)sc.scrollIntoView({block:"start"})},0);
+  w.addEventListener("click",e=>{if(e.target===w||e.target.closest(".pkx"))return cpkClose();const gb=e.target.closest(".pkgrp");if(gb){openG=openG===gb.dataset.g?null:gb.dataset.g;draw();const nb=list.querySelector(`.pkgrp[data-g="${openG}"]`);if(nb)nb.scrollIntoView({block:"start",behavior:"smooth"});return}
+    const r=e.target.closest(".pkrow");if(!r)return;
     sel.value=r.dataset.v;sel.dispatchEvent(new Event("input",{bubbles:true}));sel.dispatchEvent(new Event("change",{bubbles:true}));cpkSync(sel);cpkClose()});
-  const sc=list.querySelector(".pkrow.on");if(sc)setTimeout(()=>sc.scrollIntoView({block:"center"}),30)}
+}
 function cpkClose(){const w=$("jnPick");if(w)w.remove()}
 addEventListener("keydown",e=>{if(e.key==="Escape"&&$("jnPick"))cpkClose()});
 /* posting a job */
@@ -7593,12 +7602,17 @@ cpkEnhance($("f-cat"),()=>t("fCat"));
   if(list&&!list.dataset.grouped){list.dataset.grouped="1";const labs=[...list.querySelectorAll("label.benchip")],byG={};
     labs.forEach(l=>{const v=l.querySelector("input").value,[g]=cpkGroupOf(v);l.dataset.kw=cpkNorm(l.textContent+" "+(CPK_KEYS[v]||""));l.dataset.g=g;(byG[g]=byG[g]||[]).push(l)});
     const heads=[];[...CPK_GROUPS.map(g=>[g[0],g[1]+" "+L(g[2])]),["zz","✏️ "+t("cpkOther")]].forEach(([g,h])=>{const ls=byG[g];if(!ls||!ls.length)return;
-      const d=document.createElement("div");d.className="cgh";d.textContent=h;d.dataset.g=g;list.appendChild(d);heads.push(d);
+      const d=document.createElement("button");d.type="button";d.className="cgh tg";d.dataset.g=g;d.innerHTML=`<span>${esc(h)}</span><small></small>`;list.appendChild(d);heads.push(d);
       ls.sort((a,b)=>a.textContent.localeCompare(b.textContent,lang==="sl"?"sl":"en")).forEach(l=>list.appendChild(l))});
-    const q=fs.querySelector(".pkpanel input[type=search]"),no=fs.querySelector(".pkno");
-    if(q){q.placeholder=t("cpkSearch");q.oninput=()=>{const s=cpkNorm(q.value.trim()),w=s?s.split(/\s+/):[];let n=0;
-      labs.forEach(l=>{const ok=!w.length||l.dataset.g==="zz"||w.every(x=>l.dataset.kw.includes(x));l.hidden=!ok;if(ok&&l.dataset.g!=="zz")n++});
-      heads.forEach(h=>{h.hidden=!labs.some(l=>l.dataset.g===h.dataset.g&&!l.hidden)});if(no)no.hidden=n>0||!w.length}}}}}catch(e){console.warn("picker",e)}return x}}
+    const q=fs.querySelector(".pkpanel input[type=search]"),no=fs.querySelector(".pkno");let openG=null;
+    const cnt=()=>heads.forEach(h=>{const n=labs.filter(l=>l.dataset.g===h.dataset.g&&l.querySelector("input").checked).length;h.querySelector("small").textContent=n?"✓ "+n:""});
+    const apply=()=>{const s=q?cpkNorm(q.value.trim()):"",w=s?s.split(/\s+/):[];let n=0;
+      labs.forEach(l=>{const ok=w.length?(l.dataset.g==="zz"||w.every(x=>l.dataset.kw.includes(x))):l.dataset.g===openG;l.hidden=!ok;if(ok&&l.dataset.g!=="zz")n++});
+      heads.forEach(h=>{const g=h.dataset.g;h.hidden=w.length?!labs.some(l=>l.dataset.g===g&&!l.hidden):false;h.classList.toggle("open",w.length?!h.hidden:g===openG);h.setAttribute("aria-expanded",h.classList.contains("open"))});
+      if(no)no.hidden=n>0||!w.length;cnt()};
+    heads.forEach(h=>h.addEventListener("click",()=>{openG=openG===h.dataset.g?null:h.dataset.g;if(q&&q.value){q.value=""}apply();if(openG)h.scrollIntoView({block:"nearest",behavior:"smooth"})}));
+    labs.forEach(l=>l.querySelector("input").addEventListener("change",cnt));
+    if(q){q.placeholder=t("cpkSearch");q.oninput=apply}apply()}}}catch(e){console.warn("picker",e)}return x}}
 
 function goHome(){closeSheet();$("onb").hidden=false;$("onb").scrollTop=0;const f=$("onb").querySelector(".choice");if(f)f.focus({preventScroll:true})}
 $("homeBtn").onclick=goHome;
