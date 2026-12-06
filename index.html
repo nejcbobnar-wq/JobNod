@@ -2738,7 +2738,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="157";
+const APP_VER="158";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod demo · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -8195,19 +8195,20 @@ function cenDraw(){let w=$("jnCen");if(!w){w=document.createElement("div");w.id=
     ${cenRow("Prvi oglas","brezplačno")}
     ${cenRow("En oglas",eur(P.adOne),"30 dni objave")}
     ${cenRow("Paket 5 oglasov",eur(P.adPack5),eur(P.adPack5/5)+" na oglas")}
-    ${cenRow("💎 PRO podjetje",eur(P.coPro)+" / mesec","ali "+eur(P.coProYear)+" / leto (2 meseca gratis) · neomejeno oglasov, na vrhu seznama, značka 💎, študenti vključeni",1)}
+    ${cenRow("💎 PRO",eur(P.coPro)+" / mesec","mesečna naročnina · neomejeno oglasov, na vrhu seznama, značka 💎, študenti vključeni",1)}
+    ${cenRow("💎 PRO PLUS",eur(P.coProYear)+" / leto","letna naročnina · vse kot PRO, 2 meseca gratis",1)}
     ${cenRow("Izpostavljen oglas","+ "+eur(P.boost),"7 dni na vrhu seznama")}
     ${cenRow("Študentsko delo",eur(P.studEach)+" / študent",P.studFreeMonth+" študent na mesec brezplačno, vsak naslednji "+eur(P.studEach))}
    </div><p class="hint" style="margin:10px 0 0">🤝 Prvih ${P.partners} partnerskih podjetij je brezplačnih: v Admin → Uporabniki jim dodeliš PRO podjetje.<br>Primerjava: en oglas na velikih portalih stane okoli 150 € ali več.</p></section>
    <section class="adbox"><h2>🔧 Za mojstre</h2><p class="hint" style="margin:0">Ponudbe strankam, ki iščejo mojstra</p>
-    <div style="overflow-x:auto"><table class="cntbl"><thead><tr><th></th><th>Osnovni</th><th>💎 PRO mojster</th></tr></thead><tbody>
-     <tr><th>Cena</th><td><b>brezplačno</b></td><td><b>${eur(P.proYear/12)} / mesec</b><br><small>ob letnem paketu (${eur(P.proYear)} / leto)<br>ali ${eur(P.proMonth)} mesec za mesecem</small></td></tr>
+    <div style="overflow-x:auto"><table class="cntbl"><thead><tr><th></th><th>Osnovni</th><th>💎 PRO / PRO PLUS</th></tr></thead><tbody>
+     <tr><th>Cena</th><td><b>brezplačno</b></td><td><b>PRO ${eur(P.proMonth)} / mesec</b><br><b>PRO PLUS ${eur(P.proYear)} / leto</b><br><small>(le ${eur(P.proYear/12)} na mesec)</small></td></tr>
      <tr><th>Provizija</th><td>${P.proFee?eur(P.proFee)+" samo, ko stranka sprejme ponudbo":"brez provizije"}</td><td>brez provizije</td></tr>
      <tr><th>Objavljena dela</th><td>vidi brezplačno</td><td>vidi brezplačno</td></tr>
      <tr><th>Izbrano delo (ponudba stranki)</th><td><b>${eur(P.perJob)}</b> za vsako delo</td><td>✅ neomejeno</td></tr>
      <tr><th>Mesto pri stranki</th><td>običajno</td><td>na vrhu seznama</td></tr>
      <tr><th>Obvestila</th><td>za tvoja področja</td><td>takoj, tudi širša okolica</td></tr></tbody></table></div></section>
-   <p class="hint" style="text-align:center">💡 PRO mojster z letnim paketom se splača že pri 2 delih na mesec.<br>🌐 Isti cenik je za javnost na <a href="cenik.html" target="_blank">jobnodapp.com/cenik.html</a>.<br>PRO mojster in PRO podjetje sta dva ločena paketa. Dokler so plačila izklopljena, PRO dodeljuješ ročno v Admin → Uporabniki.</p></div>`}
+   <p class="hint" style="text-align:center">💡 PRO se mojstru splača pri 4 delih na mesec, PRO PLUS že pri 2.<br>🌐 Isti cenik je za javnost na <a href="cenik.html" target="_blank">jobnodapp.com/cenik.html</a>.<br>Mesečni paket je PRO, letni je PRO PLUS. Za mojstre in podjetja sta ločena. Dokler so plačila izklopljena, PRO dodeljuješ ročno v Admin → Uporabniki.</p></div>`}
 function cenCheck(){if(location.hash==="#cenik"&&st.isAdmin)cenDraw();else{const w=$("jnCen");if(w)w.remove()}}
 addEventListener("hashchange",cenCheck);setTimeout(cenCheck,450);
 {const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{const c=$("adCard");if(st.isAdmin&&c&&c.dataset.r==="a"&&!$("adCen")){const b=c.querySelector(".adbtns");
