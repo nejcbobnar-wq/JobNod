@@ -2737,7 +2737,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="144";
+const APP_VER="145";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod demo · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -3118,7 +3118,7 @@ Object.assign(LANGS.sl,{liveBadge:"● V živo",liveOn:"Povezano s testerji",liv
 Object.assign(LANGS.en,{liveBadge:"● Live",liveOn:"Connected to testers",liveOff:"No connection to the shared database, demo only.",nLiveOffer:"Real offer for “{y}”: {x}, {p}",nLiveMsg:"{x}: {y}",nLiveAcc:"{x} accepted your offer for “{y}”",nLiveDec:"{x} chose another pro for “{y}”",nLiveJob:"New real post nearby: {y}",liveHint:""});
 if(!st.liveId){st.liveId=(crypto.randomUUID?crypto.randomUUID():"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,10));save()}
 const LIVE={ok:null,offers:{},seen:new Set(),busy:false,first:true};
-const liveName=()=>meName()||(lang==="en"?"User":"Uporabnik");
+const liveName=()=>meName()||(st.profile&&st.profile.co&&st.profile.co.name)||(lang==="en"?"User":"Uporabnik");
 async function sb(path,opt={}){const r=await fetch(`${SB_URL}/rest/v1/${path}`,{method:opt.method||"GET",headers:Object.assign({apikey:SB_KEY,"Content-Type":"application/json"},opt.prefer?{Prefer:opt.prefer}:{}),body:opt.body?JSON.stringify(opt.body):undefined});
   if(!r.ok)throw new Error(r.status+" "+(await r.text()).slice(0,200));const tx=await r.text();return tx?JSON.parse(tx):null}
 function livePerson(id,name,role,town){const pid="lv_"+id;let p=PMAP.get(pid);if(!p){p={id:pid,role,name:jnNm(name),loc:town||"",since:2026,jobs:0,bio:null,cats:role==="mojster"?Object.keys(CATS):[],skills:[],rate:0,live:true};PEOPLE.push(p);PMAP.set(pid,p)}
@@ -7421,16 +7421,16 @@ function adDraw(){if(location.hash!=="#admin")return;let w=$("jnAdm");if(!w){w=d
        :`<div class="adbtns"><button class="primary" data-a="news">Pošlji vsem</button></div>`}</details>
    ${AD.err?`<p class="adwarn">${esc(AD.err)}</p>`:AD.users===null?`<p class="hint">Nalagam …</p>`:`
    <div class="adstats"><div><b>${U.length}</b><span>uporabnikov</span></div><div><b>${nPro}</b><span>PRO</span></div><div><b>${nVer}</b><span>preverjenih</span></div><div><b>${nLk}</b><span>zaklenjenih</span></div></div>
-   <input id="adQ" type="search" placeholder="🔍 Išči po imenu ali kraju" value="${esc(AD.q)}" autocomplete="off">
+   <input id="adQ" type="search" placeholder="🔍 Išči po imenu, e-pošti ali kraju" value="${esc(AD.q)}" autocomplete="off">
    <div id="adList"></div>`}</div>`;
   const nb=$("adNewsBox");if(nb)nb.addEventListener("toggle",()=>{AD.news=nb.open});
   adListDraw()}
 function adListDraw(){const box=$("adList");if(!box)return;const q=AD.q.trim().toLowerCase();
-  const list=(AD.users||[]).filter(u=>!q||[(u.name||""),(u.town||""),(u.device||"")].join(" ").toLowerCase().includes(q));
+  const nq=cpkNorm(q);const list=(AD.users||[]).filter(u=>!q||cpkNorm([(u.name||""),(u.email||""),(u.town||""),(u.device||"")].join(" ")).includes(nq));
   box.innerHTML=list.length?list.map(u=>{const on=AD.open===u.id;
     const chips=`${u.admin?`<span class="adchip">👑 admin</span>`:""}${adOn(u.pro)?`<span class="adchip pr">💎 PRO</span>`:""}${adOn(u.copro)?`<span class="adchip pr">🏢 PRO</span>`:""}${u.verified?`<span class="adchip vr">✓</span>`:""}${u.locked?`<span class="adchip lk">🔒 zaklenjen</span>`:""}`;
-    return `<button type="button" class="adrow${on?" on":""}" data-a="open" data-u="${esc(u.id)}"><b>${esc(u.name||"Brez imena")}</b>${chips}
-      <small>${esc(adAgo(u.seen))}${u.device?" · "+esc(u.device):""}${u.town?" · "+esc(u.town):""}${u.mojster?" · mojster":""} · objav: ${(u.posts||[]).length}</small></button>${on?adDet(u):""}`}).join("")
+    return `<button type="button" class="adrow${on?" on":""}" data-a="open" data-u="${esc(u.id)}"><b>${esc(u.name||u.email||"Brez imena (še ni izpolnil profila)")}</b>${chips}
+      <small>${u.name&&u.email?esc(u.email)+" · ":""}${esc(adAgo(u.seen))}${u.device?" · "+esc(u.device):""}${u.town?" · "+esc(u.town):""}${u.mojster?" · mojster":""} · objav: ${(u.posts||[]).length}</small></button>${on?adDet(u):""}`}).join("")
    :`<p class="hint" style="text-align:center;padding:20px">Ni zadetkov.</p>`}
 function adDet(u){const c=AD.confirm,me=st.auth&&st.auth.uid===u.id,prot=u.admin||me,P=u.posts||[];
   const proBtns=k=>`<div class="adbtns">${[[1,"+1 mesec"],[3,"+3 mesece"],[12,"+12 mesecev"],[-1,"Brez roka"]].map(([n,l])=>`<button class="ghost" data-a="set" data-w="${k}" data-n="${n}" data-u="${esc(u.id)}">${l}</button>`).join("")}${adOn(u[k])?`<button class="ghost" data-a="set" data-w="${k}" data-n="0" data-u="${esc(u.id)}">Izklopi</button>`:""}</div>`;
@@ -7446,7 +7446,7 @@ function adDet(u){const c=AD.confirm,me=st.auth&&st.auth.uid===u.id,prot=u.admin
    ${P.length?P.map(p=>{const key="post:"+p.id;return `<div class="adpost"><span>${p.k==="job"?"🔧":"💼"} ${esc(p.t||"—")} <small class="hint">· ${esc(({open:"odprto",assigned:"dodeljeno",closed:"zaprto",done:"končano",withdrawn:"umaknjeno"})[p.s]||p.s||"")}</small></span>${c===key
      ?`<span style="display:flex;gap:6px;flex:none"><button class="adred" data-a="delpost" data-k="${p.k}" data-id="${esc(p.id)}">Da, izbriši</button><button class="ghost" data-a="cancel">Ne</button></span>`
      :`<button class="ghost" data-a="ask" data-c="${key}">🗑 Izbriši</button>`}</div>`}).join(""):`<p class="hint" style="margin:4px 0 10px">Nima objav.</p>`}
-   ${prot?"":c==="user:"+u.id?`<div class="adwarn"><b>Res izbrišem uporabnika »${esc(u.name||"Brez imena")}«?</b><br>Izbrišejo se vse njegove objave, ponudbe, prijave, sporočila in profil. <b>Tega ni mogoče razveljaviti.</b> Če ga želiš samo ustaviti, ga raje zakleni.</div>
+   ${prot?"":c==="user:"+u.id?`<div class="adwarn"><b>Res izbrišem uporabnika »${esc(u.name||u.email||"Brez imena")}«?</b><br>Izbrišejo se vse njegove objave, ponudbe, prijave, sporočila in profil. <b>Tega ni mogoče razveljaviti.</b> Če ga želiš samo ustaviti, ga raje zakleni.</div>
      <div class="adbtns"><button class="adred" data-a="deluser" data-u="${esc(u.id)}">Da, izbriši za vedno</button><button class="ghost" data-a="cancel">Prekliči</button></div>`
      :`<div class="adbtns" style="margin-top:14px"><button class="ghost" data-a="ask" data-c="user:${esc(u.id)}" style="color:#E11D48">🗑 Izbriši uporabnika</button></div>`}
   </div>`}
@@ -7468,7 +7468,7 @@ function adClick(e){const b=e.target.closest&&e.target.closest("[data-a]");if(!b
     return adRpc("jn_admin_set",{p_uid:uid,p_what:w,p_n:n},msg)}
   if(a==="delpost")return adRpc("jn_admin_del_post",{p_kind:b.dataset.k,p_id:b.dataset.id},"🗑 Objava izbrisana");
   if(a==="deluser")return adRpc("jn_admin_del_user",{p_uid:uid},"🗑 Uporabnik izbrisan").then(()=>{AD.open=null;adListDraw()});
-  if(a==="dm"){const u=(AD.users||[]).find(x=>x.id===uid);adClose();setTimeout(()=>{try{dmOpen(uid,(u&&u.name)||"Uporabnik")}catch(err){toast("⚠️ "+err)}},120)}}
+  if(a==="dm"){const u=(AD.users||[]).find(x=>x.id===uid);adClose();setTimeout(()=>{try{dmOpen(uid,(u&&(u.name||u.email))||"Uporabnik")}catch(err){toast("⚠️ "+err)}},120)}}
 
 /* ================= v140 FIRST SCREEN: "Iščem delavca" + "Izpolni profil" ================= */
 Object.assign(LANGS.sl,{modeHireW:"Iščem delavca",onbHireW:"Podjetje, s.p. ali obrt: objavim oglas za zaposlitev ali študentsko delo in izberem kandidate.",
