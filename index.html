@@ -2570,7 +2570,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="164";
+const APP_VER="165";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -4542,7 +4542,9 @@ function mdSync(){try{mdMerge(JSON.parse(localStorage.getItem("jn-chat-hid")||"n
 function mdStore(){try{localStorage.setItem("jn-chat-hid",JSON.stringify(st.chatHid))}catch(_){}}
 const mdKey=d=>d.rid?d.kind+":"+d.rid:d.kind+":"+d.item+":"+d.other;
 const mdHidden=d=>{const h=Math.max(d.hiddenAt||0,st.chatHid[mdKey(d)]||0);if(!h)return false;const m=d.msgs.at(-1);return !(m&&m.ts>h)};
-function mdHide(d,at){d.hiddenAt=at;d.unread=0;st.chatHid[mdKey(d)]=at}
+function mdHide(d,at){d.hiddenAt=at;d.unread=0;st.chatHid[mdKey(d)]=at;mdNotesGone(n=>n.link&&n.link.chat===d.id)}
+/* v165: deleting a chat also removes its alerts, so nothing says »new message« any more */
+function mdNotesGone(f){try{const g=st.notes.filter(f);if(!g.length)return;if(typeof ntForget==="function")ntForget(g);st.notes=st.notes.filter(n=>!g.includes(n))}catch(_){}}
 {const _sv=save;save=function(...r){mdSync();mdStore();return _sv(...r)}}
 mdSync();
 let mdSure=null;
@@ -4556,7 +4558,7 @@ let mdSure=null;
   else if(h&&!el.querySelector(".mdhead")){const w=document.createElement("div");w.className="mdhead";h.replaceWith(w);w.appendChild(h);
     w.insertAdjacentHTML("beforeend",`<button type="button" class="ghost sm${mdSure==="*"?" bad":""}" id="mdAll">${mdSure==="*"?t("mdAllQ"):t("mdAll")}</button>`);
     $("mdAll").onclick=()=>{if(mdSure!=="*"){mdSure="*";renderMsgs();return}mdSure=null;const now=Date.now();
-      list.querySelectorAll(".crow[data-chat]").forEach(b=>{const d=st.deals.find(x=>x.id===b.dataset.chat);if(d)mdHide(d,now)});if(st.dm)Object.keys(st.dm).forEach(u=>{st.chatHid["dm:"+u]=now;st.dm[u].unread=0});save();updBell();renderMsgs();toast(t("mdDoneAll"))}}}}
+      list.querySelectorAll(".crow[data-chat]").forEach(b=>{const d=st.deals.find(x=>x.id===b.dataset.chat);if(d)mdHide(d,now)});if(st.dm)Object.keys(st.dm).forEach(u=>{st.chatHid["dm:"+u]=now;st.dm[u].unread=0});mdNotesGone(n=>n.link&&(n.link.dm||n.link.chat)&&(n.link.dm||!st.deals.some(d=>d.id===n.link.chat&&!mdHidden(d))));save();updBell();renderMsgs();toast(t("mdDoneAll"))}}}}
 
  
 Object.assign(LANGS.sl,{bgVer:"✓ Preverjen",bgTop:"⭐ Top ocena",bg50:"🏆 50+ del",bgFast:"⚡ Hiter odziv",bgIns:"🛡️ Zavarovan",bgPro:"💎 PRO",
@@ -6908,11 +6910,16 @@ const dmHid=u=>{const T=st.dm[u],h=st.chatHid["dm:"+u]||0;if(!h||!T)return false
   L.querySelectorAll(".crow[data-dm]").forEach(b=>{const u=b.dataset.dm,k="dm:"+u;if(dmHid(u)){b.remove();return}n++;
     const w=document.createElement("div");w.className="crwrap";b.replaceWith(w);w.appendChild(b);const sure=mdSure===k;
     w.insertAdjacentHTML("beforeend",`<button type="button" class="mdx${sure?" sure":""}" aria-label="${esc(t("mdDel"))}">${sure?t("mdDelQ"):"🗑"}</button>`);
-    w.querySelector(".mdx").onclick=()=>{if(mdSure!==k){mdSure=k;renderMsgs();return}mdSure=null;st.chatHid[k]=Date.now();if(st.dm[u])st.dm[u].unread=0;save();updBell();renderMsgs();toast(t("mdDone"))}});
+    w.querySelector(".mdx").onclick=()=>{if(mdSure!==k){mdSure=k;renderMsgs();return}mdSure=null;st.chatHid[k]=Date.now();if(st.dm[u])st.dm[u].unread=0;mdNotesGone(n=>n.link&&n.link.dm===u);save();updBell();renderMsgs();toast(t("mdDone"))}});
   if(!n){L.remove();const hd=$("dmHead");if(hd)hd.remove();const eb=$("msgs").querySelector(".emptybox");if(eb)eb.closest(".list").hidden=false}}}catch(e){console.warn("dm del",e)}return x}}
 /* badge on "Sporočila" counts direct messages too */
 {const _ub=updBell;updBell=function(...r){const x=_ub(...r);try{const n=dmUnread();if(n){const mb=document.querySelector('nav [data-v="msgs"] .badge');
   if(mb){const m=st.deals.reduce((a,d)=>a+(d.unread||0),0)+n;mb.textContent=m;mb.hidden=false}}}catch(_){}return x}}
+/* v165: the »Sporočila« badge counts only chats you can see; a message that was already there before deleting does not bring the chat back */
+{const _ub=updBell;updBell=function(...r){const x=_ub(...r);try{const m=st.deals.reduce((a,d)=>a+(mdHidden(d)?0:(d.unread||0)),0)+Object.keys(st.dm||{}).reduce((a,u)=>a+(dmHid(u)?0:(st.dm[u].unread||0)),0);
+  const mb=document.querySelector('nav [data-v="msgs"] .badge');if(mb){mb.textContent=m||"";mb.hidden=!m}}catch(_){}return x}}
+{const _nf=notify;notify=function(k,p,l,...r){try{if(l&&l.chat){const d=st.deals.find(x=>x.id===l.chat);if(d&&mdHidden(d))return}if(l&&l.dm&&dmHid(l.dm))return}catch(_){}return _nf(k,p,l,...r)}}
+{const _tm=theirMsg;theirMsg=function(d,text,...r){try{if(d&&mdHidden(d)&&typeof text==="string"){const last=[...d.msgs].reverse().find(m=>m.from==="them");if(last&&last.text===text&&!/^⟦/.test(text))return}}catch(_){}return _tm(d,text,...r)}}
 /* a notification about a message opens that conversation */
 {const _on=openNotes;openNotes=function(...r){const x=_on(...r);try{$("sheet").querySelectorAll("[data-n]").forEach(b=>{const n=st.notes.find(z=>z.id===b.dataset.n);
   if(n&&n.link&&n.link.dm){b.onclick=()=>{n.read=true;save();dmOpen(n.link.dm)}}})}catch(_){}return x}}
@@ -8098,6 +8105,15 @@ if(["stranka","mojster","zap","stud"].includes(st.mode))setMode(st.mode);else{re
 
 <script>
 if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+
+/* v165: one screen that fails to draw can never freeze the app any more (Nejc: after »Podjetja« the mode tabs stopped working).
+   Each part is drawn on its own; a failure is reported once per session as [diag] so we can see the real cause. */
+{const RG_SEEN=new Set();const guard=n=>{const f=window[n];if(typeof f!=="function"||f.__g)return;const g=function(...r){try{return f.apply(this,r)}catch(e){console.warn("render "+n,e);
+  const k=n+":"+String(e&&e.message||e).slice(0,120);if(!RG_SEEN.has(k)){RG_SEEN.add(k);try{dgSend({what:"render-fail",fn:n,mode:st.mode,tm:typeof TM!=="undefined"&&TM?TM.role:null,err:String(e&&e.stack||e).slice(0,700)})}catch(_){}}}};g.__g=1;window[n]=g};
+ ["render","renderPeople","renderPros","renderPosts","renderHire","renderApps","renderCos","renderStud","renderMsgs","renderAgenda","renderJobBar","renderAdBar","renderConsent","renderCoAds","renderMine","renderProfile","updBell","updCoNav","renderAll"].forEach(n=>{try{guard(n)}catch(_){}});
+ const _sm=setMode;setMode=function(m,...r){try{return _sm(m,...r)}catch(e){console.warn("setMode",e);try{dgSend({what:"setMode-fail",mode:m,err:String(e&&e.stack||e).slice(0,700)})}catch(_){}
+   try{show(m==="zap"?"hire":m==="stud"?"stud":"swipe")}catch(_){}}};
+ document.querySelectorAll("#modeSeg button").forEach(b=>b.onclick=()=>setMode(b.dataset.mode))}
 </script>
 </body>
 </html>
