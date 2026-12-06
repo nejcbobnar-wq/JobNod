@@ -791,7 +791,7 @@ sl:{
  aShift:"Delovni čas",aOpen:"Prosta mesta",aBen:"Ugodnosti",aDesc:"Opis dela in pogoji",aDescPh:"Kaj bo delo obsegalo, kaj pričakujete, kdaj začetek …",aPost:"Objavi oglas",
  ePos:"Vpišite delovno mesto.",eCo:"Vpišite ime podjetja.",tAdPosted:"Oglas objavljen",perMonthOpt:"€ bruto na mesec",perHourOpt:"€ bruto na uro",
  whereHire:"Kje iščete zaposlitev?",adsInRadius:"Oglasov v radiju",showAds:"Prikaži oglase",whereCand:"Kje iščete kandidate?",candsInRadius:"Kandidatov v radiju",showCands:"Prikaži kandidate",
- camHintT:"Kamera se ni odprla",camHintP:"Aplikacija Claude na nekaterih telefonih ne dovoli izbire slik iz te strani. Odprite JobNod v brskalniku telefona (Chrome ali Safari), kjer gumba Slikaj in Iz galerije delujeta.",camHintNo:"Delo lahko objavite tudi brez slike.",gotIt:"V redu",
+ camHintT:"Kamera se ni odprla",camHintP:"Nekatere aplikacije (npr. ko povezavo odpreš iz Facebooka ali Messengerja) ne dovolijo izbire slik. Odpri JobNod v brskalniku telefona (Chrome ali Safari), kjer gumba Slikaj in Iz galerije delujeta.",camHintNo:"Delo lahko objavite tudi brez slike.",gotIt:"V redu",
  selectJobs:"Izberi",cancel:"Prekliči",selectAll:"Izberi vse",selectedN:"Izbrano: {n}",removeSelected:"Odstrani izbrana ({n})",pickToRemove:"Izberite dela za odstranitev",
  confirmRemove:"Odstranim {x} iz Mojih del?",loseEarn:"Možni zaslužek se zmanjša za {x}.",removeNow:"Odstrani",removedN:"Odstranjeno: {x}"
 },
@@ -873,7 +873,7 @@ en:{
  aShift:"Working hours",aOpen:"Openings",aBen:"Benefits",aDesc:"Duties and requirements",aDescPh:"What the job involves, what you expect, start date …",aPost:"Post ad",
  ePos:"Enter a position.",eCo:"Enter the company name.",tAdPosted:"Ad posted",perMonthOpt:"€ gross per month",perHourOpt:"€ gross per hour",
  whereHire:"Where do you want to work?",adsInRadius:"Ads in radius",showAds:"Show ads",whereCand:"Where are you hiring?",candsInRadius:"Candidates in radius",showCands:"Show candidates",
- camHintT:"The camera didn't open",camHintP:"On some phones the Claude app doesn't let this page pick photos. Open JobNod in your phone's browser (Chrome or Safari), where Take photo and From gallery work.",camHintNo:"You can also post the job without a photo.",gotIt:"Got it",
+ camHintT:"The camera didn't open",camHintP:"Some apps (for example when you open the link from Facebook or Messenger) don't allow picking photos. Open JobNod in your phone's browser (Chrome or Safari), where Take photo and From gallery work.",camHintNo:"You can also post the job without a photo.",gotIt:"Got it",
  selectJobs:"Select",cancel:"Cancel",selectAll:"Select all",selectedN:"Selected: {n}",removeSelected:"Remove selected ({n})",pickToRemove:"Select jobs to remove",
  confirmRemove:"Remove {x} from My jobs?",loseEarn:"Potential earnings drop by {x}.",removeNow:"Remove",removedN:"Removed: {x}"
 },
@@ -2548,7 +2548,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="161";
+const APP_VER="162";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -4466,19 +4466,28 @@ Object.assign(LANGS.en,{mdDel:"Delete chat",mdDelQ:"Delete?",mdAll:"🗑 Delete 
 {const css=document.createElement("style");css.textContent=`.crwrap{display:flex;gap:6px;align-items:stretch}.crwrap .crow{flex:1;min-width:0}
 .crwrap .mdx{flex:none;width:44px;border:0;border-radius:16px;background:var(--surface);color:var(--muted);font-size:17px;cursor:pointer;font-family:inherit}
 .crwrap .mdx.sure{width:auto;padding:0 12px;background:#FDE2E2;color:#B42318;font-size:13px;font-weight:700}.mdhead{display:flex;align-items:center;justify-content:space-between;gap:10px}.mdhead button{margin:0}`;document.head.appendChild(css)}
-const mdHidden=d=>{if(!d.hiddenAt)return false;const m=d.msgs.at(-1);return !(m&&m.ts>d.hiddenAt)};
+/* deleted chats stay deleted: kept by a stable key (not only on the chat object), shared by every open window and kept in the account backup */
+if(!st.chatHid||typeof st.chatHid!=="object")st.chatHid={};
+function mdMerge(h){let ch=false;if(h&&typeof h==="object")for(const k in h){const v=+h[k]||0;if(v>(st.chatHid[k]||0)){st.chatHid[k]=v;ch=true}}return ch}
+function mdSync(){try{mdMerge(JSON.parse(localStorage.getItem("jn-chat-hid")||"null"))}catch(_){}}
+function mdStore(){try{localStorage.setItem("jn-chat-hid",JSON.stringify(st.chatHid))}catch(_){}}
+const mdKey=d=>d.rid?d.kind+":"+d.rid:d.kind+":"+d.item+":"+d.other;
+const mdHidden=d=>{const h=Math.max(d.hiddenAt||0,st.chatHid[mdKey(d)]||0);if(!h)return false;const m=d.msgs.at(-1);return !(m&&m.ts>h)};
+function mdHide(d,at){d.hiddenAt=at;d.unread=0;st.chatHid[mdKey(d)]=at}
+{const _sv=save;save=function(...r){mdSync();mdStore();return _sv(...r)}}
+mdSync();
 let mdSure=null;
-{const _rm=renderMsgs;renderMsgs=function(){_rm();const el=$("msgs");if(!el)return;const list=el.querySelector(".list");if(!list)return;let n=0;
+{const _rm=renderMsgs;renderMsgs=function(){mdSync();_rm();const el=$("msgs");if(!el)return;const list=el.querySelector(".list");if(!list)return;let n=0;
   list.querySelectorAll(".crow[data-chat]").forEach(b=>{const d=st.deals.find(x=>x.id===b.dataset.chat);if(!d)return;if(mdHidden(d)){b.remove();return}n++;
     const w=document.createElement("div");w.className="crwrap";b.replaceWith(w);w.appendChild(b);const sure=mdSure===d.id;
     w.insertAdjacentHTML("beforeend",`<button type="button" class="mdx${sure?" sure":""}" aria-label="${esc(t("mdDel"))}">${sure?t("mdDelQ"):"🗑"}</button>`);
-    w.querySelector(".mdx").onclick=()=>{if(mdSure!==d.id){mdSure=d.id;renderMsgs();return}mdSure=null;d.hiddenAt=Date.now();d.unread=0;save();updBell();renderMsgs();toast(t("mdDone"))}});
+    w.querySelector(".mdx").onclick=()=>{if(mdSure!==d.id){mdSure=d.id;renderMsgs();return}mdSure=null;mdHide(d,Date.now());save();updBell();renderMsgs();toast(t("mdDone"))}});
   const h=el.querySelector("h2.section-title");
   if(!n){if(!list.querySelector(".emptybox"))list.innerHTML=`<div class="emptybox"><b>${t("noChats")}</b><p class="hint">${st.mode==="mojster"?t("noChatsJobs"):t("noChatsApps")}</p></div>`}
   else if(h&&!el.querySelector(".mdhead")){const w=document.createElement("div");w.className="mdhead";h.replaceWith(w);w.appendChild(h);
     w.insertAdjacentHTML("beforeend",`<button type="button" class="ghost sm${mdSure==="*"?" bad":""}" id="mdAll">${mdSure==="*"?t("mdAllQ"):t("mdAll")}</button>`);
     $("mdAll").onclick=()=>{if(mdSure!=="*"){mdSure="*";renderMsgs();return}mdSure=null;const now=Date.now();
-      list.querySelectorAll(".crow[data-chat]").forEach(b=>{const d=st.deals.find(x=>x.id===b.dataset.chat);if(d){d.hiddenAt=now;d.unread=0}});save();updBell();renderMsgs();toast(t("mdDoneAll"))}}}}
+      list.querySelectorAll(".crow[data-chat]").forEach(b=>{const d=st.deals.find(x=>x.id===b.dataset.chat);if(d)mdHide(d,now)});if(st.dm)Object.keys(st.dm).forEach(u=>{st.chatHid["dm:"+u]=now;st.dm[u].unread=0});save();updBell();renderMsgs();toast(t("mdDoneAll"))}}}}
 
  
 Object.assign(LANGS.sl,{bgVer:"✓ Preverjen",bgTop:"⭐ Top ocena",bg50:"🏆 50+ del",bgFast:"⚡ Hiter odziv",bgIns:"🛡️ Zavarovan",bgPro:"💎 PRO",
@@ -6407,7 +6416,7 @@ if(PILOT()){
 html.pilot #langBtn,html.pilot #onbMoreLang,html.pilot .maptabs,html.pilot #mtWorld,
 html.pilot #cnCard,html.pilot #ccCard,html.pilot #ndCard,
 html.pilot #sheet [data-act="pay"],html.pilot .bdg:not(.ver):not(.pro),html.pilot .vrow:has(#vIdFile),
-html.pilot .demo-note,html.pilot .empty p:has(a[href*="mojedelo"]),html.pilot .sso,html.pilot .ssobtn,html.pilot #profile section:has(.sso){display:none!important}
+html.pilot .demo-note,html.pilot .sso,html.pilot .ssobtn,html.pilot #profile section:has(.sso){display:none!important}
 #plCard .tog{margin-top:6px}`;document.head.appendChild(css)}
 /* the switch, at the bottom of Nastavitve */
 {const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{const sc=$("setCard"),inn=sc&&(sc.querySelector(".setin")||sc);if(inn&&!$("plCard")&&false){
@@ -6597,6 +6606,7 @@ const jaIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platfo
 #jaGate .jcta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}#jaGate .jcta button{margin:0;padding:15px 22px;font-size:17px;border-radius:16px}
 #jaGate .jfree{margin-top:12px;font-size:13.5px;color:var(--muted);font-weight:600}
 #jaGate .jphone{justify-self:center;width:min(300px,82vw);aspect-ratio:9/18.5;border-radius:42px;padding:12px;background:linear-gradient(160deg,#FF9E3D,#FF5E3A 55%,#EC3B5F);box-shadow:0 30px 60px -28px rgba(236,59,95,.55);position:relative}
+.jcap{position:absolute;left:0;right:0;bottom:-28px;text-align:center;font-size:12px;color:#8A8594}
 #jaGate .jscreen{height:100%;border-radius:32px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column;padding:16px 12px 12px;gap:10px}
 #jaGate .jseg{display:flex;gap:4px;background:var(--soft);border-radius:12px;padding:3px;font-size:10px;font-weight:700;color:var(--muted)}#jaGate .jseg span{flex:1;text-align:center;padding:6px 2px;border-radius:9px}#jaGate .jseg span.on{background:var(--ink);color:var(--bg)}
 #jaGate .jcard{flex:1;border-radius:22px;background:#3B7CC4;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;padding:14px;gap:6px;box-shadow:0 14px 30px -16px rgba(0,0,0,.6)}
@@ -6701,7 +6711,7 @@ function jaGate(){if(jaIsIn()){const g=$("jaGate");if(g)g.remove();jaClose();ret
      <div class="jcta"><button type="button" class="primary jget" id="jaGet">⬇ ${t("jlGet")}</button><button type="button" class="ghost" id="jaSign2">${t("jlSign")}</button></div><p class="jfree">${t("jlFree")}</p><p class="jfree"><a href="${lang==="en"?"about.html":"o-jobnodu.html"}" class="jabout" style="color:var(--accent);font-weight:700;text-decoration:none">${t("jlAbout")}</a></p></div>
     <div class="jphone" aria-hidden="true"><div class="jscreen"><div class="jseg"><span class="on">${t("modePro")}</span><span>${t("modeZap")}</span><span>${t("modeStud").split(" ")[0]}</span></div>
      <div class="jstack"><div class="jcard jback" id="jaCard2"></div><div class="jcard" id="jaCard"></div></div>
-     <div class="jbtns"><i class="n">✕</i><i class="y" id="jaYes">✓</i></div></div></div></div></section>
+     <div class="jbtns"><i class="n">✕</i><i class="y" id="jaYes">✓</i></div></div><span class="jcap">${lang==="en"?"Illustration of the app":"Ponazoritev aplikacije"}</span></div></div></section>
    <section class="jsec"><div class="jmodes">${modes.map(([k,a,b])=>`<div class="jmode"><span class="ci">${ic(k)}</span><div><h3>${t(a)}</h3><p>${t(b)}</p></div></div>`).join("")}</div></section>
    <section class="jsec"><h2>${t("jlHow")}</h2><div class="jsteps"><div class="jstep"><div><b>${t("jlS1")}</b><span>${t("jlS1d")}</span></div></div><div class="jstep"><div><b>${t("jlS2")}</b><span>${t("jlS2d")}</span></div></div><div class="jstep"><div><b>${t("jlS3")}</b><span>${t("jlS3d")}</span></div></div></div></section>
    <div class="jband jget"><h2>${t("jlGet")}</h2><button type="button" id="jaGet2">⬇ ${t("jlGet")}</button></div></main>
@@ -6820,9 +6830,17 @@ function dmOpen(uid,name){const T=dmThread(uid,name);T.unread=0;save();updBell()
     const h=`<div class="h3" id="dmHead">${t("dmSec")}</div><div class="list" id="dmList">${ids.map(u=>{const T=st.dm[u],m=T.msgs.at(-1);
       return `<button class="crow${T.unread?" unread":""}" data-dm="${esc(u)}">${dmAv(u)}<div><b>${esc(T.name)}</b><small>${t("dmTag")}</small><p>${esc((m.me?"✓ ":"")+m.text)}</p></div>
        <span class="cmeta">${hhmm(m.ts)}${T.unread?`<i>${T.unread}</i>`:""}</span></button>`}).join("")}</div>`;
-    const h2=el.querySelector("h2.section-title");if(h2)h2.insertAdjacentHTML("afterend",h);else el.insertAdjacentHTML("afterbegin",h);
+    const h2=el.querySelector(".mdhead")||el.querySelector("h2.section-title");if(h2)h2.insertAdjacentHTML("afterend",h);else el.insertAdjacentHTML("afterbegin",h);
     const eb=el.querySelector(".emptybox");if(eb)eb.closest(".list").hidden=true;
     el.querySelectorAll("[data-dm]").forEach(b=>b.onclick=()=>dmOpen(b.dataset.dm))}}catch(e){console.warn("dm list",e)}return x}}
+/* direct conversations can be deleted too (they come back only when a new message arrives) */
+const dmHid=u=>{const T=st.dm[u],h=st.chatHid["dm:"+u]||0;if(!h||!T)return false;const m=T.msgs.at(-1);return !(m&&m.ts>h)};
+{const _rm=renderMsgs;renderMsgs=function(...r){const x=_rm(...r);try{const L=$("dmList");if(L){let n=0;
+  L.querySelectorAll(".crow[data-dm]").forEach(b=>{const u=b.dataset.dm,k="dm:"+u;if(dmHid(u)){b.remove();return}n++;
+    const w=document.createElement("div");w.className="crwrap";b.replaceWith(w);w.appendChild(b);const sure=mdSure===k;
+    w.insertAdjacentHTML("beforeend",`<button type="button" class="mdx${sure?" sure":""}" aria-label="${esc(t("mdDel"))}">${sure?t("mdDelQ"):"🗑"}</button>`);
+    w.querySelector(".mdx").onclick=()=>{if(mdSure!==k){mdSure=k;renderMsgs();return}mdSure=null;st.chatHid[k]=Date.now();if(st.dm[u])st.dm[u].unread=0;save();updBell();renderMsgs();toast(t("mdDone"))}});
+  if(!n){L.remove();const hd=$("dmHead");if(hd)hd.remove();const eb=$("msgs").querySelector(".emptybox");if(eb)eb.closest(".list").hidden=false}}}catch(e){console.warn("dm del",e)}return x}}
 /* badge on "Sporočila" counts direct messages too */
 {const _ub=updBell;updBell=function(...r){const x=_ub(...r);try{const n=dmUnread();if(n){const mb=document.querySelector('nav [data-v="msgs"] .badge');
   if(mb){const m=st.deals.reduce((a,d)=>a+(d.unread||0),0)+n;mb.textContent=m;mb.hidden=false}}}catch(_){}return x}}
@@ -7646,6 +7664,9 @@ async function pbUpload(force){if(TM||!st.member||!st.auth||!st.auth.at||st.lock
   const sig=pbHash(s);if(!force&&sig===localStorage.getItem("jn-pb-sig"))return true;PB.busy=true;
   try{const r=await sb("rpc/jn_profile_save",{method:"POST",body:{p_data:d}});if(r==="ok"){localStorage.setItem("jn-pb-sig",sig);localStorage.setItem("jn-pb-at",String(Date.now()));return true}}
   catch(e){console.warn("backup",e)}finally{PB.busy=false}return false}
+let mdPullAt=0;async function mdPull(){if(TM||!st.member||!st.auth||!st.auth.at||Date.now()-mdPullAt<60000)return;mdPullAt=Date.now();
+  try{const bk=await sb("rpc/jn_profile_get",{method:"POST",body:{}});if(bk&&bk.data&&mdMerge(bk.data.chatHid)){save();updBell();if(!$("v-msgs").hidden)renderMsgs()}}catch(_){}}
+setTimeout(mdPull,4000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)mdPull()});
 setTimeout(()=>pbUpload(),15000);setInterval(()=>{if(!document.hidden)pbUpload()},90000);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)pbUpload()});
 
@@ -7843,10 +7864,9 @@ Object.assign(LANGS.en,{caStud:"🎓 Also suitable for students",caStudHint:"The
 input.emlock{background:var(--soft)!important;color:var(--muted)!important}.emhint{display:block;margin-top:6px;color:var(--muted);font-size:12.5px;font-weight:500}
 .adchip.md{background:#E0F2FE;color:#075985}`;document.head.appendChild(css)}
 
-/* ---- "+ Objavi" button on the main screens ---- */
-{const b=document.createElement("button");b.type="button";b.id="pbFab";b.hidden=true;
-  b.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg><span>${t("pbBtn")}</span>`;
-  b.onclick=()=>pbOpen();document.body.appendChild(b)}
+/* ---- v162: no floating button; the "Objavi" tab in the bottom bar opens the same choice ---- */
+document.addEventListener("click",e=>{const nb=e.target.closest&&e.target.closest('nav button[data-v="post"],nav button[data-v="coads"]');if(!nb)return;
+  e.preventDefault();e.stopImmediatePropagation();pbOpen()},true);
 const PB_VIEWS=["swipe","hire","stud","apps","cos","mine","pros","people"];
 function pbUpd(){const b=$("pbFab");if(!b)return;const sp=b.querySelector("span");if(sp)sp.textContent=t("pbBtn");
   const v=PB_VIEWS.find(k=>{const el=$("v-"+k);return el&&!el.hidden});b.hidden=!v||!$("onb").hidden||!!st.locked||!!$("jaGate")}
