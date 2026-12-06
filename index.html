@@ -2737,7 +2737,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="149";
+const APP_VER="150";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod demo · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -3145,7 +3145,7 @@ function restoreCache(){Object.values(st.liveCache||{}).forEach(j=>{if(DEMO_JOBS
 restoreCache();
 async function pullJobs(){const rows=await sb("jobs?status=eq.open&order=created_at.desc&limit=200&select=*");const fresh=[];
   for(let i=DEMO_JOBS.length-1;i>=0;i--)if(DEMO_JOBS[i].live)DEMO_JOBS.splice(i,1);
-  rows.filter(r=>r.author_id!==st.liveId).forEach(r=>{const j=liveJobFromRow(r);DEMO_JOBS.unshift(j);if(!Array.isArray(st.liveSeen))st.liveSeen=[];if(!st.liveSeen.includes(j.id)){fresh.push(j);st.liveSeen.push(j.id)}});
+  rows.filter(r=>tmNotMine(r,"j")).forEach(r=>{const j=liveJobFromRow(r);DEMO_JOBS.unshift(j);if(!Array.isArray(st.liveSeen))st.liveSeen=[];if(!st.liveSeen.includes(j.id)){fresh.push(j);st.liveSeen.push(j.id)}});
   restoreCache();cacheLive();
   if(fresh.length){st.pos=0;st.last=null}fresh.forEach(j=>notify("nLiveJob",{y:L(j.title)},{job:j.id}));return rows.map(r=>r.id).join(",")}
 {const _jc=jobCard;jobCard=function(j){const h=_jc(j);return j.live?h.replace('<div class="top">',`<div class="top"><span class="glass live">${t("liveBadge")}</span>`):h}}
@@ -3252,7 +3252,7 @@ async function pullAds(){const keep=st.applied.filter(x=>String(x.id).startsWith
   const q=keep.length?`ads?or=(status.eq.open,id.in.(${keep.join(",")}))`:"ads?status=eq.open";
   const rows=await sb(q+"&order=created_at.desc&limit=200&select=*"),fresh=[];
   for(const arr of [ADS,STUD])for(let i=arr.length-1;i>=0;i--)if(arr[i].live)arr.splice(i,1);
-  rows.filter(r=>r.author_id!==st.liveId).forEach(r=>{const a=adFromRow(r);(a.kind==="stud"?STUD:ADS).unshift(a);if(!a.closed&&!st.liveSeen.includes(a.id)){fresh.push(a);st.liveSeen.push(a.id)}});
+  rows.filter(r=>tmNotMine(r,"a")).forEach(r=>{const a=adFromRow(r);(a.kind==="stud"?STUD:ADS).unshift(a);if(!a.closed&&!st.liveSeen.includes(a.id)){fresh.push(a);st.liveSeen.push(a.id)}});
   if(fresh.some(a=>a.kind!=="stud")){st.posA=0;st.lastA=null}if(fresh.some(a=>a.kind==="stud")){st.posS=0;st.lastS=null}
   st.liveSeen=st.liveSeen.slice(-400);fresh.forEach(a=>notify("nLiveAd",{x:coOf(a).name,y:L(a.title)},{ad:a.id}));
   return rows.map(r=>r.id+r.status).join(",")}
@@ -7666,6 +7666,117 @@ function svAsk(){$("sheet").innerHTML=`<div class="grab"></div><button class="cl
     if(x){st.applied.forEach(y=>{if(!st.svAsked.includes(y.id))st.svAsked.push(y.id)});save();setTimeout(svAsk,900)}}
   else st.applied.forEach(y=>{if(!st.svAsked.includes(y.id))st.svAsked.push(y.id)})}catch(_){}return out}}
 if(!st.svInit){st.applied.forEach(y=>{if(!st.svAsked.includes(y.id))st.svAsked.push(y.id)});st.svInit=1;save()}
+/* ================= v150 ADMIN TESTNI NAČIN: admin z enim klikom preizkusi aplikacijo kot druga vloga; testne objave (is_test) vidi samo admin ================= */
+var TM=(()=>{try{return JSON.parse(localStorage.getItem("jn-test")||"null")}catch(_){return null}})();
+const TM_ROLES={stranka:{ic:"🏠",n:"Stranka",d:"naroča dela pri mojstrih",mode:"mojster"},mojster:{ic:"🔧",n:"Mojster",d:"pošilja ponudbe za dela",mode:"mojster"},
+  podjetje:{ic:"🏢",n:"Podjetje",d:"objavlja oglase in izbira kandidate",mode:"zap"},iskalec:{ic:"💼",n:"Iskalec dela",d:"se prijavlja na oglase",mode:"zap"},student:{ic:"🎓",n:"Študent",d:"išče študentsko delo",mode:"stud"}};
+const TM_CK={
+  stranka:["Objavi povpraševanje (tudi s sliko)","Povpraševanje se vidi pri mojstru (preklopi v Mojster)","Dobiš ponudbo mojstra","Sprejmeš ponudbo","Sporočila z mojstrom","Oceniš mojstra po delu","Zapreš ali izbrišeš povpraševanje"],
+  mojster:["Izpolni profil: vrste del, kraj, radij, slika","Vidiš testno povpraševanje","Pošlješ ponudbo s ceno","Sporočila s stranko","Obvestilo na telefon ob novem sporočilu","Odkloniš ali skriješ delo z „Ne zanima“"],
+  podjetje:["Izpolni podatke podjetja in shrani","Objavi oglas za zaposlitev","Objavi študentsko delo","Vidiš prijavo kandidata (preklopi v Iskalec dela)","Pošlješ vabilo na razgovor","Pogovor s kandidatom","Prenesi QR nalepko","Zapreš oglas"],
+  iskalec:["Izpolni profil in naloži CV","Vidiš testni oglas","Prijaviš se na oglas","Dobiš vabilo na razgovor","Sporočila s podjetjem","Umakneš prijavo"],
+  student:["Izbereš študentski servis","Vidiš testno študentsko delo","Prijaviš se","Podjetje vidi tvoj servis (preklopi v Podjetje)"],
+  vse:["Seznam ↔ swipe (Nastavitve → Prikaz)","Skrij objavo in jo pokaži nazaj","Iskalnik kategorij (npr. „žleb“, „klima“)","Jezik slovensko / angleško","Temni način","Obvestila vklop / izklop"]};
+/* stvari, ki pripadajo napravi in računu, ne vlogi: ostanejo enake ob vsakem preklopu (prijava!) */
+const TM_SHARED=["auth","member","liveId","isAdmin","srvPro","srvCoPro","srvVer","pro","coPro","locked","newsSeen","lang"];
+function tmCarry(to,from){TM_SHARED.forEach(k=>{if(from[k]!==undefined)to[k]=from[k]});return to}
+function tmFresh(role){let b={};try{b=JSON.parse(localStorage.getItem("jn-test-real")||"null")||JSON.parse(JSON.stringify(st))}catch(_){b=JSON.parse(JSON.stringify(st))}
+  ["deals","myAds","applied","userJobs","taken","done","doneA","doneM","invited","rated","myReviews","notes","naps","liveSeen","fhide","svAsked","invSeen","saved"].forEach(k=>b[k]=[]);
+  ["chosen","studs","liveCache","jinv","napIn","dm"].forEach(k=>b[k]={});
+  ["pos","posA","posS"].forEach(k=>b[k]=0);["last","lastA","lastS","lastM"].forEach(k=>b[k]=null);b.lpPub=false;
+  const town=b.home||"",cats=Object.keys(CATS).slice(0,4);
+  const P={stranka:{first:"Test",last:"Stranka",town,roles:["client"]},
+    mojster:{first:"Test",last:"Mojster",town,roles:["pro"],cats,rate:"25",exp:"5",bio:"Testni profil mojstra."},
+    podjetje:{first:"Test",last:"Podjetje",town,roles:["client"],hasCo:true,co:{name:"TEST podjetje",form:"d.o.o.",town,desc:"Testno podjetje.",show:true}},
+    iskalec:{first:"Test",last:"Iskalec",town,roles:["seeker"]},
+    student:{first:"Test",last:"Študent",town,roles:["seeker"],isStud:true}}[role];
+  b.profile=prMerge(P);b.mode=TM_ROLES[role].mode;return b}
+function tmWrite(ns){save=function(){};try{localStorage.setItem(KEY,JSON.stringify(ns))}catch(_){}setTimeout(()=>location.reload(),60)}
+function tmEnter(role){if(!st.isAdmin||!TM_ROLES[role])return;
+  if(TM&&TM.role===role){closeSheet();return}
+  const cur=JSON.parse(JSON.stringify(st));
+  if(TM)localStorage.setItem("jn-test-st-"+TM.role,JSON.stringify(cur));else localStorage.setItem("jn-test-real",JSON.stringify(cur));
+  let ns=null;try{ns=JSON.parse(localStorage.getItem("jn-test-st-"+role)||"null")}catch(_){}
+  if(!ns)ns=tmFresh(role);tmCarry(ns,cur);ns.mode=TM_ROLES[role].mode;
+  localStorage.setItem("jn-test",JSON.stringify({role}));tmWrite(ns)}
+function tmExit(){if(!TM)return;const cur=JSON.parse(JSON.stringify(st));localStorage.setItem("jn-test-st-"+TM.role,JSON.stringify(cur));
+  let real=null;try{real=JSON.parse(localStorage.getItem("jn-test-real")||"null")}catch(_){}
+  if(!real)real=tmFresh("stranka");tmCarry(real,cur);
+  localStorage.removeItem("jn-test");localStorage.removeItem("jn-test-real");tmWrite(real)}
+async function tmClear(b){if(b.dataset.arm!=="1"){b.dataset.arm="1";b.textContent="Res počisti vse testne podatke?";return}
+  b.disabled=true;let r=null;try{r=await sb("rpc/jn_admin_clear_test",{method:"POST",body:{}})}catch(e){b.disabled=false;toast("⚠️ Čiščenje ni uspelo.");return}
+  Object.keys(localStorage).filter(k=>k.startsWith("jn-test-st-")||k==="jn-test-ck").forEach(k=>localStorage.removeItem(k));
+  toast(`🧹 Počiščeno: ${(r&&r.jobs)||0} povpraševanj, ${(r&&r.ads)||0} oglasov`);
+  if(TM){const role=TM.role;const ns=tmFresh(role);tmCarry(ns,st);tmWrite(ns)}else closeSheet()}
+function tmCk(){try{return JSON.parse(localStorage.getItem("jn-test-ck")||"{}")||{}}catch(_){return {}}}
+function tmOpen(){if(!st.isAdmin&&!TM)return;const ck=tmCk(),cur=TM&&TM.role;
+  const list=(k,title)=>`<div class="h3" style="margin:14px 0 6px">${title}</div>`+TM_CK[k].map((x,i)=>`<label class="tmck"><input type="checkbox" data-tck="${k}:${i}"${ck[k+":"+i]?" checked":""}><span>${esc(x)}</span></label>`).join("");
+  const done=Object.keys(TM_CK).reduce((n,k)=>n+TM_CK[k].filter((_,i)=>ck[k+":"+i]).length,0),all=Object.values(TM_CK).reduce((n,a)=>n+a.length,0);
+  $("sheet").innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button>
+   <h2 class="section-title" style="margin-top:4px">🧪 Testni način</h2>
+   <p class="hint" style="margin:-4px 0 10px">Izberi vlogo in preizkusi aplikacijo kot ta uporabnik. Vse, kar objaviš v testnem načinu, vidiš samo ti (admin). Tvoj pravi profil se ne spremeni.</p>
+   <div class="tmroles">${Object.entries(TM_ROLES).map(([k,r])=>`<button type="button" class="tmrole${cur===k?" on":""}" data-trole="${k}"><b>${r.ic} ${r.n}</b><small>${r.d}</small></button>`).join("")}</div>
+   ${TM?`<button type="button" class="primary" id="tmExit" style="margin-top:10px">↩ Izhod iz testnega načina</button>`:""}
+   <div class="h3" style="margin:16px 0 0">✓ Kontrolni seznam <small>${done} / ${all}</small></div>
+   ${cur?list(cur,TM_ROLES[cur].ic+" "+TM_ROLES[cur].n):""}${Object.keys(TM_ROLES).filter(k=>k!==cur).map(k=>`<details class="tmdet"><summary>${TM_ROLES[k].ic} ${TM_ROLES[k].n} <small>${TM_CK[k].filter((_,i)=>ck[k+":"+i]).length} / ${TM_CK[k].length}</small></summary>${list(k,"")}</details>`).join("")}
+   ${list("vse","⚙️ Splošno")}
+   <p class="hint" style="margin-top:12px">Namig: povpraševanje objavi kot Stranka, nato preklopi v Mojster in pošlji ponudbo. Oglas objavi kot Podjetje, nato preklopi v Iskalec dela ali Študent in se prijavi. Pravim mojstrom v testnem načinu ne moreš poslati povabila.</p>
+   <div class="two" style="margin-top:8px"><button type="button" class="ghost" id="tmUnck">Počisti kljukice</button><button type="button" class="ghost" id="tmClr">🧹 Izbriši testne objave</button></div>`;
+  $("cls").onclick=closeSheet;
+  $("sheet").querySelectorAll("[data-trole]").forEach(b=>b.onclick=()=>tmEnter(b.dataset.trole));
+  $("sheet").querySelectorAll("[data-tck]").forEach(c=>c.onchange=()=>{const o=tmCk();if(c.checked)o[c.dataset.tck]=1;else delete o[c.dataset.tck];localStorage.setItem("jn-test-ck",JSON.stringify(o))});
+  if($("tmExit"))$("tmExit").onclick=tmExit;
+  $("tmUnck").onclick=()=>{localStorage.removeItem("jn-test-ck");tmOpen()};
+  $("tmClr").onclick=e=>tmClear(e.currentTarget);
+  openSheet("Testni način")}
+{const css=document.createElement("style");css.textContent=`
+#tmPill{position:fixed;left:10px;bottom:calc(env(safe-area-inset-bottom,0px) + 86px);z-index:60;display:flex;align-items:center;gap:6px;border:0;border-radius:999px;padding:8px 14px;
+ font:800 13px/1 "Plus Jakarta Sans",system-ui,sans-serif;color:#fff;background:linear-gradient(135deg,#FF9A3C,#FF5E3A 55%,#E8335A);box-shadow:0 18px 40px -12px rgba(40,20,60,.45);cursor:pointer}
+#tmPill small{font-weight:700;opacity:.9}
+.tmroles{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.tmrole{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;margin:0;padding:10px 12px;border-radius:14px;border:1.5px solid var(--line);background:var(--card,#fff);color:var(--ink);cursor:pointer}
+.tmrole small{color:var(--muted);font-size:12px;font-weight:600}.tmrole.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,94,58,.15)}
+#sheet label.tmck{display:flex;flex-direction:row;gap:10px;align-items:center;padding:7px 2px;margin:0;font-weight:600;font-size:14px;color:var(--ink);cursor:pointer}#sheet .tmck input{width:20px!important;height:20px;min-height:0;flex:none;accent-color:#FF5E3A;margin:0;padding:0}#sheet .tmck span{margin:0;font-size:14px;font-weight:600;color:var(--ink);text-transform:none;letter-spacing:0}
+#sheet .tmck:has(input:checked) span{color:var(--muted);text-decoration:line-through}
+.tmdet{margin-top:8px}.tmdet summary{cursor:pointer;font-weight:800;padding:6px 0}.tmdet summary small{color:var(--muted);font-weight:600}
+#adCard .adbtns #tmBtn{margin:0;width:auto}`;document.head.appendChild(css)}
+function tmPill(){if(!TM||$("tmPill"))return;const b=document.createElement("button");b.id="tmPill";b.type="button";
+  b.innerHTML=`🧪 TEST · ${TM_ROLES[TM.role].ic} ${TM_ROLES[TM.role].n} <small>▾</small>`;b.onclick=tmOpen;document.body.appendChild(b)}
+if(TM&&!TM_ROLES[TM.role]){localStorage.removeItem("jn-test");TM=null}
+if(TM){if(st.isAdmin===false)setTimeout(tmExit,0);else tmPill()}
+/* gumb v Nastavitve → Admin */
+{const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{const box=$("adCard")&&$("adCard").querySelector(".adbtns");
+  if(st.isAdmin&&box&&!$("tmBtn")){box.insertAdjacentHTML("beforeend",`<button type="button" class="ghost" id="tmBtn">🧪 Testni način</button>`);$("tmBtn").onclick=tmOpen}}catch(e){console.warn("tm",e)}return x}}
+/* baza: testne objave dobijo oznako, pravi profil mojstra in povabila pravim mojstrom se v testu ne pošiljajo */
+function tmNotMine(r,k){if(!TM)return r.author_id!==st.liveId;return k==="j"?!st.userJobs.some(j=>j.rid===r.id):!(st.myAds||[]).some(a=>a.rid===r.id)}
+{const _sb=sb;sb=async function(path,opt={}){const m=String(opt.method||"GET").toUpperCase();
+  if(TM){if(m!=="GET"&&/^(pros|testers)\?on_conflict/.test(path))return null;
+    if(m==="POST"&&/^invites/.test(path)){toast("🧪 V testnem načinu se povabila ne pošiljajo.");throw new Error("test mode")}
+    if(m==="POST"&&/^(jobs|ads|offers|applications)$/.test(path)&&opt.body&&typeof opt.body==="object"&&!Array.isArray(opt.body))opt=Object.assign({},opt,{body:Object.assign({},opt.body,{is_test:true})})}
+  if(m==="GET"&&/^(jobs\?status=|ads\?(status=|or=))/.test(path))path+="&is_test=eq."+(TM?"true":"false");
+  return _sb(path,opt)}}
+/* ================= v150 MOJ POSEL: »Mojster – moje storitve« in »Podjetje« sta en razdelek (samo zaslon; podatki in oba PRO ostanejo) ================= */
+Object.assign(LANGS.sl,{mpTitle:"💼 Moj posel",mpPro:"🔧 Nudim storitve",mpProD:"Prevzemam dela strank in pošiljam ponudbe.",mpHint:"Za mojstre, s.p. in podjetja. Podjetje ali s.p. potrebuješ za storitve in za objavo zaposlitev."});
+Object.assign(LANGS.en,{mpTitle:"💼 My business",mpPro:"🔧 I offer services",mpProD:"I take on customers' jobs and send offers.",mpHint:"For tradespeople, sole traders and companies. A company or sole trader is needed to offer services and to post job ads."});
+{const css=document.createElement("style");css.textContent=`
+#p-roles .rolebox:has(input[value="pro"]){display:none!important}#p-roles .roles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#profile .mpbox{display:flex;flex-direction:column;gap:12px;padding:4px 0 8px;margin-bottom:4px;border-bottom:1px solid var(--line)}
+#profile .mpbox[hidden]{display:none}#profile .mphint{margin:0}`;document.head.appendChild(css)}
+function mpMerge(){const P=$("profile");if(!P)return;
+  const co=P.querySelector(".cocard"),pro=P.querySelector('[data-show="pro"]:not(.mpbox)'),real=P.querySelector('#p-roles input[data-arr="roles"][value="pro"]');
+  if(!co||!real||co.querySelector("#mpPro"))return;
+  const inn=co.querySelector(":scope>.accin")||co,on=real.checked;
+  const ttl=co.querySelector(":scope>summary b")||co.querySelector("h3");if(ttl)ttl.textContent=t("mpTitle");
+  const top=document.createElement("div");
+  top.innerHTML=`<p class="hint mphint">${esc(t("mpHint"))}</p><label class="tog"><span><b>${esc(t("mpPro"))}</b><small>${esc(t("mpProD"))}</small></span><input type="checkbox" role="switch" id="mpPro"${on?" checked":""}><i aria-hidden="true"></i></label>`;
+  const box=document.createElement("div");box.className="mpbox";box.dataset.show="pro";box.hidden=!on;
+  if(pro){const src=pro.querySelector(":scope>.accin")||pro;[...src.childNodes].forEach(n=>{if(!(n.tagName==="H3"))box.appendChild(n)});pro.remove()}
+  const first=inn.querySelector(":scope>h3")?inn.querySelector(":scope>h3").nextSibling:inn.firstChild;
+  [...top.childNodes].forEach(n=>inn.insertBefore(n,first));inn.insertBefore(box,first);
+  $("mpPro").addEventListener("change",e=>{real.checked=e.target.checked;real.dispatchEvent(new Event("change",{bubbles:true}))});
+  try{const em=co.querySelector(":scope>summary em");if(em&&typeof pcStatus==="function"){const [c,x]=pcStatus(co);em.className=c;em.textContent=x}}catch(_){}
+  if(on&&co.tagName==="DETAILS"&&!co.open&&co.querySelector(".mpbox [aria-invalid]"))co.open=true}
+{const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{mpMerge()}catch(e){console.warn("mp",e)}return x}}
 if(st.mode==="podjetje")st.mode="zap";
 if(st.mode==="stranka")st.mode="mojster";
 if(!st.v3){st.done=[];st.doneA=[];st.doneM=[];st.pos=0;st.posA=0;st.last=null;st.lastA=null;st.v3=1;save()}
