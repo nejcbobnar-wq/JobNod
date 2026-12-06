@@ -752,7 +752,7 @@ sl:{
  sendCvSel:"Pošlji CV izbranim ({n})",pickToSend:"Izberite prijave za pošiljanje CV",confirmSend:"Pošljem CV na {x}?",coverMsg:"Spremno sporočilo (neobvezno)",
  coverPh:"Pozdravljeni, pošiljam svoj življenjepis in se veselim vašega odgovora.",sendNow:"Pošlji",needCv:"Za pošiljanje potrebujete CV v obliki PDF.",
  tCvSent:"CV poslan na {x}",cvSentBadge:"CV poslan",demoSend:"Demo: CV se podjetjem dejansko ne pošlje.",
- modeStud:"Študentsko delo",onbStud:"Kratka in prilagodljiva dela za študente in dijake, plačilo na uro.",navStud:"Študentska",startNow:"Začetek takoj",pupilsToo:"Tudi za dijake",hrsWeek:"{h} ur na teden",aDur:"Trajanje",forWho:"Za koga",studPupils:"Študenti in dijaki",studOnly:"Študenti",demoStud:"Demo oglasi, delodajalci so izmišljeni. Delo preko študentske napotnice.",
+ modeStud:"Študentsko delo",onbStud:"Kratka in prilagodljiva dela za študente in dijake, plačilo na uro.",navStud:"Študentska",startNow:"Začetek takoj",pupilsToo:"Tudi za dijake",hrsWeek:"{h} ur na teden",aDur:"Trajanje",forWho:"Za koga",studPupils:"Študenti in dijaki",studOnly:"Študenti",demoStud:"Demo oglasi, delodajalci so izmišljeni. Delo prek študentskega servisa.",
  quickSignup:"Hitra izdelava profila",quickSignupD:"Povežite obstoječi račun in prihranite nekaj tipkanja.",contWith:"Nadaljuj z {p}",orManual:"ali izpolnite ročno",
  ssoExplain:"V pravi aplikaciji se tu odpre prijavna stran {p}, kjer izberete svoj račun in potrdite deljenje podatkov. JobNod nato samodejno izpolni osnovne podatke.",
  ssoShares:"Deli se",ssoData:"ime in priimek, e-naslov, profilna slika",ssoPrivacy:"Zasebnost",ssoAppleHide:"e-naslov lahko skrijete",ssoNever:"Nikoli se ne deli",ssoNoPass:"vaše geslo za {p}",
@@ -2737,7 +2737,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="148";
+const APP_VER="149";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod demo · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -3790,20 +3790,20 @@ function cvDemo(a,x){const kv=(l,v)=>v?`<div class="kv"><span>${l}</span><b>${es
 {const _up=uploadCv;uploadCv=function(f,done){_up(f,()=>{done&&done();setTimeout(()=>cvEnsure().catch(e=>console.warn("cv upload",e)),800)})}}
 setTimeout(()=>{if(st.profile&&st.profile.cvName)cvEnsure().catch(()=>{})},4000);
 /* ================= STUDENT WORK: ORDER A REFERRAL ("NAPOTNICA") FROM A STUDENT SERVICE (DEMO) ================= */
-const NAP_SERVIS=["e-Študentski servis","Študentski servis","Mjob","Študentski servis Sezam","Drug študentski servis"];
+const NAP_SERVIS=["e-Študentski servis","Študentski servis Maribor","Študentski servis ŠOUM (Maribor)","Pomurski študentski servis (Murska Sobota)","Študentski d.o.o. (Celje)","Študentski servis Atama (Ljubljana)","Študentski servis Alt Lakoše (Maribor)","Firstjob (Ljubljana)","Workforce","Adecco","AP Partner HR (Ljubljana)","Eurosplet (Ravne na Koroškem)","MS Servis (Slovenske Konjice)","Posavc (Brežice)","Tur servis (Cerknica)","Kadring (Slovenska Bistrica)","Zavod RS za zaposlovanje (javni sistem)","Drug študentski servis"];
 Object.assign(LANGS.sl,{napBtn:"📄 Naroči napotnico",napTitle:"Naročilo napotnice",napLead:"Naročilo pošljemo izbranemu študentskemu servisu. Napotnico izda servis, JobNod jo samo naroči.",
  napServis:"Študentski servis",napFrom:"Od",napTo:"Do",napHours:"Predvideno ur",napRate:"Urna postavka (€ bruto)",napPlace:"Kraj dela",napContact:"Kontaktna oseba",napSend:"Pošlji naročilo",
  napDemo:"Demo: naročilo se zares ne pošlje nobenemu servisu.",napSt_sent:"Čaka na potrditev študenta",napSt_confirmed:"Naročena pri servisu",napSt_issued:"Napotnica izdana",napSt_done:"Zaključeno",napDone_sent:"Študent potrdil",napDone_confirmed:"Naročena pri servisu",
  napBox:"Napotnica",napSentT:"Naročilo poslano. Študent mora potrditi svoje podatke.",nNapReq:"{x} želi naročiti napotnico za »{y}«. Potrdi podatke.",nNapOk:"{x} je potrdil podatke – napotnica je naročena pri {s}.",nNapIssued:"Napotnica za »{y}« je izdana ({s}). Lahko začneš z delom.",nNapIssuedCo:"Napotnica za {x} je izdana ({s}).",
  napConfirm:"Potrdi podatke za napotnico",napConfirmed:"Podatki potrjeni ✓",napNeedProfile:"Najprej v Profilu izpolni podatke za napotnico.",
- napSec:"Podatki za napotnico",napSecLead:"Potrebni, ko podjetje za tvoje delo naroči napotnico pri študentskem servisu.",napTax:"Davčna številka",napTaxHint:"Vidi jo samo študentski servis, podjetje ne.",napStatus:"Status",napStud:"Študent",napDijak:"Dijak",napSchool:"Šola ali fakulteta",napOk:"Dovolim, da se moji podatki posredujejo študentskemu servisu za izdajo napotnice.",
+ napSec:"Moj študentski servis",napSecLead:"Izberi servis, prek katerega delaš. Delodajalec bo videl, prek katerega servisa boš delal/a. Napotnico uredita delodajalec in servis.",napTax:"Davčna številka",napTaxHint:"Vidi jo samo študentski servis, podjetje ne.",napStatus:"Status",napStud:"Študent",napDijak:"Dijak",napSchool:"Šola ali fakulteta",napOk:"Dovolim, da se moji podatki posredujejo študentskemu servisu za izdajo napotnice.",
  mNapReq:"📄 Naročilo napotnice: {s}, {f}–{t}, {h} ur, {r} €/h. Prosim, potrdi podatke.",mNapOk:"📄 Potrjujem podatke za napotnico.",mNapIssued:"📄 Napotnica je izdana ({s}). Vidimo se!",napTaxBad:"Davčna številka ima 8 številk."});
 Object.assign(LANGS.en,{napBtn:"📄 Order a referral",napTitle:"Referral order",napLead:"We send the order to the chosen student service. The service issues the referral; JobNod only orders it.",
  napServis:"Student service",napFrom:"From",napTo:"To",napHours:"Estimated hours",napRate:"Hourly rate (€ gross)",napPlace:"Place of work",napContact:"Contact person",napSend:"Send order",
  napDemo:"Demo: the order isn't really sent to any service.",napSt_sent:"Waiting for the student to confirm",napSt_confirmed:"Ordered from the service",napSt_issued:"Referral issued",napSt_done:"Completed",napDone_sent:"Student confirmed",napDone_confirmed:"Ordered from the service",
  napBox:"Referral",napSentT:"Order sent. The student needs to confirm their details.",nNapReq:"{x} wants to order a referral for “{y}”. Confirm your details.",nNapOk:"{x} confirmed – the referral is ordered from {s}.",nNapIssued:"Your referral for “{y}” is issued ({s}). You can start working.",nNapIssuedCo:"Referral for {x} issued ({s}).",
  napConfirm:"Confirm referral details",napConfirmed:"Details confirmed ✓",napNeedProfile:"First fill in your referral details in Profile.",
- napSec:"Referral details",napSecLead:"Needed when a company orders a referral for your job from a student service.",napTax:"Tax number",napTaxHint:"Only the student service sees it, not the company.",napStatus:"Status",napStud:"Student",napDijak:"Secondary school pupil",napSchool:"School or faculty",napOk:"I allow my details to be passed to the student service to issue the referral.",
+ napSec:"My student service",napSecLead:"Pick the service you work through. The employer will see which service you'll work through. The referral is arranged between the employer and the service.",napTax:"Tax number",napTaxHint:"Only the student service sees it, not the company.",napStatus:"Status",napStud:"Student",napDijak:"Secondary school pupil",napSchool:"School or faculty",napOk:"I allow my details to be passed to the student service to issue the referral.",
  mNapReq:"📄 Referral order: {s}, {f}–{t}, {h} hours, {r} €/h. Please confirm your details.",mNapOk:"📄 I confirm my referral details.",mNapIssued:"📄 The referral is issued ({s}). See you!",napTaxBad:"The tax number has 8 digits."});
 Object.assign(PR_EMPTY,{napServis:"",napTax:"",napStatus:"stud",napSchool:"",napOk:false});
 if(!Array.isArray(st.naps))st.naps=[];if(!st.napIn||typeof st.napIn!=="object")st.napIn={};
@@ -3847,8 +3847,7 @@ function napForm(adId,k){const a=st.myAds.find(z=>z.id===adId);if(!a)return;cons
 /* company: the button + status in the candidate card (student ads only, after the invite) */
 {const _co=cdOpen;cdOpen=function(adId,k){_co(adId,k);const a=st.myAds.find(z=>z.id===adId);if(!a||a.kind!=="stud")return;
   const stt=(a.apSt||{})[k],n=napLastF(z=>z.k===k),btns=$("sheet").querySelector(".jdbtns");if(!btns)return;
-  if(n)btns.insertAdjacentHTML("beforebegin",`<div class="napbox"><b>📄 ${t("napBox")}</b><span class="hint" style="margin:0">${napLine(n)}</span>${napSteps(n.status)}</div>`);
-  else if(stt==="inv"){btns.insertAdjacentHTML("beforebegin",`<div class="napbox"><button class="primary" type="button" id="napGo">${t("napBtn")}</button></div>`);$("napGo").onclick=()=>napForm(adId,k)}}}
+  const x=coApplicants(a).find(z=>z.k===k);btns.insertAdjacentHTML("beforebegin",svBox(x&&x.servis))}}
 /* the row in the company's list shows the referral status */
 {const _rc=renderCoAds;renderCoAds=function(){_rc();const box=$("coads");if(!box)return;
   box.querySelectorAll(".aprow[data-cd]").forEach(r=>{const [,k]=r.dataset.cd.split("|"),n=napLastF(z=>z.k===k);if(!n||r.querySelector(".napmini"))return;
@@ -3866,21 +3865,18 @@ function napConfirm(d){const p=st.profile||{};if(!p.napOk||!/^\d{8}$/.test(Strin
   sb("app_messages",{method:"POST",body:{app_id:d.rid,from_id:st.liveId,from_name:liveName(),body:"⟦NAPOK⟧"}}).catch(e=>console.warn(e));drawChat(d.id)}
 {const _dc=drawChat;drawChat=function(id){_dc(id);const d=st.deals.find(x=>x.id===id);if(!d||d.kind!=="app")return;const sh=$("sheet");
   let n=null,mine=false;if(d.role==="company"){n=napLastF(z=>z.live&&z.k==="L"+d.rid)}else{n=st.napIn[d.rid];mine=true}
-  if(!n)return;const anchor=sh.querySelector(".adinfo")||sh.querySelector(".dealcard");if(!anchor)return;
+  if(!n||!SV_OLD)return;const anchor=sh.querySelector(".adinfo")||sh.querySelector(".dealcard");if(!anchor)return;
   anchor.insertAdjacentHTML("afterend",`<div class="napbox"><b>📄 ${t("napBox")}</b><span class="hint" style="margin:0">${napLine(n)}</span>${napSteps(n.status)}${mine&&n.status==="sent"?`<button class="primary" type="button" id="napOk">${t("napConfirm")}</button>`:""}</div>`);
   if($("napOk"))$("napOk").onclick=()=>napConfirm(d)}}
 /* hide the markers if they ever show as plain text in a preview */
 {const _rm=renderMsgs;renderMsgs=function(){_rm();const v=$("v-msgs");if(v)v.querySelectorAll("*").forEach(el=>{if(el.children.length===0&&/⟦NAP(OK|IS)?⟧/.test(el.textContent))el.textContent="📄 "+t("napBox")})}}
 /* profile: the student's details for the referral */
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(!P||P.querySelector("#napSec"))return;const sec=P.querySelector('section[data-show="seeker"]');if(!sec)return;const p=pd;
-  sec.insertAdjacentHTML("beforeend",`<div id="napSec" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><div class="h3" style="margin-top:0">📄 ${t("napSec")}</div><p class="hint" style="margin:0 0 8px">${t("napSecLead")}</p>
-   <label><span>${t("napServis")}</span><select data-k="napServis" id="p-napServis"><option value="">—</option>${NAP_SERVIS.map(s=>`<option${s===p.napServis?" selected":""}>${esc(s)}</option>`).join("")}</select></label>
-   <div class="two"><label><span>${t("napTax")}</span><input data-k="napTax" id="p-napTax" inputmode="numeric" maxlength="8" value="${esc(p.napTax||"")}" placeholder="12345678"><small class="hint">${t("napTaxHint")}</small></label>
-    <label><span>${t("napStatus")}</span><select data-k="napStatus" id="p-napStatus"><option value="stud"${p.napStatus!=="dijak"?" selected":""}>${t("napStud")}</option><option value="dijak"${p.napStatus==="dijak"?" selected":""}>${t("napDijak")}</option></select></label></div>
-   <label><span>${t("napSchool")}</span><input data-k="napSchool" id="p-napSchool" maxlength="80" value="${esc(p.napSchool||"")}"></label>
-   <label class="tog"><span>${t("napOk")}</span><input type="checkbox" role="switch" data-k="napOk" id="p-napOk"${p.napOk?" checked":""}><i aria-hidden="true"></i></label><div class="ferr" id="e-napTax"></div></div>`);
+  sec.insertAdjacentHTML("beforeend",`<div id="napSec" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><div class="h3" style="margin-top:0">🎓 ${t("napSec")}</div><p class="hint" style="margin:0 0 8px">${t("napSecLead")}</p>
+   <label><span>${t("napServis")}</span><select data-k="napServis" id="p-napServis"><option value="">— ${t("svPick")} —</option>${NAP_SERVIS.map(s=>`<option${s===p.napServis?" selected":""}>${esc(s)}</option>`).join("")}</select></label>
+   </div>`);
   sec.querySelectorAll("#napSec [data-k]").forEach(el=>el.addEventListener(el.type==="checkbox"?"change":"input",()=>{let v=el.type==="checkbox"?el.checked:el.value;if(el.id==="p-napTax"){v=v.replace(/\D/g,"").slice(0,8);el.value=v}
-    setK(el.dataset.k,v);$("e-napTax").textContent=el.id==="p-napTax"&&v&&v.length!==8?t("napTaxBad"):"";markDirty()}))}}
+    setK(el.dataset.k,v);markDirty()}))}}
 
 /* ---- shared record of every order, so the "student service" view (#mnenja) can see and issue them ---- */
 const napAddr=o=>{o=o||{};const a=[[o.street,o.houseNo].filter(Boolean).join(" "),[o.postCode,o.postCity].filter(Boolean).join(" ")].filter(Boolean).join(", ");return a||o.addr||""};
@@ -4181,15 +4177,9 @@ let NA_BACK=null;
 /* employer's chat: the order button appears once the interview time has passed */
 {const _dc=drawChat;drawChat=function(id){_dc(id);const d=st.deals.find(x=>x.id===id);if(!d||d.kind!=="app"||d.role!=="company")return;
   const a=st.myAds.find(z=>z.id===d.item);if(!a||a.kind!=="stud")return;const k=naKey(d);if(!k)return;const sh=$("sheet");if(sh.querySelector(".napbox"))return;
-  const n=napLastF(z=>z.k===k),box=sh.querySelector("#chatBox");if(!box)return;
-  const html=n?`<div class="napbox"><b>📄 ${t("napBox")}</b><span class="hint">${napLine(n)}</span>${napSteps(n.status)}</div>`
-    :naIvDone(d)?`<div class="napbox"><b>📄 ${t("napBox")}</b><span class="hint">${t("naIvDone")}</span><button class="primary" type="button" id="naGo">${t("napBtn")}</button></div>`
-    :`<div class="napbox"><b>📄 ${t("napBox")}</b><span class="hint">${esc(naWaitTxt(d))}</span></div>`;
-  box.insertAdjacentHTML("afterend",html);
-  if($("naGo"))$("naGo").onclick=()=>{NA_BACK=d.id;napForm(a.id,k);const c=$("cls");if(c)c.onclick=()=>{NA_BACK=null;openChat(d.id)}}}}
-/* when the interview time passes while the chat is open, show the button */
-setInterval(()=>{const id=sheetOpts&&sheetOpts.chat;if(!id||document.hidden)return;const d=st.deals.find(x=>x.id===id);
-  if(d&&d.role==="company"&&naIvDone(d)&&!$("naGo")&&!st.naps.some(z=>z.k===naKey(d))&&!($("sheet").querySelector(".napbox .napsteps")))drawChat(id)},30000);
+  const box=sh.querySelector("#chatBox");if(!box)return;const x=coApplicants(a).find(z=>z.k===k);
+  box.insertAdjacentHTML("afterend",svBox(x&&x.servis))}}
+
 
 /* ================= DELA: VIEWING ("OGLED") TIME AGREED IN THE CHAT + ADD THE JOB OR THE VIEWING TO THE CALENDAR ================= */
 Object.assign(LANGS.sl,{ogSec:"🔍 Ogled pred delom",ogNo:"Brez ogleda",ogYes:"📅 Ogled",ogDate:"Datum ogleda",ogTime:"Ura ogleda",ogHint:"Stranka termin ogleda potrdi ali predlaga drugega v pogovoru.",
@@ -4303,11 +4293,11 @@ function twEnhance(root){root.querySelectorAll('input[type="time"],select#of-tim
 {const sh=$("sheet");if(sh)new MutationObserver(()=>twEnhance(sh)).observe(sh,{childList:true,subtree:true})}
 
 /* ================= COMPANY: "MY STUDENTS" – REFERRAL HISTORY, NEW REFERRAL FOR NEXT MONTH, HOURS WORKED, REMOVE ================= */
-Object.assign(LANGS.sl,{sdTitle:"👥 Moji študenti",sdLead:"Študenti po opravljenem razgovoru. Napotnico jim lahko pošlješ kadar koli, tudi ko je pogovor zaprt ali oglas odstranjen.",
+Object.assign(LANGS.sl,{sdTitle:"👥 Moji študenti",sdLead:"Študenti po opravljenem razgovoru in servis, prek katerega delajo. Napotnico uredite neposredno pri njihovem študentskem servisu.",
  sdNew:"📄 Nova napotnica",sdChat:"💬 Pogovor",sdDel:"🗑 Izbriši",sdDelQ:"Res izbriši?",sdDelT:"{x} je odstranjen/a iz Mojih študentov.",sdNone:"Še ni napotnic.",
  sdHrs:"⏱ Opravljene ure",sdHrsEdit:"⏱ Uredi ure",sdHrsL:"Dejansko opravljene ure",sdHrsSave:"Shrani",sdHrsT:"Opravljene ure ({h} h) so poslane študentskemu servisu.",sdHrsBad:"Vpiši število ur.",
  sdPlan:"predvideno {h} h",sdDone:"opravljeno {h} h",sdFormT:"Nova napotnica",sdFormLead:"Podatki so prepisani z zadnje napotnice, obdobje je naslednji mesec. Ure lahko spremeniš – privzeto so vpisane opravljene ure zadnjega meseca."});
-Object.assign(LANGS.en,{sdTitle:"👥 My students",sdLead:"Students after a finished interview. You can send them a referral any time, even when the chat is closed or the ad removed.",
+Object.assign(LANGS.en,{sdTitle:"👥 My students",sdLead:"Students after a finished interview and the service they work through. Arrange the referral directly with their student service.",
  sdNew:"📄 New referral",sdChat:"💬 Chat",sdDel:"🗑 Remove",sdDelQ:"Really remove?",sdDelT:"{x} was removed from My students.",sdNone:"No referrals yet.",
  sdHrs:"⏱ Hours worked",sdHrsEdit:"⏱ Edit hours",sdHrsL:"Hours actually worked",sdHrsSave:"Save",sdHrsT:"Hours worked ({h} h) sent to the student service.",sdHrsBad:"Enter the number of hours.",
  sdPlan:"planned {h} h",sdDone:"worked {h} h",sdFormT:"New referral",sdFormLead:"Details are copied from the last referral and the period is next month. You can change the hours – by default they're the hours worked last month."});
@@ -4331,11 +4321,9 @@ const sdDeal=s=>st.deals.find(d=>d.kind==="app"&&d.role==="company"&&(s.rid?d.ri
 function sdHtml(){const list=Object.values(st.studs).sort((a,b)=>b.since-a.since);if(!list.length)return "";
   return `<div class="studsec" id="studSec"><div class="h3">${t("sdTitle")} <small>(${list.length})</small></div><p class="hint" style="margin:0">${t("sdLead")}</p>
   ${list.map(s=>{const naps=st.naps.filter(n=>n.k===s.k),d=sdDeal(s);
-    return `<div class="pcard studc"><div class="sdtop"><b>${esc(s.name||"—")}</b><small>${esc([s.town,s.title].filter(Boolean).join(" · "))}</small></div>
-    ${naps.length?naps.map(n=>`<div class="sdn"><span>📄 ${napDay(n.from)}–${napDay(n.to)} · ${esc(n.servis)} · ${t("sdPlan",{h:n.hours})}${n.hoursDone!=null?` · <b>${t("sdDone",{h:String(n.hoursDone).replace(".",",")})}</b>`:""}</span><span class="sdst ${esc(n.status)}">${t("napSt_"+n.status)}</span>
-      ${n.status==="issued"?sdHrs===n.id?`<form data-hf="${n.id}" novalidate><span style="flex:1">${t("sdHrsL")}:</span><input type="number" min="0" max="744" step="0.5" inputmode="decimal" value="${n.hoursDone!=null?n.hoursDone:n.hours}" aria-label="${esc(t("sdHrsL"))}"><button class="primary sm">${t("sdHrsSave")}</button></form>`
-        :`<button class="ghost sm" type="button" data-hrs="${n.id}">${n.hoursDone!=null?t("sdHrsEdit"):t("sdHrs")}</button>`:""}</div>`).join(""):`<p class="hint" style="margin:0">${t("sdNone")}</p>`}
-    <div class="sdbtns"><button class="primary sm" type="button" data-snew="${esc(s.k)}">${t("sdNew")}</button>${d?`<button class="ghost sm" type="button" data-schat="${d.id}">${t("sdChat")}</button>`:""}<button class="ghost sm bad" type="button" data-sdel="${esc(s.k)}">${sdConfirm===s.k?t("sdDelQ"):t("sdDel")}</button></div></div>`}).join("")}</div>`}
+    return `<div class="pcard studc" data-sk="${esc(s.k)}"><div class="sdtop"><b>${esc(s.name||"—")}</b><small>${esc([s.town,s.title].filter(Boolean).join(" · "))}</small></div>
+    ${svLine(s)}
+    <div class="sdbtns">${d?`<button class="ghost sm" type="button" data-schat="${d.id}">${t("sdChat")}</button>`:""}<button class="ghost sm bad" type="button" data-sdel="${esc(s.k)}">${sdConfirm===s.k?t("sdDelQ"):t("sdDel")}</button></div></div>`}).join("")}</div>`}
 {const _rc=renderCoAds;renderCoAds=function(){_rc();const box=$("coads");if(!box||!isCo()||coForm)return;studScan();const h=sdHtml();if(!h)return;
   const sum=box.querySelector(".summary");if(sum)sum.insertAdjacentHTML("afterend",h);else box.insertAdjacentHTML("beforeend",h);const S=$("studSec");
   S.querySelectorAll("[data-snew]").forEach(b=>b.onclick=()=>studNapForm(b.dataset.snew));
@@ -4422,7 +4410,7 @@ const onMyPost=y=>allJobs().find(j=>j.client==="me"&&L(j.title)===y);
 .sdhead:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:8px}`;document.head.appendChild(css)}
 const sdOpenSet=new Set();
 {const _sh=sdHtml;sdHtml=function(){const h=_sh();if(!h)return h;const box=document.createElement("div");box.innerHTML=h;
-  box.querySelectorAll(".studc").forEach(c=>{const k=c.querySelector("[data-snew]").dataset.snew,s=st.studs[k],last=napLastF(n=>n.k===k),open=sdOpenSet.has(k);
+  box.querySelectorAll(".studc").forEach(c=>{const k=c.dataset.sk,s=st.studs[k],last=napLastF(n=>n.k===k),open=sdOpenSet.has(k);
     const top=c.querySelector(".sdtop");top.remove();
     c.insertAdjacentHTML("afterbegin",`<button type="button" class="sdhead" data-sopen="${esc(k)}" aria-expanded="${open}"><b>${esc((s&&s.name)||"—")}</b><i aria-hidden="true">›</i></button>`);
     if(open){c.classList.add("open");const nb=top.querySelector("b");if(nb)nb.remove();if(top.textContent.trim())c.querySelector(".sdhead").insertAdjacentElement("afterend",top)}
@@ -4647,10 +4635,10 @@ function phBig(src){const o=document.createElement("div");o.className="phbig";o.
   if(st0&&!S.querySelector(".jcphoto")){st0.insertAdjacentHTML("beforebegin",`<button type="button" class="jcphoto" aria-label="${esc(L(j.title))}"><img src="${j.photo}" alt=""></button>`);S.querySelector(".jcphoto").onclick=()=>phBig(j.photo)}return r}}
 
 /* ================= PROFILE: "I'M A STUDENT" SWITCH OPENS THE REFERRAL DETAILS ================= */
-Object.assign(LANGS.sl,{isStud:"🎓 Sem študent ali dijak",isStudD:"Vklopi, da vpišeš podatke za napotnico."});
-Object.assign(LANGS.en,{isStud:"🎓 I'm a student or pupil",isStudD:"Turn on to fill in the referral details."});
+Object.assign(LANGS.sl,{isStud:"🎓 Sem študent ali dijak",isStudD:"Vklopi in izberi svoj študentski servis."});
+Object.assign(LANGS.en,{isStud:"🎓 I'm a student or pupil",isStudD:"Turn on and pick your student service."});
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile"),ns=P&&P.querySelector("#napSec");if(!ns||$("p-isStud"))return;
-  const on=pd.isStud!==undefined?!!pd.isStud:!!(pd.napTax||pd.napSchool||pd.napOk);
+  const on=pd.isStud!==undefined?!!pd.isStud:!!(pd.napServis||pd.napTax||pd.napSchool||pd.napOk);
   ns.insertAdjacentHTML("beforebegin",`<label class="tog" style="margin-top:14px;padding-top:12px;border-top:1px solid var(--line)"><span><b>${t("isStud")}</b><small>${t("isStudD")}</small></span><input type="checkbox" role="switch" id="p-isStud"${on?" checked":""}><i aria-hidden="true"></i></label>`);
   ns.hidden=!on;ns.style.borderTop="0";ns.style.marginTop="6px";
   $("p-isStud").addEventListener("change",e=>{setK("isStud",e.target.checked);ns.hidden=!e.target.checked;markDirty()})}}
@@ -4800,25 +4788,25 @@ const cnMonth=()=>{const n=new Date(),m=n.getFullYear()+"-"+n.getMonth();return 
 
 /* ================= COMPANIES: BADGES + PRICE LIST ================= */
 Object.assign(LANGS.sl,{cbVer:"✓ Preverjeno podjetje",cbGood:"⭐ Dober delodajalec",cbFast:"⚡ Hitro odgovarja",cbStud:"🎓 Prijazno študentom",cbReg:"🔁 Redno zaposluje",cbPro:"💎 PRO podjetje",
- cbVerD:"vpisana davčna številka",cbGoodD:"kandidati ga ocenjujejo s 4,5 ali več",cbFastD:"kandidatom odgovori v 1 dnevu",cbStudD:"5 ali več napotnic preko JobNod",cbRegD:"10 ali več oglasov",cbProD:"paket PRO za podjetja",
+ cbVerD:"vpisana davčna številka",cbGoodD:"kandidati ga ocenjujejo s 4,5 ali več",cbFastD:"kandidatom odgovori v 1 dnevu",cbStudD:"5 ali več študentov preko JobNod",cbRegD:"10 ali več oglasov",cbProD:"paket PRO za podjetja",
  ccTitle:"💎 Cenik za podjetja",ccFreeFirst:"Prvi oglas",ccFree:"brezplačno",ccOne:"En oglas, 30 dni",ccPack:"Paket 5 oglasov",ccPackP:"69 € (13,80 € na oglas)",ccPro:"💎 PRO podjetje",ccProP:"49 € / mesec – neomejeno oglasov, na vrhu",
  ccBoost:"Izpostavljen oglas",ccBoostP:"+ 5 € (7 dni na vrhu)",ccStud:"Študentsko delo",ccStudP:"brezplačno – JobNod dobi delež od študentskega servisa, ne od vas",ccUsed:"Prvi brezplačni oglas: {x}",ccUsedY:"že porabljen",ccUsedN:"še na voljo",
  ccNow:"Vaš paket: {x}",ccBasic:"Plačilo po oglasu",ccTry:"Preizkusi PRO podjetje (demo, brez plačila)",ccStop:"Izklopi PRO",ccOnT:"PRO podjetje je vklopljeno (demo).",ccOffT:"Spet plačilo po oglasu.",ccMine:"Značke vašega podjetja",ccNone:"Še nimate značk.",
- ccNeedV:"vpišite davčno številko za ✓ Preverjeno podjetje",ccNeedS:"še {n} napotnic do 🎓 Prijazno študentom",ccNeedR:"še {n} oglasov do 🔁 Redno zaposluje",ccCmp:"Primerjava: en oglas na velikih portalih stane okoli 150 € ali več."});
+ ccNeedV:"vpišite davčno številko za ✓ Preverjeno podjetje",ccNeedS:"še {n} študentov do 🎓 Prijazno študentom",ccNeedR:"še {n} oglasov do 🔁 Redno zaposluje",ccCmp:"Primerjava: en oglas na velikih portalih stane okoli 150 € ali več."});
 Object.assign(LANGS.en,{cbVer:"✓ Verified company",cbGood:"⭐ Good employer",cbFast:"⚡ Replies fast",cbStud:"🎓 Student friendly",cbReg:"🔁 Hires regularly",cbPro:"💎 PRO company",
- cbVerD:"tax number on file",cbGoodD:"rated 4.5+ by candidates",cbFastD:"replies to candidates within a day",cbStudD:"5+ referrals via JobNod",cbRegD:"10+ ads",cbProD:"PRO plan for companies",
+ cbVerD:"tax number on file",cbGoodD:"rated 4.5+ by candidates",cbFastD:"replies to candidates within a day",cbStudD:"5+ students via JobNod",cbRegD:"10+ ads",cbProD:"PRO plan for companies",
  ccTitle:"💎 Prices for companies",ccFreeFirst:"First ad",ccFree:"free",ccOne:"One ad, 30 days",ccPack:"Pack of 5 ads",ccPackP:"€69 (€13.80 per ad)",ccPro:"💎 PRO company",ccProP:"€49 / month – unlimited ads, top of the list",
  ccBoost:"Featured ad",ccBoostP:"+ €5 (7 days on top)",ccStud:"Student work",ccStudP:"free – JobNod gets a share from the student service, not from you",ccUsed:"First free ad: {x}",ccUsedY:"used",ccUsedN:"still available",
  ccNow:"Your plan: {x}",ccBasic:"Pay per ad",ccTry:"Try PRO company (demo, no payment)",ccStop:"Turn PRO off",ccOnT:"PRO company is on (demo).",ccOffT:"Back to pay per ad.",ccMine:"Your company's badges",ccNone:"No badges yet.",
- ccNeedV:"add your tax number for ✓ Verified company",ccNeedS:"{n} more referrals for 🎓 Student friendly",ccNeedR:"{n} more ads for 🔁 Hires regularly",ccCmp:"For comparison: one ad on big job portals costs about €150 or more."});
+ ccNeedV:"add your tax number for ✓ Verified company",ccNeedS:"{n} more students for 🎓 Student friendly",ccNeedR:"{n} more ads for 🔁 Hires regularly",ccCmp:"For comparison: one ad on big job portals costs about €150 or more."});
 const CB={pro:["cbPro","pro"],ver:["cbVer","ver"],good:["cbGood","btop"],fast:["cbFast",""],stud:["cbStud",""],reg:["cbReg",""]};
 function coBadgeKeys(c){if(!c)return[];const out=[];
-  if(c.id==="me"||c.mine){const co=(st.profile&&st.profile.co)||{};if(st.coPro)out.push("pro");if(co.tax)out.push("ver");if((st.naps||[]).filter(n=>n.status==="issued").length>=5)out.push("stud");if((st.myAds||[]).length>=10)out.push("reg");return out}
+  if(c.id==="me"||c.mine){const co=(st.profile&&st.profile.co)||{};if(st.coPro)out.push("pro");if(co.tax)out.push("ver");if(Object.keys(st.studs||{}).length>=5)out.push("stud");if((st.myAds||[]).length>=10)out.push("reg");return out}
   if(c.live)return out;const h=hashN(String(c.id||c.name));if(h%6===0)out.push("pro");if(h%4!==2)out.push("ver");if(h%3===0)out.push("good");if(h%4===1)out.push("fast");if(h%5===2)out.push("stud");if(h%3===2)out.push("reg");return out}
 const coBgHtml=c=>{const k=coBadgeKeys(c);return k.length?`<div class="bdgs">${k.map(x=>`<span class="bdg ${CB[x][1]}" title="${esc(t(CB[x][0]+"D"))}">${t(CB[x][0])}</span>`).join("")}</div>`:""};
 {const _ad=adDetail;adDetail=function(a,...r){const h=_ad(a,...r);if(typeof h!=="string"||!a)return h;const b=coBgHtml(coOf(a));return b?h.replace(/(<button class="role link" data-co="[^"]*">[\s\S]*?<\/button>)/,"$1"+b):h}}
 {const _rc=renderCoAds;renderCoAds=function(){_rc();const box=$("coads");if(!box||!isCo()||coForm||$("ccCard"))return;const mine=coBadgeKeys({id:"me"}),need=[];
-  const co=(st.profile&&st.profile.co)||{},iss=(st.naps||[]).filter(n=>n.status==="issued").length,nAds=(st.myAds||[]).length;
+  const co=(st.profile&&st.profile.co)||{},iss=Object.keys(st.studs||{}).length,nAds=(st.myAds||[]).length;
   if(!mine.includes("ver"))need.push(t("ccNeedV"));if(!mine.includes("stud"))need.push(t("ccNeedS",{n:5-iss}));if(!mine.includes("reg"))need.push(t("ccNeedR",{n:10-nAds}));
   box.insertAdjacentHTML("beforeend",`<details class="pcard" id="ccCard" style="margin-top:16px"${box.dataset.ccOpen?" open":""}><summary class="h3" style="margin:0;cursor:pointer">${t("ccTitle")}</summary>
    <p style="margin:10px 0 6px"><b>${t("ccNow",{x:st.coPro?t("ccPro"):t("ccBasic")})}</b></p><p class="hint" style="margin:0 0 6px">${t("ccUsed",{x:nAds?t("ccUsedY"):t("ccUsedN")})}</p>
@@ -6511,9 +6499,9 @@ const ndOff=()=>st.noDemo===true;
   $("ndSw").onchange=e=>{st.noDemo=!e.target.checked;save();try{renderCoAds()}catch(_){}try{renderPosts()}catch(_){}try{renderMine()}catch(_){}}}}catch(_){}return x}}
 
 /* ================= "PODATKI O OGLASU": EXACT AND COMPLETE (type of ad first, real units) ================= */
-Object.assign(LANGS.sl,{iKind:"Oglas",iKStud:"🎓 Študentsko delo (preko napotnice)",iKZap:"💼 Zaposlitev",iKSp:"💼 Pogodbeno delo (s.p.)",iSec:"Panoga",iEType:"Vrsta zaposlitve",iDur:"Trajanje",
+Object.assign(LANGS.sl,{iKind:"Oglas",iKStud:"🎓 Študentsko delo (prek študentskega servisa)",iKZap:"💼 Zaposlitev",iKSp:"💼 Pogodbeno delo (s.p.)",iSec:"Panoga",iEType:"Vrsta zaposlitve",iDur:"Trajanje",
  iOpenZ:"Prosta mesta",iOpenS:"Število študentov",iStart:"Začetek",iStartNow:"takoj",iPosted:"Objavljeno"});
-Object.assign(LANGS.en,{iKind:"Ad",iKStud:"🎓 Student work (with referral)",iKZap:"💼 Employment",iKSp:"💼 Contract work (sole trader)",iSec:"Sector",iEType:"Employment type",iDur:"Duration",
+Object.assign(LANGS.en,{iKind:"Ad",iKStud:"🎓 Student work (via a student service)",iKZap:"💼 Employment",iKSp:"💼 Contract work (sole trader)",iSec:"Sector",iEType:"Employment type",iDur:"Duration",
  iOpenZ:"Open positions",iOpenS:"Students needed",iStart:"Start",iStartNow:"immediately",iPosted:"Posted"});
 adInfoHtml=function(a,applied){const c=coOf(a)||{name:"—"},kv=(k,v)=>v||v===0?`<div class="kv"><span>${t(k)}</span><b>${esc(String(v))}</b></div>`:"";
   const stud=a.kind==="stud"||a.type==="student",sp=a.type==="sp",dt=s=>{if(!s)return "";const [y,m,d]=String(s).slice(0,10).split("-");return d?`${+d}. ${+m}. ${y}`:""};
@@ -7640,6 +7628,44 @@ $("homeBtn").onclick=goHome;
 {const b=document.querySelector(".brand");b.setAttribute("role","button");b.tabIndex=0;b.onclick=goHome;b.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();goHome()}}}
 const _applyStatic=applyStatic;applyStatic=function(){_applyStatic();document.querySelector(".brand").setAttribute("aria-label",t("home"))};
 applyStatic();
+/* ================= v149: NO REFERRAL ORDERS YET – THE STUDENT ONLY PICKS THEIR STUDENT SERVICE, THE EMPLOYER SEES IT ================= */
+var SV_OLD=false;
+Object.assign(LANGS.sl,{svPick:"izberi",svBoxT:"🎓 Študentski servis",svNone:"Študent servisa še ni izbral. Vprašaj ga v pogovoru.",svHint:"Napotnico uredite neposredno pri tem servisu.",
+ svAskT:"Prek katerega študentskega servisa delaš?",svAskL:"Delodajalec bo videl, prek katerega servisa boš delal/a. Izbiro lahko kadar koli spremeniš v Profilu.",svAskLater:"Kasneje",svSaved:"Shranjeno: {x}"});
+Object.assign(LANGS.en,{svPick:"pick",svBoxT:"🎓 Student service",svNone:"The student hasn't picked a service yet. Ask in the chat.",svHint:"Arrange the referral directly with this service.",
+ svAskT:"Which student service do you work through?",svAskL:"The employer will see which service you'll work through. You can change it any time in Profile.",svAskLater:"Later",svSaved:"Saved: {x}"});
+function svBox(sv){return `<div class="napbox"><b>${t("svBoxT")}</b>${sv?`<span style="font-weight:700">${esc(sv)}</span><span class="hint">${t("svHint")}</span>`:`<span class="hint">${t("svNone")}</span>`}</div>`}
+function svOf(s){const a=st.myAds.find(z=>z.id===s.adId);if(!a)return "";const x=coApplicants(a).find(z=>z.k===s.k);return x&&x.servis||""}
+function svLine(s){const sv=svOf(s);return `<div class="sdn"><span>🎓 ${sv?esc(sv):`<span class="hint" style="margin:0">${t("svNone")}</span>`}</span></div>`}
+const svStudAd=a=>!!(a&&(a.kind==="stud"||a.type==="student"||a.dur));
+/* the application carries the chosen service */
+{const _f=window.fetch;window.fetch=function(u,o){try{if(typeof u==="string"&&u.includes("/rest/v1/applications")&&o&&o.method==="POST"&&o.body){const b=JSON.parse(o.body),sv=(st.profile||{}).napServis;
+    if(b&&b.data&&sv&&!b.data.servis){b.data.servis=sv;o=Object.assign({},o,{body:JSON.stringify(b)})}}}catch(_){}return _f.call(this,u,o)}}
+/* the company reads it from the application */
+{const _ca=coApplicants;coApplicants=function(a,...r){const list=_ca(a,...r);if(!a||!a.rid)return list;const rows=LA.apps[a.rid]||[];
+  list.forEach(x=>{if(!x.live)return;const q=rows.find(z=>"L"+z.id===x.k);x.servis=q&&q.data&&q.data.servis||""});return list}}
+/* when the service changes, my applications already sent get it too */
+async function svSync(){const sv=(st.profile||{}).napServis||"";if(!sv||st.svSynced===sv||!st.liveId)return;
+  const mine=st.applied.filter(x=>x.rid&&svStudAd(adById(x.id)));
+  try{for(const x of mine){const rows=await sb(`applications?id=eq.${encodeURIComponent(x.rid)}&select=data`);const d=(rows&&rows[0]&&rows[0].data)||{};
+      if(d.servis!==sv)await sb(`applications?id=eq.${encodeURIComponent(x.rid)}`,{method:"PATCH",body:{data:Object.assign({},d,{servis:sv})}})}
+    st.svSynced=sv;save()}catch(e){console.warn("servis sync",e)}}
+setInterval(()=>{if(!document.hidden)svSync()},15000);
+/* applying to a student job without a service: ask once, right after */
+if(!Array.isArray(st.svAsked))st.svAsked=[];
+function svAsk(){$("sheet").innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button>
+   <h2 class="section-title" style="margin-top:4px">${t("svAskT")}</h2><p class="hint" style="margin:-4px 0 10px">${t("svAskL")}</p>
+   <form id="svF" class="fbform" novalidate><label><span>${t("napServis")}</span><select id="svS"><option value="">— ${t("svPick")} —</option>${NAP_SERVIS.map(x=>`<option>${esc(x)}</option>`).join("")}</select></label>
+   <button class="primary" id="svGo">${t("save")||"Shrani"}</button><button class="ghost" type="button" id="svL">${t("svAskLater")}</button></form>`;
+  $("cls").onclick=closeSheet;$("svL").onclick=closeSheet;
+  $("svF").onsubmit=e=>{e.preventDefault();const v=$("svS").value;if(!v){$("svS").focus();return}
+    st.profile.napServis=v;st.profile.isStud=true;pd.napServis=v;pd.isStud=true;save();closeSheet();toast(t("svSaved",{x:v}));svSync()};
+  openSheet(t("svAskT"))}
+{const _ra=renderApps;renderApps=function(...r){const out=_ra.apply(this,r);try{if(!(st.profile||{}).napServis){
+    const x=st.applied.find(y=>!st.svAsked.includes(y.id)&&svStudAd(adById(y.id)));
+    if(x){st.applied.forEach(y=>{if(!st.svAsked.includes(y.id))st.svAsked.push(y.id)});save();setTimeout(svAsk,900)}}
+  else st.applied.forEach(y=>{if(!st.svAsked.includes(y.id))st.svAsked.push(y.id)})}catch(_){}return out}}
+if(!st.svInit){st.applied.forEach(y=>{if(!st.svAsked.includes(y.id))st.svAsked.push(y.id)});st.svInit=1;save()}
 if(st.mode==="podjetje")st.mode="zap";
 if(st.mode==="stranka")st.mode="mojster";
 if(!st.v3){st.done=[];st.doneA=[];st.doneM=[];st.pos=0;st.posA=0;st.last=null;st.lastA=null;st.v3=1;save()}
