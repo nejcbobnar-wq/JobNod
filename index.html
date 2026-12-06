@@ -2733,7 +2733,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="138";
+const APP_VER="139";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod demo · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -6658,8 +6658,8 @@ if(PILOT()){
 }
 {const css=document.createElement("style");css.textContent=`
 html.pilot #langBtn,html.pilot #onbMoreLang,html.pilot .maptabs,html.pilot #mtWorld,
-html.pilot #cnCard,html.pilot #ccCard,html.pilot .brpro,html.pilot #ndCard,
-html.pilot #sheet [data-act="pay"],html.pilot .bdg:not(.ver),html.pilot .vrow:has(#vIdFile),
+html.pilot #cnCard,html.pilot #ccCard,html.pilot #ndCard,
+html.pilot #sheet [data-act="pay"],html.pilot .bdg:not(.ver):not(.pro),html.pilot .vrow:has(#vIdFile),
 html.pilot .demo-note,html.pilot .empty p:has(a[href*="mojedelo"]),html.pilot .sso,html.pilot .ssobtn,html.pilot #profile section:has(.sso){display:none!important}
 #plCard .tog{margin-top:6px}`;document.head.appendChild(css)}
 /* the switch, at the bottom of Nastavitve */
@@ -7307,6 +7307,164 @@ document.addEventListener("click",async e=>{const b=e.target.closest&&e.target.c
   st.applied=st.applied.filter(y=>y.id!==id);save();toast(t("wdDone"));
   try{renderApps()}catch(_){}try{renderHire()}catch(_){}try{renderStud()}catch(_){}},true);
 {const css=document.createElement("style");css.textContent=`[data-wd].wdarm{background:#E5484D!important;color:#fff!important;border-color:#E5484D!important}`;document.head.appendChild(css)}
+
+/* ================= v139 ADMIN: users, PRO, verified badge, lock, delete posts/users, message to everyone ================= */
+/* PRO, "verified" and "locked" now come from the database (set by the admin), not from the phone */
+const BADGE={pro:new Set(),copro:new Set(),ver:new Set()};
+try{const b=st.srvBadges;if(b&&b.pro){BADGE.pro=new Set(b.pro);BADGE.copro=new Set(b.copro||[]);BADGE.ver=new Set(b.ver||[])}}catch(_){}
+st.pro=!!st.srvPro;st.coPro=!!st.srvCoPro;
+Object.assign(LANGS.sl,{lkT:"🔒 Račun je zaklenjen",lkB:"Tvoj dostop do JobNoda je začasno zaprt. Če misliš, da gre za napako, nam piši na:",nwOk:"V redu"});
+Object.assign(LANGS.en,{lkT:"🔒 Account locked",lkB:"Your access to JobNod is temporarily closed. If you think this is a mistake, write to:",nwOk:"OK"});
+{const css=document.createElement("style");css.textContent=`
+#jnLock{position:fixed;inset:0;z-index:2000;background:var(--bg);display:flex;align-items:center;justify-content:center;text-align:center;padding:24px max(24px,env(safe-area-inset-right)) 24px max(24px,env(safe-area-inset-left))}
+#jnLock>div{max-width:360px}#jnLock h2{margin:0 0 10px;font-size:24px;letter-spacing:-.02em}#jnLock p{margin:0 0 8px;color:var(--muted);line-height:1.5}#jnLock b{color:var(--ink);user-select:all;-webkit-user-select:all}
+#jnAdm{position:fixed;inset:0;z-index:900;background:var(--bg);overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+#jnAdm .adin{max-width:640px;margin:0 auto}
+#jnAdm .adhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}#jnAdm h1{margin:0;font-size:24px;letter-spacing:-.03em}
+#jnAdm .adhead div{display:flex;gap:8px}#jnAdm .adhead button{margin:0}
+#jnAdm .adbox{background:var(--card,#fff);border:1px solid var(--line,rgba(0,0,0,.08));border-radius:16px;padding:14px;margin:0 0 14px}
+#jnAdm .adbox h2{margin:0 0 8px;font-size:17px}
+#jnAdm input,#jnAdm textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border-radius:12px;border:1px solid var(--line,rgba(0,0,0,.15));background:var(--bg);color:var(--ink);margin:0 0 8px}
+#jnAdm textarea{min-height:84px;resize:vertical}
+#jnAdm .adstats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}
+#jnAdm .adstats div{background:var(--card,#fff);border:1px solid var(--line,rgba(0,0,0,.08));border-radius:12px;padding:8px;text-align:center}
+#jnAdm .adstats b{display:block;font-size:20px}#jnAdm .adstats span{font-size:12px;color:var(--muted)}
+#jnAdm .adrow{display:block;width:100%;text-align:left;background:var(--card,#fff);border:1px solid var(--line,rgba(0,0,0,.08));border-radius:14px;padding:12px;margin:0 0 8px;color:var(--ink);font:inherit;cursor:pointer}
+#jnAdm .adrow.on{border-color:var(--accent,#FF5A36)}#jnAdm .adrow b{font-size:16px}#jnAdm .adrow small{display:block;color:var(--muted);margin-top:3px}
+#jnAdm .adchip{display:inline-block;font-size:12px;padding:1px 8px;border-radius:999px;background:var(--soft);margin:0 0 0 5px;vertical-align:middle}
+#jnAdm .adchip.lk{background:#FEE2E2;color:#991B1B}#jnAdm .adchip.pr{background:linear-gradient(135deg,#7B5CFF,#B44CFF);color:#fff}#jnAdm .adchip.vr{background:#D1FAE5;color:#065F46}
+#jnAdm .addet{background:var(--soft);border-radius:14px;padding:12px;margin:-2px 0 14px}
+#jnAdm .adl{display:flex;justify-content:space-between;gap:8px;align-items:baseline;margin:4px 0 0;font-size:15px}#jnAdm .adl span{color:var(--muted);font-size:13px;text-align:right}
+#jnAdm .adbtns{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 12px}#jnAdm .adbtns button{margin:0;padding:7px 11px;font-size:13px;width:auto}
+#jnAdm .adpost{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:1px solid var(--line,rgba(0,0,0,.08));font-size:14px}
+#jnAdm .adpost>span{min-width:0;overflow-wrap:anywhere}#jnAdm .adpost button{margin:0;padding:5px 10px;font-size:13px;width:auto;flex:none}
+#jnAdm .adwarn{background:#FEF2F2;border:1px solid #FCA5A5;color:#7F1D1D;border-radius:12px;padding:10px 12px;margin:6px 0;font-size:14px;line-height:1.45}
+#jnAdm .adred{background:#E11D48!important;color:#fff!important;border-color:#E11D48!important}
+#jnAdm .adh{margin:12px 0 2px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+#jnAdm .addet .ghost{background:var(--card,#fff);border:1px solid var(--line,rgba(0,0,0,.12))}
+#adCard .adbtns{display:flex;flex-wrap:wrap;gap:8px}#adCard .adbtns button{margin:0;width:auto}`;document.head.appendChild(css)}
+
+/* ---- lock screen ---- */
+function lkShow(){if($("jnLock"))return;const d=document.createElement("div");d.id="jnLock";
+  d.innerHTML=`<div><h2>${t("lkT")}</h2><p>${t("lkB")}</p><p><b>jobnodapp@gmail.com</b></p></div>`;document.body.appendChild(d)}
+
+/* ---- my own status, badges of others, message to everyone ---- */
+const ME={at:0};
+async function meLoad(){if(!st.member||!st.auth||!st.auth.at)return;if(Date.now()-ME.at<20000)return;ME.at=Date.now();
+  try{const m=await sb("rpc/jn_me",{method:"POST",body:{}});if(!m||!m.member)return;
+    const was=[!!st.pro,!!st.coPro,!!st.srvVer,!!st.isAdmin].join();
+    st.srvPro=!!m.pro;st.srvCoPro=!!m.copro;st.srvVer=!!m.verified;st.isAdmin=!!m.admin;st.locked=!!m.locked;st.pro=st.srvPro;st.coPro=st.srvCoPro;save();
+    if(st.locked)lkShow();else{const l=$("jnLock");if(l)l.remove()}
+    if(was!==[!!st.pro,!!st.coPro,!!st.srvVer,!!st.isAdmin].join()){try{renderProfile()}catch(_){}try{brUpd()}catch(_){}}
+    let n=null;try{n=m.news?JSON.parse(m.news):null}catch(_){}
+    if(n&&n.id&&st.newsSeen!==n.id&&!st.locked){st.newsSeen=n.id;save();
+      if(Date.now()/1000-n.id<14*86400)setTimeout(()=>nwShow(n),1200)}}
+  catch(e){console.warn("me",e)}}
+function nwShow(n){if(!$("sheetWrap").hidden){setTimeout(()=>nwShow(n),3000);return}
+  sheetOpts={news:1};$("sheet").innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button>
+   <h2 style="margin:4px 40px 10px 0">📣 ${esc(n.t||"JobNod")}</h2><p style="white-space:pre-wrap;line-height:1.55;margin:0">${esc(n.b||"")}</p>
+   <button class="primary" type="button" id="nwOk" style="width:100%;margin-top:16px">${t("nwOk")}</button>`;
+  $("cls").onclick=closeSheet;$("nwOk").onclick=closeSheet;openSheet(n.t||"JobNod")}
+async function bdLoad(){if(!st.member||!st.auth||!st.auth.at||st.locked)return;
+  try{const b=await sb("rpc/jn_badges",{method:"POST",body:{}});if(!b||!b.pro)return;
+    BADGE.pro=new Set(b.pro);BADGE.copro=new Set(b.copro||[]);BADGE.ver=new Set(b.ver||[]);st.srvBadges=b;save()}
+  catch(e){console.warn("badges",e)}}
+setTimeout(()=>{meLoad();bdLoad()},900);
+setInterval(()=>{if(!document.hidden){ME.at=0;meLoad();bdLoad()}},10*60000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)meLoad()});
+
+/* badges: PRO and ✓ only from the database */
+{const _pb=proBadgeKeys;proBadgeKeys=function(id){let k=_pb(id)||[];const p=person(id);
+  const uid=id==="me"?"me":(p&&p.livePro&&String(p.id).startsWith("lv_")?String(p.id).slice(3):null);if(!uid)return k;
+  k=k.filter(x=>x!=="pro"&&x!=="ver");const pro=uid==="me"?!!st.pro:BADGE.pro.has(uid),ver=uid==="me"?!!st.srvVer:BADGE.ver.has(uid);
+  return [...(pro?["pro"]:[]),...(ver?["ver"]:[]),...k]}}
+{const _cb=coBadgeKeys;coBadgeKeys=function(c){let k=_cb(c)||[];if(!c)return k;
+  const uid=(c.id==="me"||c.mine)?"me":(c.live&&String(c.id).startsWith("lv_co_")?String(c.id).slice(6):null);if(!uid)return k;
+  k=k.filter(x=>x!=="pro"&&x!=="ver");const pro=uid==="me"?!!st.coPro:BADGE.copro.has(uid),ver=uid==="me"?!!st.srvVer:BADGE.ver.has(uid);
+  return [...(pro?["pro"]:[]),...(ver?["ver"]:[]),...k]}}
+Object.assign(LANGS.sl,{bgVerD:"preverjen s strani JobNod"});Object.assign(LANGS.en,{bgVerD:"checked by JobNod"});
+
+/* ---- admin card in Nastavitve ---- */
+{const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{if(st.isAdmin){const sc=$("setCard"),inn=sc&&(sc.querySelector(".setin")||sc);if(inn&&!$("adCard")){
+  const h=`<div class="pcard" id="adCard"><div class="h3" style="margin:0 0 4px">👑 Admin</div><p class="hint" style="margin:0 0 10px">Uporabniki, PRO, značka ✓, zaklepanje, brisanje in obvestilo vsem.</p>
+   <div class="adbtns"><button type="button" class="primary" id="adUsers">👥 Uporabniki</button><button type="button" class="ghost" id="adNewsB">📣 Obvestilo vsem</button><button type="button" class="ghost" id="adFb">💬 Mnenja</button></div></div>`;
+  const s2=$("stCard");if(s2)s2.insertAdjacentHTML("afterend",h);else inn.insertAdjacentHTML("afterbegin",h);
+  $("adUsers").onclick=()=>{AD.news=false;location.hash="admin"};$("adNewsB").onclick=()=>{AD.news=true;location.hash="admin"};$("adFb").onclick=()=>{location.hash="mnenja"}}}}
+  catch(e){console.warn("ad card",e)}return x}}
+
+/* ---- admin page (#admin) ---- */
+const AD={users:null,q:"",open:null,news:false,confirm:null,err:"",push:null,nt:"",nb:"",busy:false};
+const adProTxt=v=>{if(!v)return "ne";if(String(v).toLowerCase().includes("infinity"))return "da, brez roka";const d=new Date(v);if(isNaN(d))return "ne";
+  return d<new Date()?"potekel "+d.toLocaleDateString("sl-SI"):"da, do "+d.toLocaleDateString("sl-SI")};
+const adOn=v=>!!v&&(String(v).toLowerCase().includes("infinity")||new Date(v)>new Date());
+const adAgo=s=>{if(!s)return "še ni odprl";try{return tsAgo(s)}catch(_){return new Date(s).toLocaleDateString("sl-SI")}};
+function adClose(){history.replaceState(null,"",location.pathname+location.search);adCheck()}
+function adCheck(){if(location.hash==="#admin"&&st.isAdmin)adLoad();else{const w=$("jnAdm");if(w)w.remove();AD.open=null;AD.confirm=null}}
+addEventListener("hashchange",adCheck);setTimeout(adCheck,400);
+async function adLoad(keep){if(!keep)AD.users=null;adDraw();
+  try{AD.users=(await sb("rpc/jn_admin_users",{method:"POST",body:{}}))||[];AD.err=""}catch(e){AD.err="Uporabnikov ni bilo mogoče naložiti. Preveri internet in klikni Osveži."}
+  try{AD.push=await sb("rpc/jn_admin_push_count",{method:"POST",body:{}})}catch(_){}
+  adDraw()}
+function adDraw(){if(location.hash!=="#admin")return;let w=$("jnAdm");if(!w){w=document.createElement("div");w.id="jnAdm";document.body.appendChild(w);w.addEventListener("click",adClick);w.addEventListener("input",adInput)}
+  const U=AD.users||[],nPro=U.filter(u=>adOn(u.pro)||adOn(u.copro)).length,nLk=U.filter(u=>u.locked).length,nVer=U.filter(u=>u.verified).length;
+  const nc=AD.confirm==="news";
+  w.innerHTML=`<div class="adin"><div class="adhead"><h1>👑 Admin</h1><div><button class="ghost sm" data-a="reload">Osveži</button><button class="ghost sm" data-a="close">Zapri</button></div></div>
+   <details class="adbox" id="adNewsBox"${AD.news?" open":""}><summary style="cursor:pointer;font-weight:700;font-size:17px">📣 Obvestilo vsem</summary>
+    <p class="hint" style="margin:8px 0">Dobijo ga kot obvestilo na telefon (${AD.push==null?"…":num(AD.push)} ${AD.push===1?"oseba ima":"oseb ima"} vklopljena obvestila), vsi pa ga vidijo tudi ob naslednjem odprtju aplikacije.</p>
+    <input id="adNT" maxlength="60" placeholder="Naslov (npr. Novo v JobNodu)" value="${esc(AD.nt)}">
+    <textarea id="adNB" maxlength="300" placeholder="Besedilo obvestila">${esc(AD.nb)}</textarea>
+    ${nc?`<div class="adwarn">Pošljem to obvestilo <b>vsem uporabnikom</b>? Tega ni mogoče preklicati.</div><div class="adbtns"><button class="primary" data-a="newsGo">Da, pošlji</button><button class="ghost" data-a="cancel">Prekliči</button></div>`
+       :`<div class="adbtns"><button class="primary" data-a="news">Pošlji vsem</button></div>`}</details>
+   ${AD.err?`<p class="adwarn">${esc(AD.err)}</p>`:AD.users===null?`<p class="hint">Nalagam …</p>`:`
+   <div class="adstats"><div><b>${U.length}</b><span>uporabnikov</span></div><div><b>${nPro}</b><span>PRO</span></div><div><b>${nVer}</b><span>preverjenih</span></div><div><b>${nLk}</b><span>zaklenjenih</span></div></div>
+   <input id="adQ" type="search" placeholder="🔍 Išči po imenu ali kraju" value="${esc(AD.q)}" autocomplete="off">
+   <div id="adList"></div>`}</div>`;
+  const nb=$("adNewsBox");if(nb)nb.addEventListener("toggle",()=>{AD.news=nb.open});
+  adListDraw()}
+function adListDraw(){const box=$("adList");if(!box)return;const q=AD.q.trim().toLowerCase();
+  const list=(AD.users||[]).filter(u=>!q||[(u.name||""),(u.town||""),(u.device||"")].join(" ").toLowerCase().includes(q));
+  box.innerHTML=list.length?list.map(u=>{const on=AD.open===u.id;
+    const chips=`${u.admin?`<span class="adchip">👑 admin</span>`:""}${adOn(u.pro)?`<span class="adchip pr">💎 PRO</span>`:""}${adOn(u.copro)?`<span class="adchip pr">🏢 PRO</span>`:""}${u.verified?`<span class="adchip vr">✓</span>`:""}${u.locked?`<span class="adchip lk">🔒 zaklenjen</span>`:""}`;
+    return `<button type="button" class="adrow${on?" on":""}" data-a="open" data-u="${esc(u.id)}"><b>${esc(u.name||"Brez imena")}</b>${chips}
+      <small>${esc(adAgo(u.seen))}${u.device?" · "+esc(u.device):""}${u.town?" · "+esc(u.town):""}${u.mojster?" · mojster":""} · objav: ${(u.posts||[]).length}</small></button>${on?adDet(u):""}`}).join("")
+   :`<p class="hint" style="text-align:center;padding:20px">Ni zadetkov.</p>`}
+function adDet(u){const c=AD.confirm,me=st.auth&&st.auth.uid===u.id,prot=u.admin||me,P=u.posts||[];
+  const proBtns=k=>`<div class="adbtns">${[[1,"+1 mesec"],[3,"+3 mesece"],[12,"+12 mesecev"],[-1,"Brez roka"]].map(([n,l])=>`<button class="ghost" data-a="set" data-w="${k}" data-n="${n}" data-u="${esc(u.id)}">${l}</button>`).join("")}${adOn(u[k])?`<button class="ghost" data-a="set" data-w="${k}" data-n="0" data-u="${esc(u.id)}">Izklopi</button>`:""}</div>`;
+  return `<div class="addet">
+   <div class="adl"><b>💎 PRO mojster</b><span>${adProTxt(u.pro)}</span></div>${proBtns("pro")}
+   <div class="adl"><b>🏢 PRO podjetje</b><span>${adProTxt(u.copro)}</span></div>${proBtns("copro")}
+   <div class="adl"><b>✓ Preverjen</b><span>${u.verified?"da":"ne"}</span></div>
+   <div class="adbtns"><button class="ghost" data-a="set" data-w="verified" data-n="${u.verified?0:1}" data-u="${esc(u.id)}">${u.verified?"Odvzemi ✓":"Dodeli ✓ Preverjen"}</button>
+     ${me?"":`<button class="ghost" data-a="dm" data-u="${esc(u.id)}">💬 Pošlji sporočilo</button>`}</div>
+   ${prot?"":`<div class="adl"><b>🔒 Dostop</b><span>${u.locked?"zaklenjen":"odprt"}</span></div>
+   <div class="adbtns"><button class="ghost" data-a="set" data-w="locked" data-n="${u.locked?0:1}" data-u="${esc(u.id)}">${u.locked?"🔓 Odkleni":"🔒 Zakleni"}</button></div>`}
+   <div class="adh">Objave (${P.length})</div>
+   ${P.length?P.map(p=>{const key="post:"+p.id;return `<div class="adpost"><span>${p.k==="job"?"🔧":"💼"} ${esc(p.t||"—")} <small class="hint">· ${esc(({open:"odprto",assigned:"dodeljeno",closed:"zaprto",done:"končano",withdrawn:"umaknjeno"})[p.s]||p.s||"")}</small></span>${c===key
+     ?`<span style="display:flex;gap:6px;flex:none"><button class="adred" data-a="delpost" data-k="${p.k}" data-id="${esc(p.id)}">Da, izbriši</button><button class="ghost" data-a="cancel">Ne</button></span>`
+     :`<button class="ghost" data-a="ask" data-c="${key}">🗑 Izbriši</button>`}</div>`}).join(""):`<p class="hint" style="margin:4px 0 10px">Nima objav.</p>`}
+   ${prot?"":c==="user:"+u.id?`<div class="adwarn"><b>Res izbrišem uporabnika »${esc(u.name||"Brez imena")}«?</b><br>Izbrišejo se vse njegove objave, ponudbe, prijave, sporočila in profil. <b>Tega ni mogoče razveljaviti.</b> Če ga želiš samo ustaviti, ga raje zakleni.</div>
+     <div class="adbtns"><button class="adred" data-a="deluser" data-u="${esc(u.id)}">Da, izbriši za vedno</button><button class="ghost" data-a="cancel">Prekliči</button></div>`
+     :`<div class="adbtns" style="margin-top:14px"><button class="ghost" data-a="ask" data-c="user:${esc(u.id)}" style="color:#E11D48">🗑 Izbriši uporabnika</button></div>`}
+  </div>`}
+function adInput(e){const el=e.target;if(el.id==="adQ"){AD.q=el.value;adListDraw()}else if(el.id==="adNT")AD.nt=el.value;else if(el.id==="adNB")AD.nb=el.value}
+async function adRpc(fn,body,okMsg){if(AD.busy)return;AD.busy=true;try{const r=await sb("rpc/"+fn,{method:"POST",body});
+    if(r==="ok"||typeof r==="number"){toast(typeof r==="number"?okMsg.replace("{n}",r):okMsg)}else toast(r==="noadmin"?"⚠️ Tega ni mogoče narediti za admina.":"⚠️ Ni uspelo ("+r+")")}
+  catch(e){toast("⚠️ Ni uspelo. Preveri internet.")}finally{AD.busy=false;AD.confirm=null}
+  await adLoad(true);ME.at=0;meLoad();bdLoad()}
+function adClick(e){const b=e.target.closest&&e.target.closest("[data-a]");if(!b)return;const a=b.dataset.a,uid=b.dataset.u;
+  if(a==="close")return adClose();
+  if(a==="reload")return adLoad(true);
+  if(a==="open"){AD.open=AD.open===uid?null:uid;AD.confirm=null;return adListDraw()}
+  if(a==="cancel"){AD.confirm=null;return adDraw()}
+  if(a==="ask"){AD.confirm=b.dataset.c;return adListDraw()}
+  if(a==="news"){if(!AD.nb.trim()){toast("Najprej napiši besedilo obvestila.");const x=$("adNB");if(x)x.focus();return}AD.confirm="news";return adDraw()}
+  if(a==="newsGo")return adRpc("jn_admin_broadcast",{p_title:AD.nt.trim()||"JobNod",p_body:AD.nb.trim()},"📣 Poslano. Na telefon: {n}").then(()=>{AD.nt="";AD.nb="";AD.news=false;adDraw()});
+  if(a==="set"){const w=b.dataset.w,n=+b.dataset.n;
+    const msg=w==="locked"?(n?"🔒 Zaklenjen":"🔓 Odklenjen"):w==="verified"?(n?"✓ Dodeljeno":"Odvzeto"):(n===0?"PRO izklopljen":"💎 PRO dodeljen");
+    return adRpc("jn_admin_set",{p_uid:uid,p_what:w,p_n:n},msg)}
+  if(a==="delpost")return adRpc("jn_admin_del_post",{p_kind:b.dataset.k,p_id:b.dataset.id},"🗑 Objava izbrisana");
+  if(a==="deluser")return adRpc("jn_admin_del_user",{p_uid:uid},"🗑 Uporabnik izbrisan").then(()=>{AD.open=null;adListDraw()});
+  if(a==="dm"){const u=(AD.users||[]).find(x=>x.id===uid);adClose();setTimeout(()=>{try{dmOpen(uid,(u&&u.name)||"Uporabnik")}catch(err){toast("⚠️ "+err)}},120)}}
 
 function goHome(){closeSheet();$("onb").hidden=false;$("onb").scrollTop=0;const f=$("onb").querySelector(".choice");if(f)f.focus({preventScroll:true})}
 $("homeBtn").onclick=goHome;
