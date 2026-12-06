@@ -2738,7 +2738,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="153";
+const APP_VER="154";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod demo · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -7833,7 +7833,7 @@ Object.assign(LANGS.sl,{acT:"🔐 Moj račun",acNo:"Tvoj račun je zdaj shranjen
  acCodeL:"Vpiši kodo, ki smo jo poslali na <b>{e}</b>. Če je ni, poglej tudi v Vsiljeno pošto (Spam).",acCode:"Koda iz e-pošte",acConfirm:"Potrdi",acAgain:"Pošlji kodo znova",acSent:"Nova koda je poslana.",
  acDone:"✅ Račun je zavarovan. Na novem telefonu se prijaviš z e-pošto in geslom.",acBadMail:"Vpiši pravilen e-naslov.",acShort:"Geslo mora imeti vsaj 8 znakov.",
  acBadCode:"Koda ni pravilna ali je potekla. Poskusi znova ali pošlji novo kodo.",acTaken:"Ta e-pošta že pripada drugemu računu JobNod. Uporabi drugo e-pošto.",
- acFail:"Ni uspelo. Preveri internet in poskusi znova.",acRate:"Preveč poskusov. Počakaj nekaj minut in poskusi znova.",acPwOk:"✅ Geslo je spremenjeno.",acPwPart:"E-pošta je potrjena, gesla pa ni bilo mogoče shraniti. V Nastavitvah → Moj račun klikni »Spremeni geslo«.",
+ acFail:"Ni uspelo. Preveri internet in poskusi znova.",acMailDown:"Pošiljanje e-pošte s kodo trenutno ne deluje (napaka pri nas, ne pri tebi). Poskusi znova čez nekaj ur.",acRate:"Preveč poskusov. Počakaj nekaj minut in poskusi znova.",acPwOk:"✅ Geslo je spremenjeno.",acPwPart:"E-pošta je potrjena, gesla pa ni bilo mogoče shraniti. V Nastavitvah → Moj račun klikni »Spremeni geslo«.",
  acHave:"Že imaš račun? Prijavi se z e-pošto",acLoginT:"Prijava z e-pošto",acLoginL:"Za račun, ki mu je že dodana e-pošta in geslo.",acPassL:"Geslo",acLogin:"Prijava",acForgot:"Pozabil sem geslo",
  acWrong:"E-pošta ali geslo ni pravilno.",acUnconf:"Ta e-pošta še ni potrjena. Na starem telefonu dokončaj potrditev s kodo.",acNoMember:"Ta račun še nima dostopa. Zapri okno in vpiši povabilno kodo.",
  acForgotT:"Novo geslo",acForgotL:"Vpiši e-pošto svojega računa. Poslali ti bomo kodo za novo geslo.",acSendCode:"Pošlji kodo",acCodeL2:"Če račun z <b>{e}</b> obstaja, smo ti poslali kodo. Vpiši jo in izberi novo geslo.",acSaveNew:"Shrani geslo in se prijavi",
@@ -7848,7 +7848,7 @@ Object.assign(LANGS.en,{acT:"🔐 My account",acNo:"Your account is only stored 
  acCodeL:"Enter the code we sent to <b>{e}</b>. If you can't find it, check your Spam folder.",acCode:"Code from the email",acConfirm:"Confirm",acAgain:"Send the code again",acSent:"A new code is on its way.",
  acDone:"✅ Your account is secured. On a new phone, sign in with your email and password.",acBadMail:"Enter a valid email.",acShort:"The password needs at least 8 characters.",
  acBadCode:"The code is wrong or has expired. Try again or send a new code.",acTaken:"This email already belongs to another JobNod account. Use a different email.",
- acFail:"That didn't work. Check your internet and try again.",acRate:"Too many attempts. Wait a few minutes and try again.",acPwOk:"✅ Password changed.",acPwPart:"Your email is confirmed but the password couldn't be saved. Go to Settings → My account and tap “Change password”.",
+ acFail:"That didn't work. Check your internet and try again.",acMailDown:"Sending the code email isn't working right now (our problem, not yours). Try again in a few hours.",acRate:"Too many attempts. Wait a few minutes and try again.",acPwOk:"✅ Password changed.",acPwPart:"Your email is confirmed but the password couldn't be saved. Go to Settings → My account and tap “Change password”.",
  acHave:"Already have an account? Sign in with email",acLoginT:"Sign in with email",acLoginL:"For an account that already has an email and password.",acPassL:"Password",acLogin:"Sign in",acForgot:"I forgot my password",
  acWrong:"Wrong email or password.",acUnconf:"This email isn't confirmed yet. Finish the confirmation with the code on your old phone.",acNoMember:"This account has no access yet. Close this and enter an invite code.",
  acForgotT:"New password",acForgotL:"Enter your account's email. We'll send you a code for a new password.",acSendCode:"Send code",acCodeL2:"If an account with <b>{e}</b> exists, we've sent you a code. Enter it and choose a new password.",acSaveNew:"Save password and sign in",
@@ -7875,6 +7875,8 @@ async function acApi(path,body,method,tok){method=method||"POST";if(tok!==false)
   try{r=await fetch(`${SB_URL}/auth/v1/${path}`,{method,headers:h,body:body?JSON.stringify(body):undefined})}catch(_){return {ok:false,status:0,j:{},code:"net",msg:""}}
   try{j=await r.json()}catch(_){}j=j||{};return {ok:r.ok,status:r.status,j,code:String(j.error_code||j.code||j.error||""),msg:String(j.msg||j.message||j.error_description||"").toLowerCase()}}
 function acErr(r){const c=String(r.code).toLowerCase(),m=r.msg||"";
+  if(r.status===0||c==="net")return t("acFail");
+  if(r.status>=500||m.includes("sending")||m.includes("smtp")||m.includes("unauthorized ip"))return t("acMailDown");
   if(r.status===429||c.includes("rate")||m.includes("rate limit")||m.includes("security purposes"))return t("acRate");
   if(c.includes("email_exists")||c.includes("user_already_exists")||m.includes("already been registered")||m.includes("already registered"))return t("acTaken");
   if(c.includes("invalid_credentials")||m.includes("invalid login"))return t("acWrong");
