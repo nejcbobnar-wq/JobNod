@@ -2733,7 +2733,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="136";
+const APP_VER="138";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod demo · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -6641,9 +6641,9 @@ function pcFold(sec){const h=sec.querySelector("h3");if(!h)return;const key=sec.
 Object.assign(LANGS.sl,{pmTitle:"🧪 Pilotni način",pmLead:"Za pilot v Sloveniji skrije: globus in tuje jezike, cenike in PRO, plačilo preko aplikacije, večino značk, demo vsebino in lažne prijave. Nič se ne izbriše.",pmOn:"Pilotni način",pmFree:"Brezplačno v pilotni fazi"});
 Object.assign(LANGS.en,{pmTitle:"🧪 Pilot mode",pmLead:"For the pilot in Slovenia it hides: the globe and other languages, prices and PRO, in-app payment, most badges, demo content and fake sign-in. Nothing is deleted.",pmOn:"Pilot mode",pmFree:"Free during the pilot"});
 /* pilot mode can be switched only by the admin; testers who switched it off get it back */
-if(!st.isAdmin&&st.pilot===false){st.pilot=true;try{save()}catch(_){}}
+if(st.pilot!==true||st.testDemo){st.pilot=true;st.testDemo=false;try{save()}catch(_){}}   /* v138: live — no demo for anyone */
 const PILOT=()=>st.pilot!==false;
-const TDEMO=()=>st.pilot!==false&&st.testDemo===true;   /* tester switch: show the made-up posts inside the pilot */
+const TDEMO=()=>false;   /* tester switch: show the made-up posts inside the pilot */
 if(PILOT()){
   document.documentElement.classList.add("pilot");
   st.noDemo=!TDEMO();st.pro=false;st.coPro=false;try{save()}catch(_){}
@@ -6663,7 +6663,7 @@ html.pilot #sheet [data-act="pay"],html.pilot .bdg:not(.ver),html.pilot .vrow:ha
 html.pilot .demo-note,html.pilot .empty p:has(a[href*="mojedelo"]),html.pilot .sso,html.pilot .ssobtn,html.pilot #profile section:has(.sso){display:none!important}
 #plCard .tog{margin-top:6px}`;document.head.appendChild(css)}
 /* the switch, at the bottom of Nastavitve */
-{const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{const sc=$("setCard"),inn=sc&&(sc.querySelector(".setin")||sc);if(inn&&!$("plCard")&&st.isAdmin){
+{const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{const sc=$("setCard"),inn=sc&&(sc.querySelector(".setin")||sc);if(inn&&!$("plCard")&&false){
   const dz=inn.querySelector(":scope>.danger-zone");const h=`<div class="pcard" id="plCard"><h3 style="margin:0 0 4px">${t("pmTitle")}</h3><p class="hint" style="margin:0 0 6px">${t("pmLead")}</p>
    <label class="tog"><span><b>${t("pmOn")}</b></span><input type="checkbox" role="switch" id="plSw"${PILOT()?" checked":""}><i aria-hidden="true"></i></label></div>`;
   if(dz)dz.insertAdjacentHTML("beforebegin",h);else inn.insertAdjacentHTML("beforeend",h);
@@ -6683,7 +6683,7 @@ Object.assign(LANGS.en,{pmNoCos:"No companies with ads yet. When a company posts
 /* "Demo vsebina" switch for everyone (testers too) */
 Object.assign(LANGS.sl,{tdTitle:"🎭 Demo vsebina",tdLead:"Prikaže izmišljene objave, podjetja in mojstre, da vidiš, kako aplikacija deluje, ko je polna. Prave objave ostanejo, demo jih samo dopolni.",tdOn:"Prikaži demo vsebino"});
 Object.assign(LANGS.en,{tdTitle:"🎭 Demo content",tdLead:"Shows made-up posts, companies and pros so you can see how the app works when it's full. Real posts stay; demo only adds to them.",tdOn:"Show demo content"});
-{const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{if(PILOT()){const sc=$("setCard"),inn=sc&&(sc.querySelector(".setin")||sc);if(inn&&!$("tdCard")){
+{const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{if(false){const sc=$("setCard"),inn=sc&&(sc.querySelector(".setin")||sc);if(inn&&!$("tdCard")){
   const h=`<div class="pcard" id="tdCard"><h3 style="margin:0 0 4px">${t("tdTitle")}</h3><p class="hint" style="margin:0 0 6px">${t("tdLead")}</p>
    <label class="tog"><span><b>${t("tdOn")}</b></span><input type="checkbox" role="switch" id="tdSw"${TDEMO()?" checked":""}><i aria-hidden="true"></i></label></div>`;
   const fd=$("fdCard");if(fd)fd.insertAdjacentHTML("afterend",h);else inn.insertAdjacentHTML("beforeend",h);
@@ -6788,7 +6788,7 @@ const JN_CONTACT="jobnodapp@gmail.com";
 Object.assign(LANGS.sl,{jaTitle:"JobNod je v zaprtem testu",jaLead:"Vstopiš lahko s povabilno kodo, ki si jo dobil od nas.",jaCode:"Povabilna koda",jaCodePh:"npr. ABC123",
   jaAgree:"Strinjam se s {t} in {p}.",jaTerms:"pogoji uporabe",jaPriv:"izjavo o varstvu podatkov",jaGo:"Vstopi",jaBusy:"Povezujem …",jaBad:"Koda ni pravilna. Preveri jo in poskusi znova.",
   jaNeedAgree:"Za vstop potrdi pogoje in izjavo o varstvu podatkov.",jaNeedCode:"Vpiši povabilno kodo.",jaOff:"Prijava trenutno ni mogoča (vklopljena mora biti anonimna prijava v Supabase). Poskusi kasneje.",
-  jaNet:"Ni povezave. Preveri internet in poskusi znova.",jaWait:"Nimaš kode? Pusti e-mail in te obvestimo ob zagonu.",jaWaitPh:"tvoj@email.si",jaWaitBtn:"Obvesti me",jaWaitOk:"Hvala! Obvestili te bomo.",
+  jaNet:"Ni povezave. Preveri internet in poskusi znova.",jaWait:"Nimaš kode? Pusti e-mail in ti takoj pošljemo osebno kodo.",jaWaitPh:"tvoj@email.si",jaWaitBtn:"Pošlji mi kodo",jaWaitOk:"Koda je na poti! Preveri e-pošto, tudi mapo Vsiljeno (Spam).",
   jaWaitBad:"Vpiši veljaven e-mail.",jaAdmin:"Vstopil si kot skrbnik.",jaWelcome:"Dobrodošel v testu JobNod!",
   jaDelTitle:"Izbriši moj račun",jaDelLead:"Iz baze se izbrišejo tvoje objave, ponudbe, prijave, sporočila, CV in profil mojstra. Tega ni mogoče razveljaviti.",jaDelBtn:"Izbriši račun in podatke",
   jaDelSure:"Res izbrišem vse?",jaDelYes:"Da, izbriši",jaDelNo:"Prekliči",jaDelDone:"Račun je izbrisan.",jaBug:"🐞 Prijavi napako",jaBugLead:"Nekaj ne dela? Opiši, kaj si kliknil – verzijo in telefon dodamo sami.",
@@ -6796,7 +6796,7 @@ Object.assign(LANGS.sl,{jaTitle:"JobNod je v zaprtem testu",jaLead:"Vstopiš lah
 Object.assign(LANGS.en,{jaTitle:"JobNod is in a closed test",jaLead:"You can enter with the invite code you got from us.",jaCode:"Invite code",jaCodePh:"e.g. ABC123",
   jaAgree:"I agree to the {t} and the {p}.",jaTerms:"terms of use",jaPriv:"privacy notice",jaGo:"Enter",jaBusy:"Connecting …",jaBad:"That code isn't right. Check it and try again.",
   jaNeedAgree:"To enter, accept the terms and the privacy notice.",jaNeedCode:"Enter the invite code.",jaOff:"Sign-in isn't possible right now (anonymous sign-in must be on in Supabase). Try again later.",
-  jaNet:"No connection. Check your internet and try again.",jaWait:"No code? Leave your email and we'll let you know at launch.",jaWaitPh:"you@email.com",jaWaitBtn:"Notify me",jaWaitOk:"Thanks! We'll let you know.",
+  jaNet:"No connection. Check your internet and try again.",jaWait:"No code? Leave your email and we'll send you a personal code right away.",jaWaitPh:"you@email.com",jaWaitBtn:"Send me a code",jaWaitOk:"Your code is on its way! Check your email, including the Spam folder.",
   jaWaitBad:"Enter a valid email.",jaAdmin:"You're in as admin.",jaWelcome:"Welcome to the JobNod test!",
   jaDelTitle:"Delete my account",jaDelLead:"Your posts, offers, applications, messages, CV and pro profile are deleted from the database. This can't be undone.",jaDelBtn:"Delete account and data",
   jaDelSure:"Really delete everything?",jaDelYes:"Yes, delete",jaDelNo:"Cancel",jaDelDone:"Your account is deleted.",jaBug:"🐞 Report a problem",jaBugLead:"Something not working? Describe what you tapped – we add the version and phone ourselves.",
@@ -6915,7 +6915,7 @@ function jaLogin(){const ag=t("jaAgree",{t:`<a data-lg="terms">${t("jaTerms")}</
     if(!code){err.textContent=t("jaNeedCode");$("jaCode").focus();return}if(!$("jaOk").checked){err.textContent=t("jaNeedAgree");return}
     btn.disabled=true;btn.textContent=t("jaBusy");
     try{const s=await jaSignIn();if(s!=="ok"){err.textContent=t(s==="off"?"jaOff":"jaNet");return}
-      const res=await sb("rpc/jn_join",{method:"POST",body:{code}});
+      let res=await sb("rpc/jn_join",{method:"POST",body:{code}});if(res!=="ok"&&res!=="admin"){try{res=await sb("rpc/jn_join_invite",{method:"POST",body:{p_code:code}})}catch(_){}}
       if(res==="ok"||res==="admin"){const old=st.liveId;st.member=true;st.isAdmin=res==="admin";st.consent={at:new Date().toISOString(),v:1};
         if(st.auth.uid&&st.liveId!==st.auth.uid){st.liveId=st.auth.uid;st.oldLiveId=old;st.cvUp=null;st.lpPub=false;st.invSeen=[]}
         st.jaHello=res;save();setTimeout(()=>location.reload(),80)}
@@ -6986,7 +6986,7 @@ async function jaDeleteMe(){try{await sb("rpc/jn_delete_me",{method:"POST",body:
 {const contact=JN_CONTACT?JN_CONTACT:"gumb »Mnenje« v aplikaciji",contactEn=JN_CONTACT?JN_CONTACT:"the “Feedback” button in the app";
 Object.assign(LANGS.sl,{lgPrivacy:"Varstvo osebnih podatkov",lgTerms:"Pogoji uporabe",lgDraft:"Zaprta testna različica JobNod · velja od 9. 11. 2026",
   lgQ1h:"Kdo upravlja podatke",lgQ1:`JobNod je v zaprti testni fazi, v katero vstopijo le povabljeni. Za vsa vprašanja o tvojih podatkih, popravke ali izbris nam piši: ${contact}.`,
-  lgQ2h:"Katere podatke zbiramo",lgQ2:"Samo tiste, ki jih vpišeš sam: podatke profila (ime, kraj, telefon, e-pošta, opis, fotografija, podatki podjetja), objave, ponudbe, prijave in sporočila ter življenjepis (CV), če ga naložiš. Za odpravljanje napak shranimo še različico aplikacije in vrsto naprave. Lokacije telefona ne shranjujemo, kraj izbereš sam.",
+  lgQ2h:"Katere podatke zbiramo",lgQ2:"Samo tiste, ki jih vpišeš sam: podatke profila (ime, kraj, telefon, e-pošta, opis, fotografija, podatki podjetja), objave, ponudbe, prijave in sporočila ter življenjepis (CV), če ga naložiš. Za odpravljanje napak shranimo še različico aplikacije in vrsto naprave. Lokacije telefona ne shranjujemo, kraj izbereš sam. Če se vpišeš na čakalni seznam, tvoj e-naslov uporabimo samo za pošiljanje osebne kode in obvestil o JobNodu; e-pošto pošiljamo preko ponudnika Brevo.",
   lgQ3h:"Zakaj jih uporabljamo",lgQ3:"Da aplikacija deluje: povezuje stranke z mojstri ter podjetja s kandidati, in da v testu najdemo in popravimo napake. Pravna podlaga je tvoje soglasje ob vstopu in izvajanje storitve, ki jo uporabljaš. Soglasje lahko kadar koli umakneš z izbrisom računa.",
   lgQ4h:"Kdo jih vidi",lgQ4:"Drugi povabljeni testerji vidijo tvoje objave in tvoj profil mojstra. Tvoj CV vidi samo podjetje, na katerega oglas se prijaviš. Sporočila vidita samo udeleženca pogovora. Podatki so shranjeni pri ponudniku baze Supabase, aplikacija pa gostuje na GitHubu. Podatkov ne prodajamo in jih ne uporabljamo za oglaševanje.",
   lgQ5h:"Kako jih varujemo",lgQ5:"Vsak telefon ima svoj varen ključ. Baza je zaklenjena tako, da vsak lahko ureja samo svoje podatke in vidi samo tisto, kar mu pripada. Kdor ni povabljen, ne vidi ničesar.",
@@ -6996,7 +6996,7 @@ Object.assign(LANGS.sl,{lgPrivacy:"Varstvo osebnih podatkov",lgTerms:"Pogoji upo
   lgT5:"V testni fazi JobNod ne obdeluje plačil. Plačilo za delo se dogovorita stranka in izvajalec neposredno."});
 Object.assign(LANGS.en,{lgPrivacy:"Privacy notice",lgTerms:"Terms of use",lgDraft:"JobNod closed test version · valid from 9 Nov 2026",
   lgQ1h:"Who is responsible",lgQ1:`JobNod is in a closed test for invited people only. For any question about your data, corrections or deletion, contact us via ${contactEn}.`,
-  lgQ2h:"What we collect",lgQ2:"Only what you enter yourself: profile details (name, town, phone, email, description, photo, company details), posts, offers, applications and messages, and your CV if you upload one. To fix bugs we also keep the app version and device type. We don't store your phone's location; you pick your town yourself.",
+  lgQ2h:"What we collect",lgQ2:"Only what you enter yourself: profile details (name, town, phone, email, description, photo, company details), posts, offers, applications and messages, and your CV if you upload one. To fix bugs we also keep the app version and device type. We don't store your phone's location; you pick your town yourself. If you join the waiting list, we use your email only to send your personal code and JobNod updates; emails are sent through the provider Brevo.",
   lgQ3h:"Why we use it",lgQ3:"To make the app work – connecting clients with pros and companies with candidates – and to find and fix bugs during the test. The legal basis is the consent you give when entering and providing the service you use. You can withdraw consent at any time by deleting your account.",
   lgQ4h:"Who sees it",lgQ4:"Other invited testers see your posts and your pro profile. Your CV is seen only by the company whose ad you apply to. Messages are seen only by the two people in the conversation. Data is stored with the database provider Supabase, and the app is hosted on GitHub. We don't sell your data or use it for advertising.",
   lgQ5h:"How we protect it",lgQ5:"Each phone has its own secure key. The database is locked so everyone can only edit their own data and see only what belongs to them. People who aren't invited see nothing.",
@@ -7220,7 +7220,7 @@ Object.assign(LANGS.sl,{
   inIos1n:"Spodaj v vrstici z naslovom tapni <span class=\"inico\">≡</span> (levo od jobnodapp.com).",inIos1o:"Spodaj tapni <b>Deli</b> <span class=\"inico\">□↑</span>.",inIos2n:"Tapni <b>Deli</b> <span class=\"inico\">□↑</span> (če ga ni, je pod »Več«).",
   inIos3:"Podrsaj in tapni <b>Dodaj na začetni zaslon</b>, nato <b>Dodaj</b>.",inIos4:"JobNod odpri <b>z nove ikone</b> na začetnem zaslonu.",inOk:"Razumem",inHere:"Tukaj",
   stTitle:"📊 Statistika (samo admin)",stVisits:"Obiski strani",stToday:"danes",st7:"7 dni",st30:"30 dni",stAll:"skupaj",stInstClick:"Klik »Prenesi«",stInst:"Namestitve",stOpen:"Odprtja aplikacije",
-  stMembers:"Člani",stNew7:"novi v 7 dneh",stSrc:"Od kod (7 dni)",stPlat:"Naprave (7 dni)",stRefresh:"Osveži",stNone:"Ni podatkov. Ali je SQL v130 zagnan?",
+  stMembers:"Člani",stCodes:"Poslane osebne kode",stCodesUsed:"uporabljene",stNew7:"novi v 7 dneh",stSrc:"Od kod (7 dni)",stPlat:"Naprave (7 dni)",stRefresh:"Osveži",stNone:"Ni podatkov. Ali je SQL v130 zagnan?",
   lgQ2:LANGS.sl.lgQ2+" Obiske strani štejemo anonimno, brez piškotkov in brez oznake naprave: le dogodek (npr. obisk ali namestitev), vir (npr. Facebook) in vrsto naprave."});
 Object.assign(LANGS.en,{
   inT:"Install JobNod",inGo:"Opening in Chrome …",inGoI:"Opening in Safari …",
@@ -7229,7 +7229,7 @@ Object.assign(LANGS.en,{
   inIos1n:"In the address bar at the bottom tap <span class=\"inico\">≡</span> (left of jobnodapp.com).",inIos1o:"At the bottom tap <b>Share</b> <span class=\"inico\">□↑</span>.",inIos2n:"Tap <b>Share</b> <span class=\"inico\">□↑</span> (if missing, it's under “More”).",
   inIos3:"Scroll and tap <b>Add to Home Screen</b>, then <b>Add</b>.",inIos4:"Open JobNod <b>from the new icon</b> on your home screen.",inOk:"Got it",inHere:"Here",
   stTitle:"📊 Statistics (admin only)",stVisits:"Page visits",stToday:"today",st7:"7 days",st30:"30 days",stAll:"total",stInstClick:"“Download” clicks",stInst:"Installs",stOpen:"App opens",
-  stMembers:"Members",stNew7:"new in 7 days",stSrc:"Sources (7 days)",stPlat:"Devices (7 days)",stRefresh:"Refresh",stNone:"No data. Has SQL v130 been run?",
+  stMembers:"Members",stCodes:"Personal codes sent",stCodesUsed:"used",stNew7:"new in 7 days",stSrc:"Sources (7 days)",stPlat:"Devices (7 days)",stRefresh:"Refresh",stNone:"No data. Has SQL v130 been run?",
   lgQ2:LANGS.en.lgQ2+" We count page visits anonymously, without cookies or a device ID: only the event (e.g. visit or install), the source (e.g. Facebook) and the device type."});
 const IN={ua:navigator.userAgent||""};
 IN.ios=/iPhone|iPad|iPod/.test(IN.ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
@@ -7284,7 +7284,7 @@ async function stLoad(){const c=$("stCard");if(!c)return;const box=c.querySelect
     const list=o=>Object.entries(o||{}).sort((a,b)=>b[1]-a[1]).map(([k,n])=>`<span class="stchip">${esc(({direct:lang==="sl"?"neposredno":"direct",ios:"iPhone",android:"Android",pc:lang==="sl"?"računalnik":"computer"})[k]||k)} <b>${num(n)}</b></span>`).join("")||"–";
     box.innerHTML=`<div class="strow sth"><b></b><span>${t("stToday")}</span><span>${t("st7")}</span><span>${t("st30")}</span><span>${t("stAll")}</span></div>
      ${row(t("stVisits"),v)}${row(t("stInstClick"),s.clicks||{})}${row(t("stInst"),s.installs||{})}${row(t("stOpen"),s.opens||{})}
-     <p class="stp"><b>${t("stMembers")}:</b> ${num(s.members||0)} · ${t("stNew7")}: ${num(s.members7||0)}</p>
+     <p class="stp"><b>${t("stMembers")}:</b> ${num(s.members||0)} · ${t("stNew7")}: ${num(s.members7||0)}</p>${s.codes!=null?`<p class="stp"><b>${t("stCodes")}:</b> ${num(s.codes||0)} · ${t("stNew7")}: ${num(s.codes7||0)} · ${t("stCodesUsed")}: ${num(s.codesUsed||0)}</p>`:""}
      <p class="stp"><b>${t("stSrc")}:</b><br>${list(s.src)}</p><p class="stp"><b>${t("stPlat")}:</b><br>${list(s.plat)}</p>`}
   catch(e){console.warn("stats",e);box.innerHTML=`<p class="hint">${t("stNone")}</p>`}}
 {const css=document.createElement("style");css.textContent=`#stCard .strow{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:4px;padding:6px 0;border-bottom:1px solid var(--line,rgba(0,0,0,.08));font-size:14px}
