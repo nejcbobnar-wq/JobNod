@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Privacy notice – JobNod</title>
+<meta name="description" content="How JobNod collects, uses and protects personal data (GDPR).">
+<link rel="canonical" href="https://jobnodapp.com/privacy.html">
+<link rel="alternate" hreflang="sl" href="https://jobnodapp.com/zasebnost.html">
+<link rel="alternate" hreflang="en" href="https://jobnodapp.com/privacy.html">
+<meta name="theme-color" content="#FF5E3A">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#F4F2F7;--surface:#fff;--soft:#ECE9F1;--ink:#16141C;--muted:#6B6675;--line:#E2DEE8;--accent:#FF5E3A;--grad:linear-gradient(135deg,#FF9A3C,#FF5E3A 55%,#E8335A);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F0E13;--surface:#1B1A21;--soft:#24222B;--ink:#F3F1F7;--muted:#A29DAC;--line:#2E2C36;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F0E13;--surface:#1B1A21;--soft:#24222B;--ink:#F3F1F7;--muted:#A29DAC;--line:#2E2C36;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:820px;margin:0 auto;padding-block:0;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:12px}
+.hr{display:flex;align-items:center;gap:8px}
+.lsw{display:flex;background:var(--soft);border-radius:999px;padding:3px}
+.lsw a{padding:8px 12px;border-radius:999px;font-weight:800;font-size:14px;color:var(--muted);text-decoration:none;line-height:1}
+.lsw a[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px -3px rgba(40,20,60,.35)}
+header .btn{padding:10px 16px}
+@media (max-width:380px){header .btn{display:none}.logo{font-size:20px}}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;color:var(--ink);text-decoration:none;letter-spacing:-.02em}
+.logo img{width:36px;height:36px;border-radius:10px}.logo em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:999px;font-weight:800;text-decoration:none;font-size:15px}
+.btn.p{background:var(--grad);color:#fff;box-shadow:0 8px 22px -8px rgba(255,94,58,.6)}.btn.g{background:var(--soft);color:var(--ink)}
+.hero{padding-block:44px 18px}
+.chip{display:inline-block;padding:5px 12px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:800;font-size:13px}
+h1{font-size:clamp(32px,7vw,52px);line-height:1.05;letter-spacing:-.03em;margin:14px 0 14px;text-wrap:balance}
+h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:19px;color:var(--muted);max-width:62ch;margin:0 0 22px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+h2{font-size:clamp(24px,5vw,32px);letter-spacing:-.02em;margin:46px 0 14px;text-wrap:balance}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;min-width:0}
+.card .ic{width:44px;height:44px;border-radius:13px;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:22px;margin-bottom:10px}
+.card ul{margin:8px 0 0;padding-left:20px}.card li{margin:4px 0}
+ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
+ol.steps li:before{counter-increment:s;content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;background:var(--grad);color:#fff;font-weight:800;display:grid;place-items:center}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15px;table-layout:fixed}th:first-child,td:first-child{width:46%}td{overflow-wrap:anywhere}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td.y{font-weight:700}
+.note{background:var(--soft);border-radius:16px;padding:14px 16px;color:var(--muted);font-size:15px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0 18px;margin:0 0 10px}
+summary{cursor:pointer;font-weight:800;padding:16px 0;list-style:none}summary::-webkit-details-marker{display:none}
+summary:after{content:"+";float:right;color:var(--accent);font-size:20px;line-height:1}details[open] summary:after{content:"–"}
+details p{color:var(--muted)}
+.en{color:var(--muted);font-size:15px}
+footer{margin-top:50px;border-top:1px solid var(--line);padding-block:24px 40px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
+a{color:var(--accent)}
+.legal h2{font-size:21px;margin:34px 0 8px}.legal ul{padding-left:22px;margin:0 0 12px}.legal li{margin:5px 0}.meta{color:var(--muted);font-size:15px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="./"><img src="icon-192.png" alt="" width="36" height="36"><span>Job<em>Nod</em></span></a><div class="hr"><nav class="lsw" aria-label="Jezik / Language"><a href="zasebnost.html" hreflang="sl" lang="sl">SL</a><a href="privacy.html" aria-current="page" hreflang="en" lang="en">EN</a></nav><a class="btn p" href="./">Open</a></div></div></header>
+<main class="wrap legal">
+<h1 style="font-size:clamp(28px,6vw,40px);margin-top:34px">Privacy notice</h1>
+<p class="meta">Effective from 17 December 2026</p>
+<h2 id="c1">1. Who is responsible for your data</h2>
+<p>The data controller is Nejc Bobnar s.p., Krožna ulica 3, 4000 Kranj, Slovenija, registration number 7143699000, VAT ID SI47920181. For any question about your data write to jobnodapp@gmail.com. We have not appointed a data protection officer because we are not required to; the controller answers questions directly.</p>
+<p>This notice covers the JobNod website and app (jobnodapp.com) and follows the General Data Protection Regulation (GDPR) and the Slovenian Personal Data Protection Act (ZVOP-2). The Slovenian version is the binding one.</p>
+<h2 id="c2">2. What we collect</h2>
+<p>We collect only what you enter yourself and what is needed for the service to work:</p>
+<ul><li>Account: email address and password (the password is stored hashed; we can&#x27;t see it).</li><li>Profile: name, town, phone, description, photo, fields of work, experience, and company or sole-trader details (name, tax number, logo) if you enter them.</li><li>Content: job posts, offers, job ads, applications, CV, chosen student agency, messages, reviews, saved searches.</li><li>Safety: abuse reports, blocks, moderation measures.</li><li>Feedback and bug reports: the text you send, with the app version and device type.</li><li>Waiting list: your email if you sign up.</li><li>Technical data: IP address and access time in our providers&#x27; server logs; your notification subscription if you turn notifications on.</li><li>Payments (once switched on): what you bought and when, and invoice details. Card details are handled only by the payment provider.</li></ul>
+<p>We don&#x27;t collect your phone&#x27;s location; you pick your town yourself. Please don&#x27;t put health, religion, political views or other special categories of data in your CV or messages; they aren&#x27;t needed for a job.</p>
+<h2 id="c3">3. Why and on what legal basis</h2>
+<ul><li>Performance of a contract (Art. 6(1)(b) GDPR): creating your account, showing posts and profiles, sending offers, applications and messages, paid services.</li><li>Legitimate interest (Art. 6(1)(f) GDPR): security, preventing fraud and abuse, handling reports and moderation, fixing bugs, defending legal claims.</li><li>Legal obligation (Art. 6(1)(c) GDPR): keeping invoices under tax rules, responding to authorities, obligations under the Digital Services Act.</li><li>Consent (Art. 6(1)(a) GDPR): push notifications, email updates and news, the waiting list. You can withdraw consent at any time in settings or by email; this doesn&#x27;t affect processing before withdrawal.</li></ul>
+<p>We don&#x27;t sell data, don&#x27;t use it for advertising and don&#x27;t build profiles for third parties. We make no decisions based solely on automated processing; the match percentage on ads is only a sorting aid.</p>
+<h2 id="c4">4. Who sees your data</h2>
+<ul><li>Other users: your posts, ads and pro profile (name, town, description, photo, reviews). They see your phone only if you turn that on or once you agree on a job.</li><li>Visitors without an account and search engines: posts and pro profiles, without phone and email.</li><li>A company whose ad you apply to: your application, CV and chosen student agency.</li><li>Messages: only the two people in the conversation; we look at them only when handling an abuse report or when you ask us to.</li><li>Authorities: only when the law requires it.</li></ul>
+<h2 id="c5">5. Providers that process data for us</h2>
+<p>We have data processing agreements with these providers; they may use the data only on our behalf:</p>
+<ul><li>Supabase Inc. – database, sign-in and file storage; servers in the EU (Stockholm, Sweden).</li><li>Sendinblue SAS (Brevo), France – sending email (sign-in codes, notifications).</li><li>GitHub Inc. (GitHub Pages) – hosting the website and app.</li><li>Google (Google Fonts) – displaying the font; receives your IP address when the page loads.</li><li>Your browser&#x27;s push service (e.g. Google, Apple or Mozilla) – delivering notifications if you turn them on.</li><li>Payment provider – once payments are switched on, we&#x27;ll add it to this list before processing starts.</li></ul>
+<p>Some providers are US companies. When data is transferred outside the EU, the transfer relies on the EU-US Data Privacy Framework or the European Commission&#x27;s standard contractual clauses.</p>
+<h2 id="c6">6. How long we keep data</h2>
+<ul><li>Account data and content are kept while you have an account. When you delete your account, your profile, posts, offers, applications, messages and CV are deleted from the database straight away and from backups within 30 days.</li><li>Abuse reports and moderation measures are kept for up to 1 year after the case is closed, longer only if needed for legal proceedings.</li><li>Invoices for paid services are kept for 10 years as tax rules require.</li><li>Feedback and bug reports are kept until resolved, for at most 2 years.</li><li>Waiting-list emails are kept until you unsubscribe or create an account.</li><li>Accounts unused for 24 months may be deleted; we&#x27;ll email you first.</li></ul>
+<h2 id="c7">7. Your rights</h2>
+<p>You have the right to access, correct and delete your data, to restrict processing, to data portability, to object to processing based on legitimate interest, and to withdraw consent. You can do most of this yourself in the app: see your data in Profile → Settings → My data, correct it in Profile, delete your account in Profile → Settings → Delete my account. For anything else write to jobnodapp@gmail.com; we reply within one month.</p>
+<p>If you think we break the rules, you can complain to the Information Commissioner of the Republic of Slovenia, Dunajska cesta 22, 1000 Ljubljana, gp.ip@ip-rs.si, www.ip-rs.si.</p>
+<h2 id="c8">8. How we protect data</h2>
+<p>The connection is always encrypted (HTTPS). The database is locked so that each user can edit only their own data and see only what belongs to them. Passwords are stored hashed. Only the controller has administrative access. If a security breach puts your rights at risk, we&#x27;ll inform the Information Commissioner and you, as the law requires.</p>
+<h2 id="c9">9. Minors</h2>
+<p>JobNod is meant for adults. Pupils and students aged 15 or over may use it only for student work. We don&#x27;t knowingly collect data from children under 15; if we learn of it, we delete it.</p>
+<h2 id="c10">10. Cookies and browser storage</h2>
+<p>JobNod uses no advertising or tracking cookies and no analytics tools. In your browser (local storage and cache) we keep only what the service needs to work: your sign-in, chosen language and theme, settings, and data for offline use. Because this is strictly necessary for the service you asked for, no consent is needed. You can clear it by signing out or in your browser settings.</p>
+<h2 id="c11">11. Changes to this notice</h2>
+<p>We update this notice when the way we process data changes (e.g. when payments are switched on). The date of the last change is shown at the top. We&#x27;ll tell you about significant changes in the app or by email.</p>
+<p class="meta">See also: <a href="terms.html">Terms of use</a> · <a href="cenik.html">Pricing (SL)</a></p>
+</main>
+<footer><div class="wrap"><span>© 2026 JobNod · <a href="./">jobnodapp.com</a> · <a href="terms.html">Terms</a> · <a href="privacy.html">Privacy</a></span><span>jobnodapp@gmail.com</span></div></footer>
+</body>
+</html>

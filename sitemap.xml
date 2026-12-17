@@ -8,4 +8,16 @@
     <xhtml:link rel="alternate" hreflang="sl" href="https://jobnodapp.com/o-jobnodu.html"/>
     <xhtml:link rel="alternate" hreflang="en" href="https://jobnodapp.com/about.html"/></url>
   <url><loc>https://jobnodapp.com/cenik.html</loc><lastmod>2026-12-06</lastmod></url>
+  <url><loc>https://jobnodapp.com/pogoji.html</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://jobnodapp.com/pogoji.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobnodapp.com/terms.html"/></url>
+  <url><loc>https://jobnodapp.com/terms.html</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://jobnodapp.com/pogoji.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobnodapp.com/terms.html"/></url>
+  <url><loc>https://jobnodapp.com/zasebnost.html</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://jobnodapp.com/zasebnost.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobnodapp.com/privacy.html"/></url>
+  <url><loc>https://jobnodapp.com/privacy.html</loc><lastmod>2026-12-17</lastmod>
+    <xhtml:link rel="alternate" hreflang="sl" href="https://jobnodapp.com/zasebnost.html"/>
+    <xhtml:link rel="alternate" hreflang="en" href="https://jobnodapp.com/privacy.html"/></url>
 </urlset>
