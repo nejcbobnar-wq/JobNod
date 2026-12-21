@@ -2570,7 +2570,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="166";
+const APP_VER="167";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -8105,6 +8105,65 @@ document.addEventListener("submit",e=>{if(e.target&&e.target.id==="f"){const r=e
 {const f=$("f");if(f)f.addEventListener("submit",()=>{if(!szPending)return;const j=(st.userJobs||[])[0];
   if(j&&!j.size&&!j.rid&&st.userJobs.length>szPending.n){j.size=szPending.v;save()}szPending=null;
   const s=f.querySelector('input[name="f-size"][value="small"]');if(s)s.checked=true})}
+
+/* v167: company search – type the company name in »Moj posel«, pick it from the public FURS list (jn_firme_isci), fields fill in and stay editable */
+Object.assign(LANGS.sl,{fsHint:"Začni pisati ime podjetja ali s.p. (ali davčno številko) in ga izberi s seznama. Podatke vzamemo iz javnega seznama FURS, potem jih lahko popraviš.",
+  fsBusy:"Iščem …",fsNone:"Ni zadetkov. Podatke vpiši ročno.",fsOff:"Iskanje trenutno ne deluje. Podatke vpiši ročno.",fsDone:"Podatki izpolnjeni. Preveri jih in klikni Shrani.",fsTax:"davčna",fsVat:"DDV",fsManual:"Vpišem ročno"});
+Object.assign(LANGS.en,{fsHint:"Start typing your company or sole trader name (or tax number) and pick it from the list. Data comes from the public Slovenian tax register, you can edit it afterwards.",
+  fsBusy:"Searching …",fsNone:"No matches. Enter the details by hand.",fsOff:"Search is not available right now. Enter the details by hand.",fsDone:"Details filled in. Check them and tap Save.",fsTax:"tax no.",fsVat:"VAT",fsManual:"I'll type it myself"});
+{const css=document.createElement("style");css.textContent=`
+#profile .fswrap{position:relative}#profile .fshint{margin:-4px 0 2px;font-size:12.5px;color:var(--muted);line-height:1.35}
+#profile .fsug{margin-top:6px;border:1px solid var(--line);border-radius:14px;background:var(--surface);overflow:hidden;box-shadow:0 12px 28px -18px rgba(22,20,28,.45)}
+#profile .fsug[hidden]{display:none}
+#profile .fsug button{display:block;width:100%;text-align:left;white-space:normal;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer}
+#profile .fsug button:last-child{border-bottom:0}#profile .fsug button:hover,#profile .fsug button:focus-visible{background:var(--soft);outline:none}
+#profile .fsug b{display:block;font-size:14.5px;line-height:1.3}#profile .fsug small{display:block;color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.3}
+#profile .fsug .fsmsg{padding:10px 12px;font-size:13px;color:var(--muted)}#profile .fsug .fsman{color:var(--muted);font-size:13px;text-align:center}`;document.head.appendChild(css)}
+const FS={t:0,q:"",picked:"",seq:0};
+const fsNorm=s=>String(s||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g," ").trim();
+/* SKD activity code -> app category (c:) or sector (s:); only keys that exist in the app are used */
+const FS_SKD=[["43.21","c:elektrika"],["43.22","c:vodovod"],["43.91","c:streha"],["43.33","c:tlaki"],["43.34","c:pleskanje"],["43.32","c:okna"],["43.31","c:zidar"],["43.12","c:izkop"],["43.29","c:izolacija"],
+  ["16.23","c:tesar"],["31","c:mizar"],["81.21","c:ciscenje"],["81.22","c:ciscenje"],["81.30","c:kosnja"],["49.42","c:selitev"],["95.22","c:aparati"],["85.59","c:instrukcije"],["88.10","c:starejsi"],
+  ["55","s:gost"],["56","s:gost"],["45","s:trg"],["46","s:trg"],["47","s:trg"],["41","s:grad"],["42","s:grad"],["43","s:grad"],["49","s:log"],["50","s:log"],["51","s:log"],["52","s:log"],["53","s:log"],
+  ["81","s:cisc"],["86","s:osk"],["87","s:osk"],["88","s:osk"],["69","s:pis"],["70","s:pis"],["73","s:pis"],["74","s:pis"],["78","s:pis"],["82","s:pis"],["64","s:pis"],["65","s:pis"],["66","s:pis"],["68","s:pis"]];
+function fsAct(skd){skd=String(skd||"");const d=parseInt(skd,10);
+  for(const [p,v] of FS_SKD){if(skd.startsWith(p)){const [k,key]=v.split(":");if(k==="c"?CATS[key]:SECTORS[key]&&!SECTORS[key].stud)return v}}
+  if(d>=10&&d<=33&&SECTORS.proiz)return "s:proiz";return ""}
+function fsForm(r){if(r.vrsta==="SP")return "s.p.";const n=String(r.naziv||"").toLowerCase();
+  for(const f of ["d.o.o.","d.d.","k.d.","d.n.o."])if(n.endsWith(f)||n.includes(" "+f))return f;
+  if(/zadruga/.test(n))return "zadruga";if(/zavod/.test(n))return "zavod";if(/društvo/.test(n))return "društvo";return "drugo"}
+function fsTown(posta){const pc=(String(posta||"").match(/^\d{4}/)||[""])[0],c=fsNorm(String(posta||"").replace(/^\d{4}\s*/,""));if(!c)return "";
+  const tl=townList();return tl.find(x=>fsNorm(x)===c)||(typeof POSTS!=="undefined"&&pc?tl.find(x=>String(POSTS[x])===pc):"")||""}
+function fsPick(r){const co=pd.co;co.name=String(r.kratko||r.naziv||"").slice(0,80);co.tax=(r.ddv?"SI":"")+r.davcna;co.reg=r.maticna||"";co.vat=!!r.ddv;co.form=fsForm(r);
+  co.addr=[r.naslov,r.posta].filter(Boolean).join(", ");
+  const m=String(r.naslov||"").match(/^(.*?)\s+(\d+\s*[a-zA-Z]?(?:\/\d+)?)$/);co.street=m?m[1]:String(r.naslov||"");co.houseNo=m?m[2].replace(/\s/g,""):"";
+  const pm=String(r.posta||"").match(/^(\d{4})\s*(.*)$/);co.postCode=pm?pm[1]:"";co.postCity=pm?pm[2]:"";
+  const tw=fsTown(r.posta);if(tw)co.town=tw;const a=fsAct(r.skd);if(a&&!co.act)co.act=a;
+  ["co.name","co.tax","co.reg","co.addr","co.street","co.houseNo","co.postCode","co.postCity","co.town"].forEach(k=>delete pdErrs[k]);FS.picked=co.name;FS.q="";pdDirty=true;
+  const y=window.scrollY;renderProfile();window.scrollTo(0,y);try{markDirty()}catch(_){}toast(t("fsDone"))}
+function fsShow(box,html){box.innerHTML=html;box.hidden=!html}
+async function fsSearch(inp,box){const q=inp.value.trim();if(q.length<3||q===FS.picked){fsShow(box,"");return}
+  if(q===FS.q)return;FS.q=q;const my=++FS.seq;fsShow(box,`<div class="fsmsg">${esc(t("fsBusy"))}</div>`);
+  let rows=null;try{rows=await sb("rpc/jn_firme_isci",{method:"POST",body:{p_q:q}})}catch(e){rows=null}
+  if(my!==FS.seq||inp.value.trim()!==q)return;
+  if(!Array.isArray(rows)){FS.q="";fsShow(box,`<div class="fsmsg">${esc(t("fsOff"))}</div>`);return}
+  if(!rows.length){fsShow(box,`<div class="fsmsg">${esc(t("fsNone"))}</div>`);return}
+  FS.rows=rows.slice(0,6);
+  fsShow(box,FS.rows.map((r,i)=>`<button type="button" data-fs="${i}"><b>${esc(r.kratko||r.naziv)}</b><small>${esc([r.naslov,r.posta].filter(Boolean).join(", "))} · ${esc(t("fsTax"))} ${esc(r.davcna)}${r.ddv?" · "+esc(t("fsVat")):""}</small></button>`).join("")
+    +`<button type="button" class="fsman" data-fs="x">${esc(t("fsManual"))}</button>`);
+  box.querySelectorAll("[data-fs]").forEach(b=>b.addEventListener("mousedown",e=>e.preventDefault()));
+  box.querySelectorAll("[data-fs]").forEach(b=>b.onclick=()=>{if(b.dataset.fs==="x"){FS.picked=inp.value.trim();fsShow(box,"");return}fsPick(FS.rows[+b.dataset.fs])})}
+function fsAttach(){const inp=document.getElementById("p-co.name");if(!inp||inp.dataset.fs)return;inp.dataset.fs="1";inp.setAttribute("autocomplete","off");
+  const lab=inp.closest("label");if(!lab)return;lab.classList.add("fswrap");
+  const hint=document.createElement("p");hint.className="hint fshint";hint.textContent=t("fsHint");lab.parentNode.insertBefore(hint,lab);
+  const box=document.createElement("div");box.className="fsug";box.hidden=true;box.setAttribute("role","listbox");lab.appendChild(box);
+  inp.addEventListener("input",()=>{clearTimeout(FS.t);FS.t=setTimeout(()=>fsSearch(inp,box),320)});
+  inp.addEventListener("focus",()=>{if(inp.value.trim().length>=3&&inp.value.trim()!==FS.picked){FS.q="";fsSearch(inp,box)}});
+  inp.addEventListener("blur",()=>setTimeout(()=>fsShow(box,""),200));
+  inp.addEventListener("keydown",e=>{if(e.key==="Escape")fsShow(box,"");if(e.key==="ArrowDown"){const b=box.querySelector("button");if(b){e.preventDefault();b.focus()}}});
+  box.addEventListener("keydown",e=>{const bs=[...box.querySelectorAll("button")],i=bs.indexOf(document.activeElement);
+    if(e.key==="ArrowDown"&&i<bs.length-1){e.preventDefault();bs[i+1].focus()}if(e.key==="ArrowUp"){e.preventDefault();(i>0?bs[i-1]:inp).focus()}if(e.key==="Escape"){fsShow(box,"");inp.focus()}})}
+{const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{fsAttach()}catch(e){console.warn("fs",e)}return x}}
 
 if(st.mode==="podjetje")st.mode="zap";
 if(st.mode==="stranka")st.mode="mojster";

@@ -1,0 +1,22 @@
+name: Seznam podjetij (JobNod)
+# Enkrat na teden prenese javni seznam davčnih zavezancev s FURS (pravne osebe in s.p.)
+# in ga pošlje v Supabase, da lahko podjetje v aplikaciji poišče svoje podatke po imenu.
+on:
+  schedule:
+    - cron: "25 6 * * 1"
+  workflow_dispatch:
+jobs:
+  firme:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github/scripts
+      - name: Prenesi in naloži seznam podjetij
+        env:
+          JN_FIRME_KLJUC: ${{ secrets.JN_FIRME_KLJUC }}
+          SB_ANON: sb_publishable_3tckIMPjhDhSoH8XEC_Yww_Z-aU9hGv
+        run: |
+          if [ -z "$JN_FIRME_KLJUC" ]; then echo "Manjka skrivnost JN_FIRME_KLJUC"; exit 1; fi
+          python3 .github/scripts/firme.py
