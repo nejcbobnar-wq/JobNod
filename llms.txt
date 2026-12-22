@@ -19,7 +19,7 @@
 
 ## Status and contact
 - Early access in Slovenia (invite code); public can join the waiting list on jobnodapp.com.
-- Contact: jobnodapp@gmail.com
+- Contact: info@jobnodapp.com
 
 ## Pages
 - [About JobNod (English, with FAQ and comparison)](https://jobnodapp.com/about.html)
