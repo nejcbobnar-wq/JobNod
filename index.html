@@ -2570,7 +2570,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="169";
+const APP_VER="170";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -6786,7 +6786,7 @@ function jaGate(){if(jaIsIn()){const g=$("jaGate");if(g)g.remove();jaClose();ret
    <section class="jsec"><div class="jmodes">${modes.map(([k,a,b])=>`<div class="jmode"><span class="ci">${ic(k)}</span><div><h3>${t(a)}</h3><p>${t(b)}</p></div></div>`).join("")}</div></section>
    <section class="jsec"><h2>${t("jlHow")}</h2><div class="jsteps"><div class="jstep"><div><b>${t("jlS1")}</b><span>${t("jlS1d")}</span></div></div><div class="jstep"><div><b>${t("jlS2")}</b><span>${t("jlS2d")}</span></div></div><div class="jstep"><div><b>${t("jlS3")}</b><span>${t("jlS3d")}</span></div></div></div></section>
    <div class="jband jget"><h2>${t("jlGet")}</h2><button type="button" id="jaGet2">⬇ ${t("jlGet")}</button></div></main>
-   <div class="jfoot jw"><a href="${lang==="en"?"about.html":"o-jobnodu.html"}">${t("jlAboutS")}</a><a href="cenik.html">${lang==="en"?"Pricing":"Cenik"}</a><a data-lg="terms">${t("lgTerms")}</a><a data-lg="privacy">${t("lgPrivacy")}</a><span>${JN_CONTACT||""}</span><span>© 2026 JobNod · ${t("jlRights")}</span></div>`;
+   <div class="jfoot jw"><a href="${lang==="en"?"about.html":"o-jobnodu.html"}">${t("jlAboutS")}</a><a href="cenik.html">${lang==="en"?"Pricing":"Cenik"}</a>${lang==="sl"?`<a href="blog/">Blog</a>`:""}<a data-lg="terms">${t("lgTerms")}</a><a data-lg="privacy">${t("lgPrivacy")}</a><span>${JN_CONTACT||""}</span><span>© 2026 JobNod · ${t("jlRights")}</span></div>`;
   jaRot(0);clearInterval(window.jaRotT);if(!matchMedia("(prefers-reduced-motion: reduce)").matches){window.jaRotT=setInterval(()=>{if(!jaCycle())clearInterval(window.jaRotT)},3300)}else{window.jaRotT=setInterval(()=>{if(!$("jaCard"))clearInterval(window.jaRotT);else jaRot((JA.rot+1)%3)},3300)}
   $("jaLg").onclick=()=>{try{setLang(lang==="sl"?"en":"sl")}catch(_){}jaGate()};
   ["jaSign","jaSign2"].forEach(id=>$(id).onclick=jaLogin);["jaGet","jaGet2"].forEach(id=>$(id).onclick=jaInstall);
