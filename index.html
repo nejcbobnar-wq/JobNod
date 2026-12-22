@@ -2570,7 +2570,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="168";
+const APP_VER="169";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -8183,6 +8183,50 @@ if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWo
  const _sm=setMode;setMode=function(m,...r){try{return _sm(m,...r)}catch(e){console.warn("setMode",e);try{dgSend({what:"setMode-fail",mode:m,err:String(e&&e.stack||e).slice(0,700)})}catch(_){}
    try{show(m==="zap"?"hire":m==="stud"?"stud":"swipe")}catch(_){}}};
  document.querySelectorAll("#modeSeg button").forEach(b=>b.onclick=()=>setMode(b.dataset.mode))}
+/* v169: pull down at the top of a screen to refresh it (posts, offers, applications, messages, pros).
+   Off on screens with a form being filled in (Objavi, Profil, open ad form) and on swipe cards, where a downward drag belongs to the card. */
+Object.assign(LANGS.sl,{prBusy:"Osvežujem …",prDone:"Osveženo",prFail:"Osvežitev ni uspela. Preveri internet."});
+Object.assign(LANGS.en,{prBusy:"Refreshing …",prDone:"Up to date",prFail:"Couldn't refresh. Check your internet."});
+{const css=document.createElement("style");css.textContent=`#ptr{position:absolute;top:0;left:50%;z-index:15;width:42px;height:42px;margin-left:-21px;border-radius:50%;display:grid;place-items:center;background:var(--surface);color:var(--accent);box-shadow:0 8px 22px -8px rgba(40,20,60,.45);pointer-events:none;opacity:0;transform:translateY(-50px)}
+#ptr svg{width:24px;height:24px;display:block}#ptr .prok{display:none}
+#ptr.ok{color:var(--good)}#ptr.ok .prar{display:none}#ptr.ok .prok{display:block}
+#ptr.busy .prar{animation:prSpin .8s linear infinite}@keyframes prSpin{to{transform:rotate(360deg)}}
+.pranim,main.pranim>.view{transition:transform .28s cubic-bezier(.2,.8,.3,1),opacity .28s}
+@media(prefers-reduced-motion:reduce){.pranim,main.pranim>.view{transition:none}#ptr.busy .prar{animation-duration:2.4s}}`;document.head.appendChild(css)}
+{const app=document.querySelector(".app"),main=app.querySelector("main"),GO=64,HOLD=58;
+ const ind=document.createElement("div");ind.id="ptr";ind.setAttribute("role","status");
+ ind.innerHTML=`<svg class="prar" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20.5 3v4.5H16"/></svg><svg class="prok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5 10 17.5 19.5 7"/></svg><span class="sr" style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></span>`;
+ main.appendChild(ind);const arrow=ind.querySelector(".prar"),say=ind.querySelector(".sr");
+ let g=null,busy=false;
+ const view=()=>[...main.children].find(v=>v.classList.contains("view")&&!v.hidden);
+ const place=(d,anim)=>{main.classList.toggle("pranim",!!anim);ind.classList.toggle("pranim",!!anim);
+  ind.style.transform=`translateY(${d-50}px)`;ind.style.opacity=Math.min(1,d/40);
+  main.querySelectorAll(":scope>.view").forEach(v=>v.style.transform=d&&!v.hidden?`translateY(${d}px)`:"")};
+ const atTop=(el,v)=>{for(let n=el;n&&n!==app;n=n.parentElement)if(n.scrollTop>0)return false;return ![...v.querySelectorAll(":scope>.scroll,:scope>.stack.feed")].some(n=>n.scrollTop>0)};
+ const allowed=(el,v)=>v&&!["v-post","v-profile"].includes(v.id)&&!(v.id==="v-coads"&&coForm)&&jaIsIn()&&!el.closest("nav,input,textarea,select,.map,#globe")&&!(el.closest(".card")&&el.closest(".stack:not(.feed)"));
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ /* a check that is already running may have started before the pull, so let it finish and then run a new one */
+ const idle=async o=>{for(let i=0;i<80&&o.busy;i++)await wait(100)};
+ async function pull(){await sb("jobs?select=id&limit=1");   /* fails when there is no connection; the checks below hide their errors */
+  await Promise.all([(async()=>{await idle(LIVE);LIVE.retry=true;await liveTick()})(),(async()=>{await idle(LA);await adTick()})(),
+   (async()=>{await idle(DMS);DMS.ok=true;await dmSync()})(),(async()=>{await idle(LP);await lpLoad()})()])}
+ async function refresh(){busy=true;ind.className="busy";arrow.style.transform="";say.textContent=t("prBusy");place(HOLD,true);let ok=true;
+  try{await Promise.all([Promise.race([pull(),wait(12000).then(()=>{throw new Error("timeout")})]),wait(600)])}catch(e){ok=false;console.warn("pull refresh",e)}
+  ind.classList.remove("busy");
+  if(ok){ind.classList.add("ok");say.textContent=t("prDone");await wait(450)}else toast(t("prFail"));
+  place(0,true);await wait(300);ind.className="";say.textContent="";main.classList.remove("pranim");busy=false}
+ app.addEventListener("touchstart",e=>{g=null;if(busy||e.touches.length!==1)return;const v=view();if(!allowed(e.target,v)||!atTop(e.target,v))return;
+  g={x:e.touches[0].clientX,y:e.touches[0].clientY,on:false,d:0,v}},{passive:true});
+ app.addEventListener("touchmove",e=>{if(!g)return;const c=e.touches[0],dx=c.clientX-g.x,dy=c.clientY-g.y;
+  if(e.touches.length!==1||g.v.hidden){cancel();return}
+  if(!g.on){if(!dx&&!dy)return;if(dy<=0||Math.abs(dx)>=dy||!e.cancelable||!atTop(e.target,g.v)){g=null;return}g.on=true}
+  if(e.cancelable)e.preventDefault();
+  const p=Math.max(0,dy);g.d=110*(1-Math.exp(-p/150));place(g.d);
+  arrow.style.transform=`rotate(${g.d*3.2}deg)`;
+  const ready=g.d>=GO;if(ready&&!g.ready)try{navigator.vibrate&&navigator.vibrate(12)}catch(_){}g.ready=ready},{passive:false});
+ const cancel=()=>{if(g&&g.on)place(0,true);g=null};
+ app.addEventListener("touchend",()=>{if(g&&g.on&&g.ready){g=null;refresh()}else cancel()});
+ app.addEventListener("touchcancel",cancel)}
 </script>
 </body>
 </html>
