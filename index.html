@@ -1914,7 +1914,7 @@ const has=(arr,v)=>arr.includes(v);
 const isEmail=s=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
 const isPhone=s=>/^\+?[0-9 ()\/-]{6,20}$/.test(s);
 const taxDigits=s=>String(s).replace(/^SI/i,"").replace(/\s/g,"");
-function prChecks(p){const c=[["photo",!!p.photo],["name",!!(p.first&&p.last)],["email",isEmail(p.email)],["phone",!!p.phone],["town",!!p.town],["bio",p.bio.length>=20],["roles",p.roles.length>0]];
+function prChecks(p){const c=[["photo",!!p.photo],["name",!!(p.first&&p.last)],["email",isEmail(p.email)],["phone",!!p.phone],["town",!!p.town],["bio",p.bio.length>=20],["roles",p.roles.length>0||!!p.hasCo]];
   if(has(p.roles,"pro"))c.push(["cats",p.cats.length>0],["rate",!!p.rate]);
   if(has(p.roles,"seeker"))c.push(["sectors",p.sectors.length>0],["edu",!!p.edu],["cv",!!p.cvName]);
   if(p.hasCo)c.push(["coName",!!p.co.name],["coTax",taxDigits(p.co.tax).length===8]);
@@ -2570,7 +2570,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="167";
+const APP_VER="168";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -2820,7 +2820,7 @@ Object.assign(LANGS.en,{roleProD:"I do jobs as a company or sole trader and take
  needClient:"To order jobs we need your name, address, phone and email so the pro can reach you.",fStreet:"Street",fStreetPh:"e.g. Main Street",fHouseNo:"House number",fPostCode:"Postcode",fPostCity:"Post town",fPostCityPh:"e.g. Kranj",ePost:"Enter a valid postcode, e.g. 4000.",needPro:"To do jobs you register as a company or sole trader. Fill in the company details and pick the kinds of work.",
  needSeeker:"To look for a job, fill in your skills and experience. A CV is optional but recommended.",needNone:"First pick what you want to do here. We'll show you which details we need for that."});
 {const _v=prValidate;prValidate=function(p){const e=_v(p),r=p.roles||[],req=k=>{if(!String(p[k]||"").trim())e[k]=t("eReq")};
-  if(!r.length)e.roles=t("eRoles");
+  if(!r.length&&!p.hasCo)e.roles=t("eRoles"); /* »Zaposlujem« is stored as hasCo, not in roles */
   if(r.length){req("street");req("houseNo");req("postCode");req("postCity");if(!e.postCode&&!/^[A-Za-z0-9 -]{3,10}$/.test(String(p.postCode).trim()))e.postCode=t("ePost")}
   if(r.includes("client")){req("phone")}
   if(p.hasCo){const c=p.co||{};["street","houseNo","postCode","postCity","town"].forEach(k=>{if(!String(c[k]||"").trim())e["co."+k]=t("eReq")});
@@ -7643,7 +7643,7 @@ const rtEmpOn=()=>!!pd.hasCo&&(!!pd.emp||!!(st.myAds&&st.myAds.length)||!(pd.rol
 function rtTiles(){const R=$("p-roles");if(!R)return;const g=R.querySelector(".roles");if(!g)return;
   const pi=g.querySelector('input[value="pro"]');if(pi){const l=pi.closest("label");const b=l.querySelector("b"),sm=l.querySelector("small");if(b)b.textContent=t("rtPro");if(sm)sm.textContent=t("rtProD")}
   if(!$("rtEmp")){g.insertAdjacentHTML("beforeend",`<label class="rolebox"><input type="checkbox" id="rtEmp"${rtEmpOn()?" checked":""}><span><b>${esc(t("rtEmp"))}</b><small>${esc(t("rtEmpD"))}</small></span></label>`);
-    $("rtEmp").addEventListener("change",e=>{const on=e.target.checked;pd.emp=on;pdDirty=true;
+    $("rtEmp").addEventListener("change",e=>{const on=e.target.checked;pd.emp=on;pdDirty=true;if(on){delete pdErrs.roles;const er=$("e-roles");if(er)er.remove()}
       const hc=$("profile").querySelector('[data-tog="hasCo"]');
       if(on){if(hc&&!hc.checked){hc.checked=true;hc.dispatchEvent(new Event("change",{bubbles:true}))}pd.hasCo=true;rtOpenMp()}
       else if(!(pd.roles||[]).includes("pro")&&!(st.myAds&&st.myAds.length)&&hc&&hc.checked&&!hc.disabled){hc.checked=false;hc.dispatchEvent(new Event("change",{bubbles:true}))}
