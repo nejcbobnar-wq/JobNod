@@ -25,5 +25,5 @@
 - [About JobNod (English, with FAQ and comparison)](https://jobnodapp.com/about.html)
 - [About JobNod (Slovenian, with FAQ and comparison)](https://jobnodapp.com/o-jobnodu.html)
 - [Planned prices (Slovenian)](https://jobnodapp.com/cenik.html)
-- [Blog (Slovenian): painting prices, how to choose a tradesperson](https://jobnodapp.com/blog/)
+- [Blog (Slovenian): tradesperson prices, sole trader (s.p.), employment and student work in 2027](https://jobnodapp.com/blog/)
 - [App](https://jobnodapp.com/)
