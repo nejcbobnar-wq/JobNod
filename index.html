@@ -2570,7 +2570,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="172";
+const APP_VER="173";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -8164,6 +8164,43 @@ function fsAttach(){const inp=document.getElementById("p-co.name");if(!inp||inp.
   box.addEventListener("keydown",e=>{const bs=[...box.querySelectorAll("button")],i=bs.indexOf(document.activeElement);
     if(e.key==="ArrowDown"&&i<bs.length-1){e.preventDefault();bs[i+1].focus()}if(e.key==="ArrowUp"){e.preventDefault();(i>0?bs[i-1]:inp).focus()}if(e.key==="Escape"){fsShow(box,"");inp.focus()}})}
 {const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{fsAttach()}catch(e){console.warn("fs",e)}return x}}
+
+/* ================= v173: ADMIN STATISTICS BY DAY (#dnevno) – new users per day and what happened; data from rpc/jn_stats_days (admin only) ================= */
+const DN={days:30,data:null,err:"",busy:false,open:new Set()};
+const DN_K=[["reg","👤","Novi uporabniki"],["visit","👀","Obiski strani"],["click","⬇️","Klik »Prenesi«"],["inst","📲","Namestitve"],["open","📱","Odprtja aplikacije"],["code","✉️","Poslane kode"],["job","🔧","Objavljena dela"],["ad","💼","Oglasi za zaposlitev"],["stud","🎓","Študentska dela"],["offer","🤝","Ponudbe mojstrov"],["apply","📄","Prijave na oglase"],["msg","💬","Sporočila"],["rep","🚩","Prijave zlorab"]];
+const DN_ONE={reg:"Nov uporabnik",job:"Objavljeno delo",ad:"Oglas za zaposlitev",stud:"Študentsko delo",offer:"Ponudba mojstra",apply:"Prijava na oglas",rep:"Prijava zlorabe"};
+{const css=document.createElement("style");css.textContent=`#jnDay{position:fixed;inset:0;z-index:900;background:var(--bg);overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 48px max(16px,env(safe-area-inset-left))}
+#jnDay .adin{max-width:640px;margin:0 auto}#jnDay .adhead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}#jnDay .adhead div{display:flex;gap:8px}#jnDay .adhead button{margin:0}#jnDay h1{margin:0;font-size:24px;letter-spacing:-.03em}
+#jnDay .dnsum{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:0 0 12px}#jnDay .dnsum div{background:var(--card,#fff);border:1px solid var(--line,rgba(0,0,0,.08));border-radius:14px;padding:10px 6px;text-align:center}
+#jnDay .dnsum b{display:block;font-size:22px;font-variant-numeric:tabular-nums}#jnDay .dnsum small{color:var(--muted);font-size:12px}
+#jnDay .dnday{background:var(--card,#fff);border:1px solid var(--line,rgba(0,0,0,.08));border-radius:16px;margin:0 0 10px}#jnDay .dnday summary{list-style:none;cursor:pointer;padding:12px 14px}#jnDay .dnday summary::-webkit-details-marker{display:none}
+#jnDay .dnt{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:16px}#jnDay .dnnew{padding:3px 11px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:13.5px;font-weight:700;white-space:nowrap}#jnDay .dnnew.on{background:#DCFCE7;color:#166534}
+#jnDay .dnch{margin:7px 0 0;font-size:13.5px;color:var(--muted);line-height:1.6}#jnDay .dnch b{color:var(--ink)}#jnDay .dnch span{white-space:nowrap;margin-right:10px}
+#jnDay .dnbody{padding:0 14px 12px;border-top:1px solid var(--line,rgba(0,0,0,.08))}#jnDay .dnr{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:14.5px}#jnDay .dnr b{font-variant-numeric:tabular-nums}
+#jnDay .dnbody h3{margin:12px 0 4px;font-size:14.5px}#jnDay .dnev{display:grid;grid-template-columns:46px minmax(0,1fr);gap:8px;padding:5px 0;font-size:14px;line-height:1.4;overflow-wrap:anywhere}#jnDay .dnev time{color:var(--muted);font-variant-numeric:tabular-nums}`;document.head.appendChild(css)}
+function dnName(d,i){const x=new Date(d+"T12:00:00");const s=x.toLocaleDateString("sl-SI",{weekday:"long",day:"numeric",month:"numeric"});return i===0?"Danes, "+s:i===1?"Včeraj, "+s:s.charAt(0).toUpperCase()+s.slice(1)}
+function dnDraw(){if(location.hash!=="#dnevno")return;let w=$("jnDay");if(!w){w=document.createElement("div");w.id="jnDay";document.body.appendChild(w);w.addEventListener("click",dnClick);
+    w.addEventListener("toggle",e=>{const k=e.target.dataset&&e.target.dataset.d;if(k)e.target.open?DN.open.add(k):DN.open.delete(k)},true)}
+  const L0=(DN.data&&DN.data.days)||[],reg=n=>L0.slice(0,n).reduce((a,x)=>a+(+x.c.reg||0),0);
+  const day=(x,i)=>{const c=x.c||{},n=+c.reg||0,has=DN_K.filter(([k])=>+c[k]),rest=has.filter(([k])=>k!=="reg");
+    const ev=(x.items||[]).map(e=>`<div class="dnev"><time>${new Date(e.at).toLocaleTimeString("sl-SI",{hour:"2-digit",minute:"2-digit",timeZone:"Europe/Ljubljana"})}</time><span>${(DN_K.find(z=>z[0]===e.k)||[])[1]||""} <b>${DN_ONE[e.k]||esc(e.k)}</b>${e.t?`: ${esc(e.t)}`:""}${e.who?` · ${esc(e.who)}`:e.k==="reg"?" · še brez imena":""}</span></div>`).join("");
+    return `<details class="dnday" data-d="${esc(x.d)}"${DN.open.has(x.d)?" open":""}><summary><div class="dnt"><b>${esc(dnName(x.d,i))}</b><span class="dnnew${n?" on":""}">👤 ${n?"+"+num(n):"0"}</span></div>
+      <div class="dnch">${rest.length?rest.map(([k,ic])=>`<span>${ic} <b>${num(+c[k])}</b></span>`).join(""):n?"":"Ta dan se ni zgodilo nič."}</div></summary>
+      <div class="dnbody">${has.map(([k,ic,l])=>`<div class="dnr"><span>${ic} ${l}</span><b>${num(+c[k])}</b></div>`).join("")}<div class="dnr"><span>👥 Vseh uporabnikov do konca dneva</span><b>${num(+x.total||0)}</b></div>${ev?`<h3>Potek dneva</h3>${ev}`:""}</div></details>`};
+  w.innerHTML=`<div class="adin"><div class="adhead"><h1>📅 Po dnevih</h1><div><button class="ghost sm" data-n="reload">Osveži</button><button class="ghost sm" data-n="close">Zapri</button></div></div>
+   ${DN.err?`<p class="hint">${esc(DN.err)}</p>`:!DN.data?`<p class="hint">Nalagam …</p>`:`<p class="hint" style="margin:0 0 6px">Novi uporabniki</p><div class="dnsum"><div><b>${num(reg(1))}</b><small>danes</small></div><div><b>${num(reg(2)-reg(1))}</b><small>včeraj</small></div><div><b>${num(reg(7))}</b><small>7 dni</small></div><div><b>${num(+DN.data.members||0)}</b><small>vseh skupaj</small></div></div>
+   <p class="hint" style="margin:0 0 10px">Tapni dan za podrobnosti. Testne objave niso štete. Izbrisani uporabniki in objave se ne štejejo več.</p>${L0.map(day).join("")}${DN.days<90?`<button class="ghost" data-n="more" style="width:100%;box-sizing:border-box;margin:0">Pokaži 90 dni</button>`:""}`}</div>`}
+async function dnLoad(){if(DN.busy)return;DN.busy=true;dnDraw();
+  try{const r=await sb("rpc/jn_stats_days",{method:"POST",body:{p_days:DN.days}});if(!r||!r.days)throw new Error("empty");DN.data=r;DN.err=""}
+  catch(e){console.warn("days",e);DN.data=null;DN.err="Statistike ni bilo mogoče naložiti. Preveri internet in poskusi znova."}
+  DN.busy=false;dnDraw()}
+function dnClick(e){const b=e.target.closest&&e.target.closest("[data-n]");if(!b)return;const a=b.dataset.n;
+  if(a==="close"){history.replaceState(null,"",location.pathname+location.search);return dnCheck()}
+  if(a==="more")DN.days=90;dnLoad()}
+function dnCheck(){if(location.hash==="#dnevno"&&st.isAdmin)dnLoad();else{const w=$("jnDay");if(w)w.remove()}}
+addEventListener("hashchange",dnCheck);setTimeout(dnCheck,500);
+{const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{const c=$("stCard");if(st.isAdmin&&c&&!$("dnBtn")){
+  c.insertAdjacentHTML("beforeend",`<button type="button" class="primary" id="dnBtn" style="display:block;width:100%;box-sizing:border-box;margin:14px 0 0">📅 Novi uporabniki po dnevih</button>`);$("dnBtn").onclick=()=>{location.hash="dnevno"}}}catch(e){console.warn("days btn",e)}return x}}
 
 if(st.mode==="podjetje")st.mode="zap";
 if(st.mode==="stranka")st.mode="mojster";
