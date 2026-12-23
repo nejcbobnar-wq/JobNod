@@ -5,6 +5,12 @@
     if (/localhost|127\.0\.0\.1/.test(location.hostname) && !window.__obiskTest) return;
     var ua = navigator.userAgent || "", q = new URLSearchParams(location.search), src = q.get("src") || q.get("utm_source") || "";
     if (/bot|crawl|spider|slurp|facebookexternalhit|preview|lighthouse|headless/i.test(ua) && !window.__obiskTest) return;
+    /* the admin's own browsers are not counted: mark set in the app or by ?nestej=1, removed by ?nestej=0 */
+    try {
+      var n = q.get("nestej");
+      if (n === "1") localStorage.setItem("jn-nestej", "1"); else if (n === "0") localStorage.removeItem("jn-nestej");
+      if (localStorage.getItem("jn-nestej") === "1") return;
+    } catch (_) {}
     if (!src) {
       var r = document.referrer ? new URL(document.referrer).hostname.replace(/^www\.|^lm?\.|^m\./, "") : "";
       if (/FBAN|FBAV|FB_IAB|FBIOS|Messenger/i.test(ua) || /facebook|fb\.com/.test(r)) src = "facebook";
