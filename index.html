@@ -1195,10 +1195,10 @@ function applicants(j){const ll=coords(j)||TOWNS[st.home];
   return PEOPLE.filter(p=>p.role==="mojster"&&p.cats.includes(j.cat)&&TOWNS[p.loc])
     .map(p=>({p,d:km(ll,TOWNS[p.loc]),inv:st.invited.includes(p.id)})).filter(a=>a.inv||a.d<=Math.max(st.radius,40))
     .sort((a,b)=>b.inv-a.inv||a.d-b.d).slice(0,3)}
-function renderPosts(){const mine=allJobs().filter(j=>j.client==="me"),inv=st.invited.map(person);
+function renderPosts(){const mine=allJobs().filter(j=>j.client==="me"),inv=st.invited.map(id=>PMAP.get(id)).filter(p=>p&&p.id!=="me"); /* invited pros load from the server a moment after start */
   $("posts").innerHTML=`<h2 class="section-title">${t("myPosts")}</h2>
   ${inv.length?`<div class="h3" style="margin-top:0">${t("invitedPros")} <small>${inv.length}</small></div><div class="list" style="margin-bottom:6px">${inv.map(p=>{const rt=rating(p.id);
-    return `<button class="prow" data-person="${p.id}">${av(p,"md")}<div style="min-width:0"><h4>${esc(p.name)}${vBadge(p.id)}</h4><p>${esc(p.skills.map(s=>L(SKILLS[s])).join(" · "))}</p></div>
+    return `<button class="prow" data-person="${p.id}">${av(p,"md")}<div style="min-width:0"><h4>${esc(p.name)}${vBadge(p.id)}</h4><p>${esc((p.skills||[]).map(s=>L(SKILLS[s])).join(" · "))}</p></div>
     <div class="r">${rt.n?f1(rt.avg):"–"} ${rt.n?stars(rt.avg):""}<small>${fkm(distP(p))}</small></div></button>`}).join("")}</div>`:""}
   <div class="h3"${inv.length?"":' style="margin-top:0"'}>${t("postedJobs")} <small>${mine.length}</small></div>
   <div class="list">${mine.length?mine.map(j=>{const ch=st.chosen[j.id]?person(st.chosen[j.id]):null,rated=st.rated.includes("c:"+j.id);
@@ -4915,7 +4915,7 @@ async function lpLoad(){if(LP.busy||LP.ok===false)return;LP.busy=true;
       if(!p){p={id:pid,role:"mojster",since:2026,jobs:0,live:true};PEOPLE.push(p);PMAP.set(pid,p)}
       Object.assign(p,{name:jnNm(r.name),loc:TOWNS[r.town]?r.town:(r.town||""),cats:(r.cats||[]).filter(k=>CATS[k]),skills:(r.skills||[]).filter(k=>SKILLS[k]),rate:+r.rate||0,
         years:+r.years||0,bio:r.bio?{sl:r.bio,en:r.bio}:null,photo:r.photo||p.photo||"",lpBadges:(r.badges||[]).concat(r.is_pro?["pro"]:[]),livePro:true,role:"mojster"})});
-    PEOPLE.forEach(p=>{if(p.livePro&&!ids.has(p.id))p.livePro=false});LP.ids=ids;if(!$("v-people").hidden&&st.mode==="mojster")renderPeople()}
+    PEOPLE.forEach(p=>{if(p.livePro&&!ids.has(p.id))p.livePro=false});LP.ids=ids;const invN=st.invited.filter(id=>PMAP.has(id)).length;if(invN!==LP.invN){LP.invN=invN;renderPosts()}if(!$("v-people").hidden&&st.mode==="mojster")renderPeople()}
   catch(e){console.warn("pros load",e)}finally{LP.busy=false}}
 /* their badges come from their own app */
 {const _pb=proBadgeKeys;proBadgeKeys=function(id){const p=person(id);if(p&&p.livePro)return (p.lpBadges||[]).slice();return _pb(id)}}
@@ -8210,14 +8210,8 @@ addEventListener("hashchange",dnCheck);setTimeout(dnCheck,500);
 if(st.mode==="podjetje")st.mode="zap";
 if(st.mode==="stranka")st.mode="mojster";
 if(!st.v3){st.done=[];st.doneA=[];st.doneM=[];st.pos=0;st.posA=0;st.last=null;st.lastA=null;st.v3=1;save()}
-if(["stranka","mojster","zap","stud"].includes(st.mode))setMode(st.mode);else{renderAll();$("onb").hidden=false;show("pros")}
-
-</script>
-
-<script>
-if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
-
-/* v165: one screen that fails to draw can never freeze the app any more (Nejc: after »Podjetja« the mode tabs stopped working).
+/* v175: set up before the first screen is drawn, so a failing part can't leave the app blank at start either.
+   v165: one screen that fails to draw can never freeze the app any more (Nejc: after »Podjetja« the mode tabs stopped working).
    Each part is drawn on its own; a failure is reported once per session as [diag] so we can see the real cause. */
 {const RG_SEEN=new Set();const guard=n=>{const f=window[n];if(typeof f!=="function"||f.__g)return;const g=function(...r){try{return f.apply(this,r)}catch(e){console.warn("render "+n,e);
   const k=n+":"+String(e&&e.message||e).slice(0,120);if(!RG_SEEN.has(k)){RG_SEEN.add(k);try{dgSend({what:"render-fail",fn:n,mode:st.mode,tm:typeof TM!=="undefined"&&TM?TM.role:null,err:String(e&&e.stack||e).slice(0,700)})}catch(_){}}}};g.__g=1;window[n]=g};
@@ -8225,6 +8219,13 @@ if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWo
  const _sm=setMode;setMode=function(m,...r){try{return _sm(m,...r)}catch(e){console.warn("setMode",e);try{dgSend({what:"setMode-fail",mode:m,err:String(e&&e.stack||e).slice(0,700)})}catch(_){}
    try{show(m==="zap"?"hire":m==="stud"?"stud":"swipe")}catch(_){}}};
  document.querySelectorAll("#modeSeg button").forEach(b=>b.onclick=()=>setMode(b.dataset.mode))}
+if(["stranka","mojster","zap","stud"].includes(st.mode))setMode(st.mode);else{renderAll();$("onb").hidden=false;show("pros")}
+
+</script>
+
+<script>
+if("serviceWorker" in navigator){addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}
+
 /* v169: pull down at the top of a screen to refresh it (posts, offers, applications, messages, pros).
    Off on screens with a form being filled in (Objavi, Profil, open ad form) and on swipe cards, where a downward drag belongs to the card. */
 Object.assign(LANGS.sl,{prBusy:"Osvežujem …",prDone:"Osveženo",prFail:"Osvežitev ni uspela. Preveri internet."});
