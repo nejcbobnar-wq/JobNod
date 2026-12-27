@@ -1,10 +1,11 @@
 /* JobNod: anonymous count of page reads (blog, pricing, about). No cookie, no device id, nothing stored in the browser.
-   Sends only: which page, where the visitor came from (?src= or the referring site) and the device type. */
+   Sends only: which page, where the visitor came from (?src= or the referring site) and the device type.
+   On blog articles also (v177): roughly how long the article was on screen and whether its end was reached. */
 (function () {
   try {
     if (/localhost|127\.0\.0\.1/.test(location.hostname) && !window.__obiskTest) return;
     var ua = navigator.userAgent || "", q = new URLSearchParams(location.search), src = q.get("src") || q.get("utm_source") || "";
-    if (/bot|crawl|spider|slurp|facebookexternalhit|preview|lighthouse|headless/i.test(ua) && !window.__obiskTest) return;
+    if (/bot|crawl|spider|slurp|facebookexternalhit|preview|lighthouse|headless/i.test(ua + (navigator.webdriver ? " headless" : "")) && !window.__obiskTest) return;
     /* the admin's own browsers are not counted: mark set in the app or by ?nestej=1, removed by ?nestej=0 */
     try {
       var n = q.get("nestej");
@@ -28,5 +29,31 @@
         body: JSON.stringify({ p_page: page.toLowerCase().slice(0, 80), p_src: src.toLowerCase().slice(0, 30), p_plat: ios ? "ios" : /Android/i.test(ua) ? "android" : "pc" })
       }).catch(function () {});
     }, 1500);
+
+    /* reading time: seconds count only while the page is visible and the reader did something in the last 90 s (a forgotten tab adds nothing).
+       The key lives only in this page's memory: it joins the updates of this one reading and is gone when the page closes. */
+    var art = document.querySelector("article");
+    if (!art || !/^blog\/.+/.test(page) || src.toLowerCase() === "test" || !window.crypto) return;
+    var b = crypto.getRandomValues(new Uint8Array(16)); b[6] = b[6] & 15 | 64; b[8] = b[8] & 63 | 128;
+    var key = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join("").replace(/^(.{8})(.{4})(.{4})(.{4})/, "$1-$2-$3-$4-");
+    var secs = 0, fin = false, sentS = 0, sentF = false, last = Date.now();
+    function send() {
+      if (secs < 5 || (secs - sentS < 5 && fin === sentF)) return;
+      sentS = secs; sentF = fin;
+      fetch("https://eivqantbqesybjhlrdpp.supabase.co/rest/v1/rpc/jn_read_time", {
+        method: "POST", keepalive: true,
+        headers: { apikey: "sb_publishable_3tckIMPjhDhSoH8XEC_Yww_Z-aU9hGv", "Content-Type": "application/json" },
+        body: JSON.stringify({ p_k: key, p_page: page.toLowerCase().slice(0, 80), p_secs: Math.round(secs / 5) * 5, p_fin: fin })
+      }).catch(function () {});
+    }
+    ["scroll", "touchstart", "pointermove", "keydown", "click"].forEach(function (e) { addEventListener(e, function () { last = Date.now(); }, { passive: true }); });
+    setInterval(function () {
+      if (document.hidden || Date.now() - last > 90000) return;
+      secs++;
+      if (!fin && art.getBoundingClientRect().bottom <= innerHeight + 40) { fin = true; send(); }
+      if (secs === 15 || secs === 30 || secs % 60 === 0) send();
+    }, 1000);
+    document.addEventListener("visibilitychange", function () { if (document.hidden) send(); else last = Date.now(); });
+    addEventListener("pagehide", send);
   } catch (_) {}
 })();
