@@ -2570,7 +2570,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="184";
+const APP_VER="185";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -8415,6 +8415,16 @@ function flDraw(){const c=document.querySelector("#jaGate .jcta"),d=FL.d;if(!c||
   c.insertAdjacentHTML("afterend",`<a class="jleft" id="jaLeft" href="cenik.html"><i>🎁</i><span><b>${t(a[0])} · ${t("flLeft",{n:num(a[1]),m:num(a[2])})}</b><small>${t("flWho")}</small></span></a>`)}
 {const _g=jaGate;jaGate=function(...r){const x=_g(...r);try{flDraw()}catch(_){}return x}}
 if($("jaGate")&&!inStore)fetch(`${SB_URL}/rest/v1/rpc/jn_free_left`,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:"{}"}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.n1){FL.d=d;flDraw()}}).catch(()=>{});
+/* ================= v185: LINK STRAIGHT TO "OBJAVI DELO" (blog button: /?delo=1&src=...) =================
+   Not signed in: the sign-up form opens at once; after sign-up or sign-in the job form opens by itself. */
+Object.assign(LANGS.sl,{djWhy:"Še korak do objave: ustvari brezplačen račun, nato se odpre obrazec za tvoje delo."});
+Object.assign(LANGS.en,{djWhy:"One step before posting: create a free account, then the form for your job opens."});
+{const K="jn-delo",sp=new URLSearchParams(location.search),now=Date.now();let at=0;
+  try{if(sp.get("delo")){localStorage.setItem(K,String(now));sp.delete("delo");history.replaceState(null,"",location.pathname+(sp.toString()?"?"+sp:"")+location.hash);at=now}
+    else at=+localStorage.getItem(K)||0}catch(_){}
+  if(at&&now-at>36e5){at=0;try{localStorage.removeItem(K)}catch(_){}}
+  if(at&&jaIsIn()){try{localStorage.removeItem(K)}catch(_){}if(!st.locked)setTimeout(()=>{setMode("mojster");show("post")},0)}
+  else if(at===now){jaLogin();const h=document.querySelector("#jaModal h2");if(h)h.insertAdjacentHTML("afterend",`<p id="djWhy">${t("djWhy")}</p>`)}}
 </script>
 </body>
 </html>
