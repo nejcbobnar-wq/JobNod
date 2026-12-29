@@ -2570,7 +2570,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="180";
+const APP_VER="181";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -6667,7 +6667,7 @@ const jaIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platfo
 #jaGate h1{margin:14px 0 12px;font-size:clamp(38px,9vw,64px);line-height:1;letter-spacing:-.035em;text-wrap:balance}
 #jaGate h1 em{font-style:normal;background:linear-gradient(90deg,#FF9E3D,#FF5E3A 55%,#EC3B5F);-webkit-background-clip:text;background-clip:text;color:transparent}
 #jaGate .jsub{margin:0;color:var(--muted);font-size:17px;line-height:1.5;max-width:34em}
-#jaGate .jcta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}#jaGate .jcta button{margin:0;padding:15px 22px;font-size:17px;border-radius:16px}#jaGate .jctain{display:flex;flex:0 1 auto;gap:10px}@media(max-width:560px){#jaGate .jcta>.jget,#jaGate .jctain{width:100%}#jaGate .jctain button{flex:1;padding-left:8px;padding-right:8px}}
+#jaGate .jcta{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}#jaGate .jcta button{margin:0;padding:15px 22px;font-size:17px;border-radius:16px}@media(max-width:560px){#jaGate .jcta button{width:100%}}
 #jaGate .jfree{margin-top:12px;font-size:13.5px;color:var(--muted);font-weight:600}
 #jaGate .jphone{justify-self:center;width:min(300px,82vw);aspect-ratio:9/18.5;border-radius:42px;padding:12px;background:linear-gradient(160deg,#FF9E3D,#FF5E3A 55%,#EC3B5F);box-shadow:0 30px 60px -28px rgba(236,59,95,.55);position:relative}
 .jcap{position:absolute;left:0;right:0;bottom:-28px;text-align:center;font-size:12px;color:#8A8594}
@@ -6749,7 +6749,7 @@ function jaGate(){if(jaIsIn()){const g=$("jaGate");if(g)g.remove();jaClose();ret
   g.innerHTML=`<div class="jtop"><div class="jw"><div class="jbrand">${logo}<span>Job<b>Nod</b></span></div>
     <div class="jtopr"><button type="button" class="ghost jlg" id="jaLg">${lang==="sl"?"EN":"SL"}</button><button type="button" class="primary jsign" id="jaSign">${t("jlSign")}</button></div></div></div>
    <main class="jw"><section class="jhero"><div><span class="jpill">🚀 ${t("jlPill")}</span><h1>${t("jlH").replace(/(dlani|fingertips)/,"<em>$1</em>")}</h1><div class="jchips">${modes.map(([k,a])=>`<span><i>${ic(k)}</i>${t(a)}</span>`).join("")}</div><p class="jsub">${t("jlSub")}</p>
-     <div class="jcta"><button type="button" class="primary jget" id="jaGet">⬇ ${t("jlGet")}</button><div class="jctain"><button type="button" class="ghost" id="jaSign2">${t("suBtn")}</button><button type="button" class="ghost" id="jaSign3">${t("jlSign")}</button></div></div><p class="jfree">${t("jlFree")}</p><p class="jfree"><a href="${lang==="en"?"about.html":"o-jobnodu.html"}" class="jabout" style="color:var(--accent);font-weight:700;text-decoration:none">${t("jlAbout")}</a></p></div>
+     <div class="jcta"><button type="button" class="primary jget" id="jaGet">⬇ ${t("jlGet")}</button><button type="button" class="primary jreg" id="jaSign2">${t("suBtn")}</button></div><p class="jfree">${t("jlFree")}</p><p class="jfree"><a href="${lang==="en"?"about.html":"o-jobnodu.html"}" class="jabout" style="color:var(--accent);font-weight:700;text-decoration:none">${t("jlAbout")}</a></p></div>
     <div class="jphone" aria-hidden="true"><div class="jscreen"><div class="jseg"><span class="on">${t("modePro")}</span><span>${t("modeZap")}</span><span>${t("modeStud").split(" ")[0]}</span></div>
      <div class="jstack"><div class="jcard jback" id="jaCard2"></div><div class="jcard" id="jaCard"></div></div>
      <div class="jbtns"><i class="n">✕</i><i class="y" id="jaYes">✓</i></div></div><span class="jcap">${lang==="en"?"Illustration of the app":"Ponazoritev aplikacije"}</span></div></div></section>
@@ -6759,7 +6759,7 @@ function jaGate(){if(jaIsIn()){const g=$("jaGate");if(g)g.remove();jaClose();ret
    <div class="jfoot jw"><a href="${lang==="en"?"about.html":"o-jobnodu.html"}">${t("jlAboutS")}</a><a href="cenik.html">${lang==="en"?"Pricing":"Cenik"}</a>${lang==="sl"?`<a href="blog/">Blog</a>`:""}<a data-lg="terms">${t("lgTerms")}</a><a data-lg="privacy">${t("lgPrivacy")}</a><span>${JN_CONTACT||""}</span><span>© 2026 JobNod · ${t("jlRights")}</span></div>`;
   jaRot(0);clearInterval(window.jaRotT);if(!matchMedia("(prefers-reduced-motion: reduce)").matches){window.jaRotT=setInterval(()=>{if(!jaCycle())clearInterval(window.jaRotT)},3300)}else{window.jaRotT=setInterval(()=>{if(!$("jaCard"))clearInterval(window.jaRotT);else jaRot((JA.rot+1)%3)},3300)}
   $("jaLg").onclick=()=>{try{setLang(lang==="sl"?"en":"sl")}catch(_){}jaGate()};
-  $("jaSign").onclick=$("jaSign3").onclick=()=>acLogin();$("jaSign2").onclick=()=>jaLogin();["jaGet","jaGet2"].forEach(id=>$(id).onclick=jaInstall);
+  $("jaSign").onclick=()=>acLogin();$("jaSign2").onclick=()=>jaLogin();["jaGet","jaGet2"].forEach(id=>$(id).onclick=jaInstall);
   g.querySelectorAll(".jfoot [data-lg]").forEach(a=>a.onclick=()=>openLegal(a.dataset.lg))}
 
 {const css=document.createElement("style");css.textContent=`#jaDel .danger,#jaDel .ghost{margin:0}html.jain #setCard .danger-zone{display:none}#jaDel .two{display:flex;gap:8px}#jaDel .two button{flex:1}`;document.head.appendChild(css)}
@@ -7680,7 +7680,7 @@ Object.assign(LANGS.sl,{acT:"🔐 Moj račun",acNo:"Tvoj račun je zdaj shranjen
  acBtn:"Dodaj e-pošto in geslo",acYes:"Prijavljen si kot <b>{e}</b>. Na novem telefonu se prijaviš z e-pošto in geslom.",acPw:"Spremeni geslo",acBk:"Kopija profila shranjena: {x}.",acBkNo:"Kopija profila se shranjuje samodejno.",
  acMail:"E-pošta",acPass:"Geslo (vsaj 8 znakov)",acPass2:"Novo geslo (vsaj 8 znakov)",acNext:"Naprej",acSendT:"Dodaj e-pošto in geslo",acSendL:"Na e-pošto ti pošljemo kodo, da preverimo, da je naslov res tvoj.",
  acCodeL:"Vpiši kodo, ki smo jo poslali na <b>{e}</b>. Če je ni, poglej tudi v Vsiljeno pošto (Spam).",acCode:"Koda iz e-pošte",acConfirm:"Potrdi",acAgain:"Pošlji kodo znova",acSent:"Nova koda je poslana.",
- acDone:"✅ Račun je zavarovan. Na novem telefonu se prijaviš z e-pošto in geslom.",acBadMail:"Vpiši pravilen e-naslov.",acShort:"Geslo mora imeti vsaj 8 znakov.",
+ acDone:"✅ Račun je zavarovan. Na novem telefonu se prijaviš z e-pošto in geslom.",acBadMail:"Vpiši pravilen e-naslov.",acShort:"Geslo mora imeti vsaj 8 znakov.",acRep:"Ponovi geslo",acDiff:"Gesli se ne ujemata. Vpiši ju še enkrat.",acRepNo:"Ponovi geslo še v drugem polju.",
  acBadCode:"Koda ni pravilna ali je potekla. Poskusi znova ali pošlji novo kodo.",acTaken:"Ta e-pošta že pripada drugemu računu JobNod. Uporabi drugo e-pošto.",
  acFail:"Ni uspelo. Preveri internet in poskusi znova.",acMailDown:"Pošiljanje e-pošte s kodo trenutno ne deluje (napaka pri nas, ne pri tebi). Poskusi znova čez nekaj ur.",acRate:"Preveč poskusov. Počakaj nekaj minut in poskusi znova.",acPwOk:"✅ Geslo je spremenjeno.",acPwPart:"E-pošta je potrjena, gesla pa ni bilo mogoče shraniti. V Nastavitvah → Moj račun klikni »Spremeni geslo«.",
  acHave:"Že imaš račun? Prijavi se",acLoginT:"Prijava",acPassL:"Geslo",acLogin:"Prijava",acForgot:"Pozabil sem geslo",
@@ -7694,7 +7694,7 @@ Object.assign(LANGS.en,{acT:"🔐 My account",acNo:"Your account is only stored 
  acBtn:"Add email and password",acYes:"Signed in as <b>{e}</b>. On a new phone, sign in with your email and password.",acPw:"Change password",acBk:"Profile backup saved: {x}.",acBkNo:"Your profile is backed up automatically.",
  acMail:"Email",acPass:"Password (at least 8 characters)",acPass2:"New password (at least 8 characters)",acNext:"Next",acSendT:"Add email and password",acSendL:"We'll email you a code to check the address is yours.",
  acCodeL:"Enter the code we sent to <b>{e}</b>. If you can't find it, check your Spam folder.",acCode:"Code from the email",acConfirm:"Confirm",acAgain:"Send the code again",acSent:"A new code is on its way.",
- acDone:"✅ Your account is secured. On a new phone, sign in with your email and password.",acBadMail:"Enter a valid email.",acShort:"The password needs at least 8 characters.",
+ acDone:"✅ Your account is secured. On a new phone, sign in with your email and password.",acBadMail:"Enter a valid email.",acShort:"The password needs at least 8 characters.",acRep:"Repeat password",acDiff:"The passwords don't match. Type them again.",acRepNo:"Repeat the password in the second field.",
  acBadCode:"The code is wrong or has expired. Try again or send a new code.",acTaken:"This email already belongs to another JobNod account. Use a different email.",
  acFail:"That didn't work. Check your internet and try again.",acMailDown:"Sending the code email isn't working right now (our problem, not yours). Try again in a few hours.",acRate:"Too many attempts. Wait a few minutes and try again.",acPwOk:"✅ Password changed.",acPwPart:"Your email is confirmed but the password couldn't be saved. Go to Settings → My account and tap “Change password”.",
  acHave:"Already have an account? Sign in",acLoginT:"Sign in",acPassL:"Password",acLogin:"Sign in",acForgot:"I forgot my password",
@@ -7768,6 +7768,9 @@ async function acFinish(sess,errEl,agreed){if(!jaSet(sess)){errEl.textContent=t(
 if(st.acRestored){delete st.acRestored;save();setTimeout(()=>toast(t("acRestored")),900)}
 
 /* ---- sign in with e-mail + forgot password (on the entry screen) ---- */
+/* a new password is typed twice, so a typo never locks anyone out */
+const pw2=(cls,id)=>`<label${cls?` class="${cls}"`:""}>${t("acRep")}<input type="password" id="${id}R" autocomplete="new-password"></label>`;
+function pwSame(id,E){const a=$(id),b=$(id+"R");if(!b||a.value===b.value)return true;E.textContent=t(b.value?"acDiff":"acRepNo");b.focus();return false}
 function acLogin(mail){const m=jaModal(`<h2>${t("acLoginT")}</h2>${oaBtns()}
   <form class="jcard2" id="alF" novalidate><label class="jf">${t("acMail")}<input type="email" id="alM" autocomplete="email" value="${esc(mail||"")}"></label>
    <label class="jf">${t("acPassL")}<input type="password" id="alP" autocomplete="current-password"></label><div class="jerr" id="alE" role="alert"></div>
@@ -7781,7 +7784,7 @@ function acLogin(mail){const m=jaModal(`<h2>${t("acLoginT")}</h2>${oaBtns()}
   setTimeout(()=>{const x=$(mail?"alP":"alM");if(x)x.focus()},60)}
 function acForgot(mail,sent){const m=jaModal(sent?`<h2>${t("acForgotT")}</h2><p>${t("acCodeL2",{e:esc(mail)})}</p>
    <form class="jcard2" id="afF" novalidate><label class="jf">${t("acCode")}<input type="text" id="afC" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>
-    <label class="jf">${t("acPass2")}<input type="password" id="afP" autocomplete="new-password"></label><div class="jerr" id="afE" role="alert"></div><div class="jok" id="afOk"></div>
+    <label class="jf">${t("acPass2")}<input type="password" id="afP" autocomplete="new-password"></label>${pw2("jf","afP")}<div class="jerr" id="afE" role="alert"></div><div class="jok" id="afOk"></div>
     <button class="primary" type="submit" id="afGo">${t("acSaveNew")}</button></form><button type="button" class="aclink" id="afRe">${t("acAgain")}</button><button type="button" class="pfback" id="afBk">${t("acBack")}</button>`
   :`<h2>${t("acForgotT")}</h2><p>${t("acForgotL")}</p><form class="jcard2" id="afF" novalidate><label class="jf">${t("acMail")}<input type="email" id="afM" autocomplete="email" value="${esc(mail||"")}"></label>
     <div class="jerr" id="afE" role="alert"></div><button class="primary" type="submit" id="afGo">${t("acSendCode")}</button></form><button type="button" class="pfback" id="afBk">${t("acBack")}</button>`);
@@ -7792,7 +7795,7 @@ function acForgot(mail,sent){const m=jaModal(sent?`<h2>${t("acForgotT")}</h2><p>
     setTimeout(()=>{const x=$("afM");if(x)x.focus()},60);return}
   $("afRe").onclick=async()=>{$("afE").textContent="";$("afOk").textContent="";const er=await send(mail);if(er)$("afE").textContent=er;else $("afOk").textContent=t("acSent")};
   $("afF").onsubmit=async e=>{e.preventDefault();const code=acDigits($("afC").value),pw=$("afP").value,E=$("afE"),b=$("afGo");E.textContent="";$("afOk").textContent="";
-    if(code.length<6){E.textContent=t("acBadCode");return}if(pw.length<8){E.textContent=t("acShort");return}
+    if(code.length<6){E.textContent=t("acBadCode");return}if(pw.length<8){E.textContent=t("acShort");return}if(!pwSame("afP",E))return;
     b.disabled=true;const r=await acApi("verify",{type:"recovery",email:mail,token:code},"POST",false);
     if(!r.ok||!r.j.access_token){b.disabled=false;E.textContent=r.ok?t("acFail"):acErr(r);return}
     const r2=await fetch(`${SB_URL}/auth/v1/user`,{method:"PUT",headers:{apikey:SB_KEY,"Content-Type":"application/json",Authorization:"Bearer "+r.j.access_token},body:JSON.stringify({password:pw})})
@@ -7844,12 +7847,12 @@ function suConsent(sess){const m=jaModal(`<h2>${t("suLastT")}</h2><form class="j
 /* new account with e-mail + password */
 function jaLogin(mail){const m=jaModal(`<h2>${t("suT")}</h2>${oaBtns()}
   <form class="jcard2" id="suF" novalidate><label class="jf">${t("acMail")}<input type="email" id="suM" autocomplete="email" value="${esc(mail||"")}"></label>
-   <label class="jf">${t("acPass")}<input type="password" id="suP" autocomplete="new-password"></label>${suAgree()}<div class="jerr" id="suE" role="alert"></div>
+   <label class="jf">${t("acPass")}<input type="password" id="suP" autocomplete="new-password"></label>${pw2("jf","suP")}${suAgree()}<div class="jerr" id="suE" role="alert"></div>
    <button class="primary" type="submit" id="suGoB">${t("suGo")}</button></form>
   <button type="button" class="aclink" id="acHave">${t("acHave")}</button>`);
   suLegal(m);oaBind(m);$("acHave").onclick=()=>acLogin($("suM").value.trim());
   $("suF").onsubmit=async e=>{e.preventDefault();const em=$("suM").value.trim().toLowerCase(),pw=$("suP").value,E=$("suE"),b=$("suGoB");E.textContent="";
-    if(!acMailOk(em)){E.textContent=t("acBadMail");return}if(pw.length<8){E.textContent=t("acShort");return}if(!$("suOk").checked){E.textContent=t("jaNeedAgree");return}
+    if(!acMailOk(em)){E.textContent=t("acBadMail");return}if(pw.length<8){E.textContent=t("acShort");return}if(!pwSame("suP",E))return;if(!$("suOk").checked){E.textContent=t("jaNeedAgree");return}
     b.disabled=true;const r=await suStart(em);b.disabled=false;
     if(!r.ok){if(/email_exists|user_already_exists/i.test(r.code)||r.msg.includes("already")&&r.msg.includes("registered")){acLogin(em);$("alE").textContent=t("suExists");return}E.textContent=acErr(r);return}
     suCode(em,pw,true)};
@@ -7880,10 +7883,10 @@ oaReturn();
 function acSecure(mail,pw){sheetOpts={acct:1};const S=$("sheet");
   if(!pw){S.innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button><h2 class="section-title" style="margin-top:4px">${t("acSendT")}</h2><p class="hint">${t("acSendL")}</p>
    <form class="pcard acform" id="acF" novalidate><label>${t("acMail")}<input type="email" id="acM" autocomplete="email" value="${esc(mail||"")}"></label>
-    <label>${t("acPass")}<input type="password" id="acP" autocomplete="new-password"></label><div class="acerr" id="acE" role="alert"></div><button class="primary" type="submit" id="acGo">${t("acNext")}</button></form>`;
+    <label>${t("acPass")}<input type="password" id="acP" autocomplete="new-password"></label>${pw2("","acP")}<div class="acerr" id="acE" role="alert"></div><button class="primary" type="submit" id="acGo">${t("acNext")}</button></form>`;
     $("cls").onclick=closeSheet;
     $("acF").onsubmit=async e=>{e.preventDefault();const m=$("acM").value.trim().toLowerCase(),p=$("acP").value,E=$("acE"),b=$("acGo");E.textContent="";
-      if(!acMailOk(m)){E.textContent=t("acBadMail");return}if(p.length<8){E.textContent=t("acShort");return}
+      if(!acMailOk(m)){E.textContent=t("acBadMail");return}if(p.length<8){E.textContent=t("acShort");return}if(!pwSame("acP",E))return;
       b.disabled=true;const r=await acApi("user",{email:m},"PUT");b.disabled=false;if(!r.ok){E.textContent=acErr(r);return}acSecure(m,p)};
     openSheet(t("acSendT"));setTimeout(()=>{const x=$("acM");if(x)x.focus()},80);return}
   S.innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button><h2 class="section-title" style="margin-top:4px">${t("acSendT")}</h2><p class="hint">${t("acCodeL",{e:esc(mail)})}</p>
@@ -7901,9 +7904,9 @@ function acSecure(mail,pw){sheetOpts={acct:1};const S=$("sheet");
   setTimeout(()=>{const x=$("acC");if(x)x.focus()},80)}
 function acPassword(){sheetOpts={acct:1};const S=$("sheet");
   S.innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button><h2 class="section-title" style="margin-top:4px">${t("acPw")}</h2>
-   <form class="pcard acform" id="acF3" novalidate><label>${t("acPass2")}<input type="password" id="acP2" autocomplete="new-password"></label><div class="acerr" id="acE" role="alert"></div><button class="primary" type="submit" id="acGo">${t("acPw")}</button></form>`;
+   <form class="pcard acform" id="acF3" novalidate><label>${t("acPass2")}<input type="password" id="acP2" autocomplete="new-password"></label>${pw2("","acP2")}<div class="acerr" id="acE" role="alert"></div><button class="primary" type="submit" id="acGo">${t("acPw")}</button></form>`;
   $("cls").onclick=closeSheet;
-  $("acF3").onsubmit=async e=>{e.preventDefault();const p=$("acP2").value,E=$("acE"),b=$("acGo");E.textContent="";if(p.length<8){E.textContent=t("acShort");return}
+  $("acF3").onsubmit=async e=>{e.preventDefault();const p=$("acP2").value,E=$("acE"),b=$("acGo");E.textContent="";if(p.length<8){E.textContent=t("acShort");return}if(!pwSame("acP2",E))return;
     b.disabled=true;const r=await acApi("user",{password:p},"PUT");b.disabled=false;if(!r.ok){E.textContent=acErr(r);return}closeSheet();toast(t("acPwOk"))};
   openSheet(t("acPw"));setTimeout(()=>{const x=$("acP2");if(x)x.focus()},80)}
 async function acSignOut(){await pbUpload(true);try{await acApi("logout",null,"POST")}catch(_){}
