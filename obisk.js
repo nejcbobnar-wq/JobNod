@@ -9,7 +9,8 @@
     /* the admin's own browsers are not counted: mark set in the app or by ?nestej=1, removed by ?nestej=0 */
     try {
       var n = q.get("nestej");
-      if (n === "1") localStorage.setItem("jn-nestej", "1"); else if (n === "0") localStorage.removeItem("jn-nestej");
+      if (n === "1") { try { localStorage.setItem("jn-nestej", "1"); } catch (_) {} return; }
+      if (n === "0") localStorage.removeItem("jn-nestej");
       if (localStorage.getItem("jn-nestej") === "1") return;
     } catch (_) {}
     if (!src) {
