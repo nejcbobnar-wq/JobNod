@@ -14,7 +14,8 @@
 - Does not process payments; client and contractor agree on payment directly.
 
 ## Price
-- Free for now, no commission.
+- Always free for clients, job seekers and students. No commission.
+- Launch offer for companies and tradespeople: the first 30 (combined, in order of sign-up) are free forever, the next 20 are free for one year, everyone else is free for 6 months from sign-up. After the free period the prices below apply.
 - Planned prices (excl. VAT, may change): always free for clients, job seekers and students; companies: first ad free, one ad €29 (30 days), 5 ads €99, PRO €49/month or PRO PLUS €490/year; student work: 1 student a month free, then €5 each; tradespeople: no commission; seeing posted jobs is free; choosing a job to send an offer costs €2.50 for a smaller job (repair, installation, replacement; up to 1 day) or €5 for a larger job (renovation, bathroom, facade, roof; several days), with the size set by the client when posting; or PRO €20/month or PRO PLUS €118.80/year (€9.90 a month) for unlimited jobs. Fees only cover running costs.
 
 ## Status and contact
