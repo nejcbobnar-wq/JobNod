@@ -2093,7 +2093,7 @@ function saveProfile(){pdErrs=prValidate(pd);
     if(el){scrollToEl(el);el.focus({preventScroll:true})}
     toast(t("tFix",{n:Object.keys(pdErrs).length}));return}
   pd.co.tax=pd.co.tax?"SI"+taxDigits(pd.co.tax):"";
-  pd.auth=st.profile.auth?prClone(st.profile.auth):pd.auth;st.profile=prClone(pd);pdDirty=false;save();syncMe();renderProfile();renderAll();toast(t("tSaved"))}
+  pd.auth=st.profile.auth?prClone(st.profile.auth):pd.auth;st.profile=prClone(pd);pdDirty=false;save();syncMe();renderProfile();renderAll();toast(t("tSaved"));setTimeout(()=>{try{frSync()}catch(_){}},60)}
 function openMyProfile(p){sheetOpts={me:true};const ini=[p.first,p.last].filter(Boolean).map(w=>w[0]).join("").toUpperCase(),showCo=p.hasCo&&p.co.name;
   const roles=p.roles.map(r=>t(r==="client"?"roleClient":r==="pro"?"rolePro":"roleSeeker"));
   const rt=rating("me");
@@ -2570,7 +2570,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="178";
+const APP_VER="179";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -7181,7 +7181,7 @@ const ME={at:0};
 async function meLoad(){if(!st.member||!st.auth||!st.auth.at)return;if(Date.now()-ME.at<20000)return;ME.at=Date.now();
   try{const m=await sb("rpc/jn_me",{method:"POST",body:{}});if(!m||!m.member)return;
     const was=[!!st.pro,!!st.coPro,!!st.srvVer,!!st.isAdmin,!!st.isMod,!!st.isOwner].join();
-    st.srvPro=!!m.pro;st.srvCoPro=!!m.copro;st.srvVer=!!m.verified;st.isAdmin=!!m.admin;st.isMod=!!m.mod&&!m.admin;st.isOwner=!!m.owner;st.srvMail=String(m.mail||"");st.locked=!!m.locked;st.pro=st.srvPro;st.coPro=st.srvCoPro;save();
+    st.srvPro=!!m.pro;st.srvCoPro=!!m.copro;st.srvVer=!!m.verified;st.isAdmin=!!m.admin;st.isMod=!!m.mod&&!m.admin;st.isOwner=!!m.owner;st.srvMail=String(m.mail||"");st.locked=!!m.locked;st.pro=st.srvPro;st.coPro=st.srvCoPro;save();try{frSet(m.free)}catch(e){console.warn("free",e)}
     if(st.locked)lkShow();else{const l=$("jnLock");if(l)l.remove()}
     if(was!==[!!st.pro,!!st.coPro,!!st.srvVer,!!st.isAdmin,!!st.isMod,!!st.isOwner].join()){try{renderProfile()}catch(_){}try{brUpd()}catch(_){}}
     let n=null;try{n=m.news?JSON.parse(m.news):null}catch(_){}
@@ -7735,7 +7735,7 @@ const acMailOk=m=>/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(m);
 const acDigits=s=>String(s||"").replace(/\D/g,"").slice(0,10);
 
 /* ---- profile backup on the server (so a new phone gets everything back) ---- */
-const PB_SKIP=new Set(["auth","member","isAdmin","isMod","isOwner","srvMail","locked","liveCache","jaHello","puEp","puAt","puOff","instLogged","srvPro","srvCoPro","srvVer","srvBadges","oldLiveId","acRestored","acNudge","pro","coPro"]);
+const PB_SKIP=new Set(["auth","member","isAdmin","isMod","isOwner","srvMail","locked","liveCache","jaHello","puEp","puAt","puOff","instLogged","srvPro","srvCoPro","srvVer","srvBadges","oldLiveId","acRestored","acNudge","pro","coPro","free"]);
 function pbData(){const o={};for(const k in st)if(!PB_SKIP.has(k)&&typeof st[k]!=="function")o[k]=st[k];return o}
 function pbHash(s){let h=5381;for(let i=0;i<s.length;i++)h=(h*33^s.charCodeAt(i))>>>0;return s.length+":"+h}
 const PB={busy:false};
@@ -8092,7 +8092,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   const sx=w.querySelector(".adstats");if(sx)[...sx.children].forEach((d,i)=>{if(i===1||i===2)d.remove()})}}
 
 /* ================= v155: ADMIN PRICE LIST PREVIEW (#cenik) – only the admin sees it, no payments ================= */
-const PRICES={adOne:29,adPack5:99,coPro:49,boost:5,studFreeMonth:1,studEach:5,partners:30,proFee:0,proOffers:0,perJob:5,perJobSmall:2.5,proMonth:20,coProYear:490,proYear:118.8};
+const PRICES={adOne:29,adPack5:99,coPro:49,boost:5,studFreeMonth:1,studEach:5,proFee:0,proOffers:0,perJob:5,perJobSmall:2.5,proMonth:20,coProYear:490,proYear:118.8};
 const eur=n=>(Math.round(n*100)/100).toLocaleString("sl-SI",{minimumFractionDigits:n%1?2:0,maximumFractionDigits:2})+" €";
  
 Object.assign(LANGS.sl,{ccPackP:`${eur(PRICES.adPack5)} (${eur(PRICES.adPack5/5)} na oglas)`,ccProP:`${eur(PRICES.coPro)} / mesec – neomejeno oglasov, na vrhu`,ccBoostP:`+ ${eur(PRICES.boost)} (7 dni na vrhu)`,
@@ -8119,7 +8119,7 @@ function cenDraw(){let w=$("jnCen");if(!w){w=document.createElement("div");w.id=
     ${cenRow("💎 PRO PLUS",eur(P.coProYear)+" / leto","letna naročnina · vse kot PRO, 2 meseca gratis",1)}
     ${cenRow("Izpostavljen oglas","+ "+eur(P.boost),"7 dni na vrhu seznama")}
     ${cenRow("Študentsko delo",eur(P.studEach)+" / študent",P.studFreeMonth+" študent na mesec brezplačno, vsak naslednji "+eur(P.studEach))}
-   </div><p class="hint" style="margin:10px 0 0">🤝 Prvih ${P.partners} partnerskih podjetij je brezplačnih: v Admin → Uporabniki jim dodeliš PRO podjetje.<br>Primerjava: en oglas na velikih portalih stane okoli 150 € ali več.</p></section>
+   </div><p class="hint" style="margin:10px 0 0">🎁 Prvih 30 podjetij in mojstrov (skupaj) ima JobNod brezplačno za vedno, naslednjih 20 eno leto, vsi ostali 6 mesecev. Mesto in datum se določita sama, vidiš ju v Admin → Uporabniki.<br>Primerjava: en oglas na velikih portalih stane okoli 150 € ali več.</p></section>
    <section class="adbox"><h2>🔧 Za mojstre</h2><p class="hint" style="margin:0">Ponudbe strankam, ki iščejo mojstra</p>
     <div style="overflow-x:auto"><table class="cntbl"><thead><tr><th></th><th>Osnovni</th><th>💎 PRO / PRO PLUS</th></tr></thead><tbody>
      <tr><th>Cena</th><td><b>brezplačno</b></td><td><b>PRO ${eur(P.proMonth)} / mesec</b><br><b>PRO PLUS ${eur(P.proYear)} / leto</b><br><small>(le ${eur(P.proYear/12)} na mesec)</small></td></tr>
@@ -8340,6 +8340,56 @@ Object.assign(LANGS.en,{prBusy:"Refreshing …",prDone:"Up to date",prFail:"Coul
  const cancel=()=>{if(g&&g.on)place(0,true);g=null};
  app.addEventListener("touchend",()=>{if(g&&g.on&&g.ready){g=null;refresh()}else cancel()});
  app.addEventListener("touchcancel",cancel)}
+/* ================= v179: FREE PERIODS FOR COMPANIES AND PROS (place and end date come from the database, jn_free) ================= */
+const FREE={n1:30,n2:20,m3:6,warn:30}; /* only for texts in the admin page; the rules are in jn_config */
+const inStore=!!window.Capacitor||/[?&]app=/.test(location.search); /* app stores: no prices or links to the price list */
+Object.assign(LANGS.sl,{frEver:"JobNod imaš brezplačno za vedno",frUntil:"Brezplačno do {d}",frOver:"Brezplačno obdobje je poteklo {d}",frPlace:"Si med prvimi {n} podjetji in mojstri (mesto {m}).",
+ frAfter:"Potem veljajo cene iz cenika. Pred tem te opozorimo.",frAfterS:"Pred iztekom te opozorimo.",frSoon:"Brezplačno obdobje se izteče čez {n}.",frPrice:"Poglej cenik",
+ frLkT:"🔒 Brezplačno obdobje je poteklo",frLkOffer:"Dela lahko še vedno gledaš. Za pošiljanje novih ponudb potrebuješ PRO ali odklep dela.",frLkAd:"Objavljeni oglasi in pogovori ostanejo. Za nov oglas potrebuješ PRO podjetje ali plačljiv oglas.",
+ frLkS:"Objave in pogovori ostanejo, nove ponudbe in oglasi pa so zaklenjeni.",frAsk:"Za odklep nam piši na info@jobnodapp.com."});
+Object.assign(LANGS.en,{frEver:"JobNod is free for you, forever",frUntil:"Free until {d}",frOver:"Your free period ended on {d}",frPlace:"You are among the first {n} companies and pros (place {m}).",
+ frAfter:"After that the price list applies. We will remind you before.",frAfterS:"We will remind you before it ends.",frSoon:"Your free period ends in {n}.",frPrice:"See prices",
+ frLkT:"🔒 Your free period has ended",frLkOffer:"You can still see posted jobs. To send new offers you need PRO or to unlock the job.",frLkAd:"Your ads and chats stay. For a new ad you need PRO company or a paid ad.",
+ frLkS:"Your posts and chats stay, but new offers and ads are locked.",frAsk:"To unlock, write to info@jobnodapp.com."});
+{const css=document.createElement("style");css.textContent=`.frcard{padding:12px 16px}.frcard b{display:block;font-size:15.5px}.frcard small{display:block;color:var(--muted);font-size:13px;line-height:1.45;margin-top:2px}
+.frcard.soon{box-shadow:inset 0 0 0 1.5px #F59E0B}.frcard.over{box-shadow:inset 0 0 0 1.5px #E5484D}`;document.head.appendChild(css)}
+const frDate=v=>{const d=new Date(v);return isNaN(d)?"":fdate([d.getFullYear(),d.getMonth()+1,d.getDate()].join("-"))};
+const frDays=f=>Math.ceil((new Date(f.until)-Date.now())/864e5);
+const frFirm=()=>isCo()||!!(st.profile&&(st.profile.roles||[]).includes("pro"));
+const frLock=k=>!TM&&!st.isAdmin&&!!(st.free&&st.free.lock&&st.free.lock[k]);
+function frHtml(){const f=st.free;if(!f||TM||st.isAdmin||!frFirm())return "";
+  const n=frDays(f),anyLock=frLock("offer")||frLock("zap"),soon=!f.ever&&!f.over&&n<=FREE.warn;
+  if(f.over&&!anyLock)return ""; /* the lock is off: everything is still free, nothing to say */
+  const link=inStore||f.ever?"":` <a href="cenik.html" target="_blank" rel="noopener">${t("frPrice")}</a>`;
+  return `<section class="pcard frcard${f.over?" over":soon?" soon":""}" id="frCard"><b>${f.ever?"🎁 "+t("frEver"):f.over?"🔒 "+t("frOver",{d:frDate(f.until)}):"🎁 "+t("frUntil",{d:frDate(f.until)})}</b>
+   <small>${f.ever||f.mesto?(f.mesto?t("frPlace",{n:f.ever?FREE.n1:FREE.n1+FREE.n2,m:f.mesto}):""):""}${f.ever?"":" "+(f.over?t("frLkS")+" "+t("frAsk"):t(inStore?"frAfterS":"frAfter"))}${link}</small></section>`}
+{const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{const h=document.querySelector("#profile .phero");if(h&&!$("frCard"))h.insertAdjacentHTML("afterend",frHtml())}catch(e){console.warn("free",e)}return x}}
+function frSheet(title,text){sheetOpts={free:1};$("sheet").innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button>
+   <h2 style="margin:4px 40px 10px 0">${title}</h2><p style="line-height:1.55;margin:0">${text}</p>${inStore?"":`<p style="margin:12px 0 0"><a href="cenik.html" target="_blank" rel="noopener">${t("frPrice")}</a></p>`}
+   <button class="primary" type="button" id="frOk" style="width:100%;margin-top:16px">${t("nwOk")}</button>`;
+  $("cls").onclick=closeSheet;$("frOk").onclick=closeSheet;openSheet(title)}
+const frLockSheet=k=>frSheet(t("frLkT"),t(inStore?"frLkS":k==="offer"?"frLkOffer":"frLkAd")+" "+t("frAsk"));
+/* reminder once, 30 days before the end */
+function frWarn(){const f=st.free;if(!f||f.ever||f.over||TM||st.isAdmin||!frFirm()||st.frWarn===f.until)return;const n=frDays(f);if(n>FREE.warn)return;
+  if(!$("sheetWrap").hidden){setTimeout(frWarn,4000);return}
+  st.frWarn=f.until;save();frSheet("🎁 "+t("frUntil",{d:frDate(f.until)}),t("frSoon",{n:nDaysT(n)})+(inStore?"":" "+t("frAfter").split(".")[0]+"."))}
+const nDaysT=n=>num(n)+" "+pl(n,["dan","dneva","dni","dni"],["day","days"]);
+/* called with every answer from jn_me */
+function frSet(f){const a=JSON.stringify(st.free||null),b=JSON.stringify(f||null);st.free=f||null;if(a!==b){save();if(!pdDirty)try{renderProfile()}catch(_){}}setTimeout(frWarn,1500)}
+/* profile just saved: send it to the database at once, so the place is given by order */
+async function frSync(){if(TM||st.isAdmin||st.free||!frFirm())return;if(await pbUpload(true)){ME.at=0;meLoad()}}
+/* locked: stop before the form opens; the database checks again */
+{const _o=openOffer;openOffer=function(id){if(frLock("offer")&&!dealFor("job",id))return frLockSheet("offer");return _o(id)}}
+{const _rc=renderCoAds;renderCoAds=function(...r){if(coForm&&frLock(coForm.kind==="stud"?"stud":"zap")){coForm=null;frLockSheet("ad")}return _rc(...r)}}
+{const _sb=sb;sb=async function(path,opt={}){const post=String(opt.method||"GET").toUpperCase()==="POST",p=String(path).split("?")[0];
+  try{const r=await _sb(path,opt);if(post&&p==="ads"&&st.free&&st.free.over){ME.at=0;setTimeout(meLoad,50)}return r}
+  catch(e){if(String(e&&e.message||e).includes("jn_free_lock")){ME.at=0;meLoad();frLockSheet(p==="offers"?"offer":"ad")}throw e}}}
+/* admin: places taken + free period of every user */
+const frTxt=f=>!f?"ni podjetje ali mojster":(String(f.until).toLowerCase().includes("infinity")?"za vedno":new Date(f.until)<=new Date()?"poteklo "+frDate(f.until):"do "+frDate(f.until))+(f.mesto?` · mesto ${f.mesto}`:"");
+{const _d=adDet;adDet=function(u){const h=_d(u);if(!st.isAdmin||u.admin)return h;const id=esc(u.id);
+  return h.replace('<div class="addet">',`<div class="addet"><div class="adl"><b>🎁 Brezplačno</b><span>${frTxt(u.free)}</span></div><div class="adbtns">${[[1,"+1 mesec"],[6,"+6 mesecev"],[-1,"Za vedno"]].map(([n,l])=>`<button class="ghost" data-a="set" data-w="free" data-n="${n}" data-u="${id}">${l}</button>`).join("")}</div>`)}}
+{const _d=adDraw;adDraw=function(){_d();const q=$("adQ");if(!st.isAdmin||!q||$("adFree"))return;const M=(AD.users||[]).map(u=>u.free&&u.free.mesto).filter(Boolean),a=M.filter(m=>m<=FREE.n1).length,b=M.length-a;
+  q.insertAdjacentHTML("beforebegin",`<p class="hint" id="adFree" style="margin:0 0 12px">🎁 Zasedena brezplačna mesta: <b>${a} od ${FREE.n1}</b> za vedno, <b>${b} od ${FREE.n2}</b> za eno leto. Vsi naslednji imajo ${FREE.m3} mesecev.</p>`)}}
 </script>
 </body>
 </html>
