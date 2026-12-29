@@ -111,8 +111,8 @@ a{color:var(--accent)}
 
  <h2>🎁 Začetna ponudba za podjetja in mojstre</h2>
  <div class="rows">
-  <div class="row"><span>Prvih 30 podjetij in mojstrov<small>skupaj, po vrstnem redu vpisa podjetja</small></span><b>brezplačno za vedno</b></div>
-  <div class="row"><span>Naslednjih 20<small>skupaj, od vpisa podjetja</small></span><b>1 leto brezplačno</b></div>
+  <div class="row"><span>Prvih 30 podjetij in mojstrov<small>skupaj, po vrstnem redu vpisa podjetja</small><small id="left1" hidden></small></span><b>brezplačno za vedno</b></div>
+  <div class="row"><span>Naslednjih 20<small>skupaj, od vpisa podjetja</small><small id="left2" hidden></small></span><b>1 leto brezplačno</b></div>
   <div class="row"><span>Vsi ostali<small>od vpisa podjetja</small></span><b>6 mesecev brezplačno</b></div>
  </div>
  <p class="note" style="margin-top:14px">Mesto dobiš in obdobje začne teči, ko v aplikaciji shraniš profil podjetja ali s.p. z veljavno davčno številko. Vsako podjetje dobi eno mesto. Po izteku brezplačnega obdobja veljajo spodnje cene.</p>
@@ -159,6 +159,11 @@ a{color:var(--accent)}
  <div class="cta" style="margin-top:20px"><a class="btn p" href="./">⬇ Prenesi aplikacijo</a><a class="btn g" href="o-jobnodu.html#vprasanja">Pogosta vprašanja</a></div>
 </main>
 <footer><div class="wrap"><span>© 2026 JobNod · <a href="./">jobnodapp.com</a> · <a href="o-jobnodu.html">O JobNodu</a> · <a href="blog/">Blog</a> · <a href="pogoji.html">Pogoji uporabe</a> · <a href="zasebnost.html">Zasebnost</a></span><span>info@jobnodapp.com</span></div></footer>
+<script>
+/* prosta mesta: prava števila iz baze, brez njih se ne pokaže nič */
+fetch("https://eivqantbqesybjhlrdpp.supabase.co/rest/v1/rpc/jn_free_left",{method:"POST",headers:{apikey:"sb_publishable_3tckIMPjhDhSoH8XEC_Yww_Z-aU9hGv","Content-Type":"application/json"},body:"{}"}).then(r=>r.ok?r.json():null).then(d=>{if(!d||!d.n1)return;
+ [["left1",d.left1,d.n1],["left2",d.left2,d.n2]].forEach(([id,n,m])=>{const e=document.getElementById(id);e.textContent=n>0?"Prosta mesta: "+n+" od "+m:"Vsa mesta so zasedena";e.style.color="var(--accent)";e.style.fontWeight="800";e.hidden=false})}).catch(()=>{});
+</script>
 <script src="/obisk.js" defer></script>
 </body>
 </html>
