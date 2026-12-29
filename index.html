@@ -7776,9 +7776,7 @@ function acLogin(mail){const m=jaModal(`<h2>${t("acLoginT")}</h2>${oaBtns()}
   $("alF").onsubmit=async e=>{e.preventDefault();const em=$("alM").value.trim().toLowerCase(),pw=$("alP").value,E=$("alE"),b=$("alGo");E.textContent="";
     if(!acMailOk(em)){E.textContent=t("acBadMail");return}if(!pw){E.textContent=t("acWrong");return}
     b.disabled=true;const r=await acApi("token?grant_type=password",{email:em,password:pw},"POST",false);
-    if(!r.ok){b.disabled=false;
-      if(/email_not_confirmed/i.test(r.code)||r.msg.includes("not confirmed")){await suResend(em);suCode(em,pw);return}
-      E.textContent=acErr(r);return}await acFinish(r.j,E);b.disabled=false};
+    if(!r.ok){b.disabled=false;E.textContent=acErr(r);return}await acFinish(r.j,E);b.disabled=false};
   setTimeout(()=>{const x=$(mail?"alP":"alM");if(x)x.focus()},60)}
 function acForgot(mail,sent){const m=jaModal(sent?`<h2>${t("acForgotT")}</h2><p>${t("acCodeL2",{e:esc(mail)})}</p>
    <form class="jcard2" id="afF" novalidate><label class="jf">${t("acCode")}<input type="text" id="afC" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>
@@ -7851,26 +7849,26 @@ function jaLogin(mail){const m=jaModal(`<h2>${t("suT")}</h2>${oaBtns()}
   suLegal(m);oaBind(m);$("acHave").onclick=()=>acLogin($("suM").value.trim());
   $("suF").onsubmit=async e=>{e.preventDefault();const em=$("suM").value.trim().toLowerCase(),pw=$("suP").value,E=$("suE"),b=$("suGoB");E.textContent="";
     if(!acMailOk(em)){E.textContent=t("acBadMail");return}if(pw.length<8){E.textContent=t("acShort");return}if(!$("suOk").checked){E.textContent=t("jaNeedAgree");return}
-    b.disabled=true;const r=await acApi("signup",{email:em,password:pw},"POST",false);b.disabled=false;
-    const u=r.j.user||r.j,taken=r.ok?!r.j.access_token&&Array.isArray(u.identities)&&!u.identities.length:/email_exists|user_already_exists/i.test(r.code)||r.msg.includes("already registered");
-    if(taken){acLogin(em);$("alE").textContent=t("suExists");return}
-    if(!r.ok){E.textContent=acErr(r);return}
-    if(r.j.access_token){b.disabled=true;await acFinish(r.j,E,true);b.disabled=false;return}
+    b.disabled=true;const r=await suStart(em);b.disabled=false;
+    if(!r.ok){if(/email_exists|user_already_exists/i.test(r.code)||r.msg.includes("already")&&r.msg.includes("registered")){acLogin(em);$("alE").textContent=t("suExists");return}E.textContent=acErr(r);return}
     suCode(em,pw,true)};
   setTimeout(()=>{const x=$(mail?"suP":"suM");if(x)x.focus()},60)}
-const suResend=em=>acApi("resend",{type:"signup",email:em},"POST",false);
+/* same road as "add e-mail" in Moj račun: an empty key for this phone first, then the address is confirmed with the e-mailed code; without the code it is never a member */
+async function suStart(em){if(st.auth&&acClaims().is_anonymous!==true){st.auth=null;save()}
+  if(st.auth)await jaRefresh();
+  if(!st.auth){const a=await acApi("signup",{data:{}},"POST",false);if(!a.ok)return a;if(!jaSet(a.j))return {ok:false,status:0,j:{},code:"net",msg:""}}
+  return acApi("user",{email:em},"PUT")}
 function suCode(em,pw,agreed){jaModal(`<h2>${t("suCodeT")}</h2><p>${t("suCodeL",{e:esc(em)})}</p>
   <form class="jcard2" id="svF" novalidate><label class="jf">${t("acCode")}<input type="text" id="svC" inputmode="numeric" autocomplete="one-time-code" maxlength="10"></label>
    <div class="jerr" id="svE" role="alert"></div><div class="jok" id="svOk"></div><button class="primary" type="submit" id="svGo">${t("suEnter")}</button></form>
   <button type="button" class="aclink" id="svRe">${t("acAgain")}</button><button type="button" class="pfback" id="svBk">${t("acBack")}</button>`);
   $("svBk").onclick=()=>jaLogin(em);
-  $("svRe").onclick=async()=>{$("svE").textContent="";$("svOk").textContent="";const r=await suResend(em);if(r.ok)$("svOk").textContent=t("acSent");else $("svE").textContent=acErr(r)};
+  $("svRe").onclick=async()=>{$("svE").textContent="";$("svOk").textContent="";const r=await suStart(em);if(r.ok)$("svOk").textContent=t("acSent");else $("svE").textContent=acErr(r)};
   let sess=null;
   $("svF").onsubmit=async e=>{e.preventDefault();const code=acDigits($("svC").value),E=$("svE"),b=$("svGo");E.textContent="";$("svOk").textContent="";
     if(!sess&&code.length<6){E.textContent=t("acBadCode");return}b.disabled=true;
-    if(!sess){const r=await acApi("verify",{type:"signup",email:em,token:code},"POST",false);if(!r.ok||!r.j.access_token){b.disabled=false;E.textContent=r.ok?t("acFail"):acErr(r);return}
+    if(!sess){const r=await acApi("verify",{type:"email_change",email:em,token:code});if(!r.ok||!r.j.access_token){b.disabled=false;E.textContent=r.ok?t("acFail"):acErr(r);return}
       sess=r.j;jaSet(sess);
-      /* the password typed now always counts, even if someone once started an account with this address */
       const p=await acApi("user",{password:pw},"PUT");if(!p.ok&&!/same_password/i.test(p.code)){sess=null;st.auth=null;save();b.disabled=false;acForgot(em);$("afE").textContent=t("acFail");return}}
     await acFinish(sess,E,agreed);b.disabled=false};
   setTimeout(()=>{const x=$("svC");if(x)x.focus()},60)}
