@@ -57,3 +57,29 @@
     addEventListener("pagehide", send);
   } catch (_) {}
 })();
+
+/* Blog: public number of reads next to the date, on the list and under the title of an article. Only totals per article come from the server.
+   Runs for everyone, also in browsers that are not counted. If the number can't be loaded, the page stays as it was. */
+(function () {
+  try {
+    var MIN = 1; /* articles with fewer reads show no number */
+    var here = location.pathname, onList = /^\/blog\/(index(\.html)?)?$/.test(here);
+    if (!/^\/blog\//.test(here) || (/localhost|127\.0\.0\.1/.test(location.hostname) && !window.__obiskTest)) return;
+    var word = function (n) { var r = n % 100; return r === 1 ? "ogled" : r === 2 ? "ogleda" : r === 3 || r === 4 ? "ogledi" : "ogledov"; };
+    var slug = function (path) { return path.replace(/^\/|\.html$/g, "").toLowerCase(); };
+    fetch("https://eivqantbqesybjhlrdpp.supabase.co/rest/v1/rpc/jn_blog_reads", {
+      headers: { apikey: "sb_publishable_3tckIMPjhDhSoH8XEC_Yww_Z-aU9hGv" }
+    }).then(function (r) { return r.ok ? r.json() : {}; }).then(function (all) {
+      var put = function (meta, page) {
+        var n = Object.prototype.hasOwnProperty.call(all || {}, page) ? Number(all[page]) : 0;
+        if (!meta || !(n >= MIN)) return;
+        var s = document.createElement("span");
+        s.className = "reads"; s.style.cssText = "font-weight:700;color:var(--ink);white-space:nowrap";
+        s.textContent = String(n).replace(/\B(?=(\d{3})+$)/g, ".") + " " + word(n);
+        meta.prepend(s, " · ");
+      };
+      if (onList) document.querySelectorAll("a.post").forEach(function (a) { put(a.querySelector(".meta"), slug(a.pathname)); });
+      else put(document.querySelector(".hero .meta"), slug(here));
+    }).catch(function () {});
+  } catch (_) {}
+})();
