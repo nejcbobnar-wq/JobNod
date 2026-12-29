@@ -2570,7 +2570,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="183";
+const APP_VER="184";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -8404,6 +8404,17 @@ const frTxt=f=>!f?"ni podjetje ali mojster":(String(f.until).toLowerCase().inclu
   return h.replace('<div class="addet">',`<div class="addet"><div class="adl"><b>🎁 Brezplačno</b><span>${frTxt(u.free)}</span></div><div class="adbtns">${[[1,"+1 mesec"],[6,"+6 mesecev"],[-1,"Za vedno"]].map(([n,l])=>`<button class="ghost" data-a="set" data-w="free" data-n="${n}" data-u="${id}">${l}</button>`).join("")}</div>`)}}
 {const _d=adDraw;adDraw=function(){_d();const q=$("adQ");if(!st.isAdmin||!q||$("adFree"))return;const M=(AD.users||[]).map(u=>u.free&&u.free.mesto).filter(Boolean),a=M.filter(m=>m<=FREE.n1).length,b=M.length-a;
   q.insertAdjacentHTML("beforebegin",`<p class="hint" id="adFree" style="margin:0 0 12px">🎁 Zasedena brezplačna mesta: <b>${a} od ${FREE.n1}</b> za vedno, <b>${b} od ${FREE.n2}</b> za eno leto. Vsi naslednji imajo ${FREE.m3} mesecev.</p>`)}}
+/* ================= v184: PLACES LEFT ON THE START PAGE (real numbers from jn_free_left; nothing is shown without them) ================= */
+Object.assign(LANGS.sl,{flEver:"Brezplačno za vedno",flYear:"Brezplačno eno leto",flLeft:"prosta mesta: {n} od {m}",flWho:"za mojstre in podjetja"});
+Object.assign(LANGS.en,{flEver:"Free forever",flYear:"Free for one year",flLeft:"places left: {n} of {m}",flWho:"for tradespeople and companies"});
+{const css=document.createElement("style");css.textContent=`#jaGate .jleft{display:flex;align-items:center;gap:10px;width:fit-content;max-width:100%;box-sizing:border-box;margin:14px 0 0;padding:10px 14px;border-radius:16px;background:var(--surface);border:1.5px solid color-mix(in srgb,#FF5E3A 40%,var(--surface));color:var(--ink);text-decoration:none;text-align:left;font-size:15px;line-height:1.35}
+#jaGate .jleft i{font-style:normal;font-size:22px}#jaGate .jleft b{display:block}#jaGate .jleft small{display:block;color:var(--muted);font-size:13px}@media (max-width:760px){#jaGate .jleft{margin-left:auto;margin-right:auto}}`;document.head.appendChild(css)}
+const FL={d:null};
+function flDraw(){const c=document.querySelector("#jaGate .jcta"),d=FL.d;if(!c||!d||inStore)return;const old=$("jaLeft");if(old)old.remove();
+  const a=d.left1>0?["flEver",d.left1,d.n1]:d.left2>0?["flYear",d.left2,d.n2]:null;if(!a)return;
+  c.insertAdjacentHTML("afterend",`<a class="jleft" id="jaLeft" href="cenik.html"><i>🎁</i><span><b>${t(a[0])} · ${t("flLeft",{n:num(a[1]),m:num(a[2])})}</b><small>${t("flWho")}</small></span></a>`)}
+{const _g=jaGate;jaGate=function(...r){const x=_g(...r);try{flDraw()}catch(_){}return x}}
+if($("jaGate")&&!inStore)fetch(`${SB_URL}/rest/v1/rpc/jn_free_left`,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:"{}"}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.n1){FL.d=d;flDraw()}}).catch(()=>{});
 </script>
 </body>
 </html>
