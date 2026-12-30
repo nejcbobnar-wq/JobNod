@@ -2569,7 +2569,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="199";
+const APP_VER="200";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -7621,6 +7621,24 @@ function rtTiles(){const R=$("p-roles");if(!R)return;const g=R.querySelector(".r
   else $("rtEmp").checked=rtEmpOn()}
 {const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{rtTiles()}catch(e){console.warn("rt",e)}return x}}
 document.addEventListener("change",e=>{const cb=e.target;if(cb.matches&&cb.matches('#p-roles input[data-arr="roles"][value="pro"]')&&cb.checked)rtOpenMp()});
+/* v200: »Zaposlujem« can't go off while an own ad is open; the tile now says so and leads to the ads, instead of jumping back without a word */
+Object.assign(LANGS.sl,{emOpen:"Imaš še {x}. Najprej ga odstrani, potem lahko izklopiš »Zaposlujem«.",emOpenN:"Imaš še {x}. Najprej jih odstrani, potem lahko izklopiš »Zaposlujem«.",emGo:"Pokaži moje oglase"});
+Object.assign(LANGS.en,{emOpen:"You still have {x}. Remove it first, then you can switch off “I'm hiring”.",emOpenN:"You still have {x}. Remove them first, then you can switch off “I'm hiring”.",emGo:"Show my ads"});
+const EM={note:false,at:0};
+const emAds=n=>lang==="sl"?n+" "+(n%100===1?"odprt oglas":n%100===2?"odprta oglasa":n%100===3||n%100===4?"odprte oglase":"odprtih oglasov"):n+(n===1?" open ad":" open ads");
+function emNote(){const g=$("p-roles")&&$("p-roles").querySelector(".roles"),n=(st.myAds||[]).length;let b=$("emNote");if(!n)EM.note=false;if(!g||!EM.note){if(b)b.remove();return}
+  if(!b){g.insertAdjacentHTML("afterend",`<div id="emNote" class="pcard" role="alert" style="margin:10px 0 0;padding:14px 16px;border:1.5px solid var(--accent)"><p style="margin:0 0 10px;font-weight:600"></p><button type="button" class="primary" id="emGo" style="width:100%;margin:0"></button></div>`);b=$("emNote");$("emGo").addEventListener("click",emGo)}
+  b.querySelector("p").textContent=t(n%100===1&&lang==="sl"||n===1?"emOpen":"emOpenN",{x:emAds(n)});$("emGo").textContent=t("emGo")}
+function emGo(){const m=st.myAds.some(a=>a.kind!=="stud")?"zap":"stud";EM.note=false;emNote();if(st.mode!==m){setMode(m);renderAll()}show("coads");renderCoAds();
+  setTimeout(()=>{const b=document.querySelector("#coads [data-carm]"),c=b&&(b.closest(".pcard")||b);if(c)try{scrollToEl(c,"start")}catch(_){c.scrollIntoView({block:"start"})}},150)}
+/* an own ad taken down elsewhere (another device) also leaves this phone */
+async function emSync(now){if(TM||!jaIsIn()||!now&&(document.hidden||Date.now()-EM.at<60000))return;const mine=(st.myAds||[]).filter(a=>a.rid);if(!mine.length)return;EM.at=Date.now();
+  try{const rows=await sb(`ads?id=in.(${mine.map(a=>a.rid).join(",")})&select=id,status`);if(!Array.isArray(rows))return;const off=new Set(rows.filter(r=>r.status==="removed").map(r=>r.id));if(!off.size)return;
+    st.myAds=st.myAds.filter(a=>!off.has(a.rid));save();renderHire();renderStud();if(!$("v-coads").hidden&&!coForm)renderCoAds()}catch(e){console.warn("own ads",e)}}
+setTimeout(()=>emSync(),3000);setInterval(()=>emSync(),15000);
+document.addEventListener("change",async e=>{const c=e.target;if(!c||c.id!=="rtEmp"||c.checked||!(st.myAds||[]).length)return;e.stopPropagation();c.checked=true;EM.note=true;emNote();
+  await emSync(true);if((st.myAds||[]).length){emNote();return}EM.note=false;emNote();const x=$("rtEmp");if(x&&x.checked)x.click()},true);
+{const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{emNote()}catch(e){console.warn("em",e)}return x}}
 /* v151: landing page shows real posts read-only (title, category, town, date, pay) once a section has 5+.
    v198: open job ads (Zaposlitve, Študentsko delo) are open to everyone from the first one on, with description and employer; applying asks for the details (see v198 below) */
 Object.assign(LANGS.sl,{pfSee:"Poglej {x} →",pfLeadA:"Oglase lahko pregleda vsak. Podatke vpišeš šele, ko se prijaviš na delo.",pfNewT:"Proste zaposlitve",pfAll:"{t} ({n}) →",pfTx_zap:"Zaposlitve",pfTx_stud:"Študentsko delo",pfApply:"Prijavi se na to delo",pfCo:"Delodajalec",pfCoNo:"Delodajalca vidiš po prijavi",pfT_mojster:"Iščem mojstra – objave",pfT_zap:"Zaposlitve – objave",pfT_stud:"Študentsko delo – objave",pfLead:"To so prave objave iz aplikacije. Prikazani so samo naslov, kraj in datum.",
