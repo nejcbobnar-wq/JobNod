@@ -2236,7 +2236,7 @@ const appStatusTxt=x=>x.id&&st.deals.some(d=>d.kind==="app"&&d.role!=="company"&
 
 /* ---------- deals & chat ---------- */
 function newDeal(o){const d=Object.assign({id:"d"+now()+Math.random().toString(36).slice(2,5),msgs:[],unread:0,pay:"none",created:now()},o);st.deals.unshift(d);save();return d}
-const dealFor=(kind,item,other)=>st.deals.find(d=>d.kind===kind&&d.item===item&&(!other||d.other===other));
+const dealFor=(kind,item,other)=>st.deals.find(d=>d.kind===kind&&d.item===item&&!d.cancel&&(!other||d.other===other));
 function sysMsg(d,k,p){d.msgs.push({from:"sys",k,p:p||{},ts:now()});save()}
 function theirMsg(d,text){d.msgs.push({from:"them",text,ts:now()});if(sheetOpts.chat!==d.id)d.unread=(d.unread||0)+1;save();updBell();if(sheetOpts.chat===d.id)drawChat(d.id);if(!$("v-msgs").hidden)renderMsgs()}
 function later(ms,fn){setTimeout(fn,ms)}
@@ -2568,7 +2568,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="191";
+const APP_VER="192";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -8537,8 +8537,8 @@ function dlDraw(d){ivRefresh(d);renderMine();renderPosts()}
 const dlOn=d=>d.live&&(d.kind==="job"?["agreed","progress"]:["interview","ivok"]).includes(d.status);
 /* my own post behind this deal is gone */
 const dlOrphan=d=>dlOn(d)&&(d.kind==="job"?d.role==="client"&&!st.userJobs.some(j=>j.id===d.item):d.role==="company"&&!st.myAds.some(a=>a.id===d.item));
-function dlCancel(d,mine){const ttl=dealTitle(d);if(ttl!=="—")d.ttl=ttl;d.status="declined";d.cancel=true;d.fin=0;d.reminder=false;d.og=null;if(d.kind==="app")d.iv={state:"none"};
-  sysMsg(d,d.kind==="app"?"mDlCanA":"mDlCanJ");if(mine)dlSend(d,"cancel");dlDraw(d)}
+function dlCancel(d,mine,gone){const ttl=dealTitle(d);if(ttl!=="—")d.ttl=ttl;d.status="declined";d.cancel=true;d.fin=0;d.reminder=false;d.og=null;if(d.kind==="app")d.iv={state:"none"};
+  sysMsg(d,d.kind==="app"?"mDlCanA":"mDlCanJ");if(mine)dlSend(d,"cancel");if(d.kind==="job")dlFree(d,mine,gone);dlDraw(d)}
 {const _da=dealAct;dealAct=function(id,a){const d=st.deals.find(x=>x.id===id);if(!d||!d.live||d.kind!=="job")return _da(id,a);const pro=d.role==="pro";
   if(a==="start"&&pro){if(d.status!=="agreed")return;d.status="progress";sysMsg(d,"mStarted");dlSend(d,"start");dlDraw(d);return}
   if(a==="finish"&&pro){if(d.status!=="progress"||d.fin)return;d.fin=now();sysMsg(d,"mDlFin");dlSend(d,"finish");dlDraw(d);return}
@@ -8547,7 +8547,7 @@ function dlCancel(d,mine){const ttl=dealTitle(d);if(ttl!=="—")d.ttl=ttl;d.stat
   return _da(id,a)}}
 /* a step from the other side; each side may send only its own steps */
 function dlGot(d,k){const n=(key)=>{if(sheetOpts.chat!==d.id)d.unread=(d.unread||0)+1;notify(key,{x:dealOther(d).name,y:dealTitle(d)},{chat:d.id})},app=d.kind==="app",cl=d.role==="client";
-  if(k==="cancel"){if((app?d.role==="company":cl)||!dlOn(d))return;dlCancel(d,false);n(app?"nDlCanA":"nDlCanJ");dlDraw(d);return}
+  if(k==="cancel"){if(!dlOn(d))return;dlCancel(d,false);n(app?"nDlCanA":"nDlCanJ");dlDraw(d);return}
   if(app)return;
   if(cl&&k==="start"&&d.status==="agreed"){d.status="progress";sysMsg(d,"mStarted");n("nDlStart")}
   else if(cl&&k==="finish"&&["agreed","progress"].includes(d.status)&&!d.fin){d.status="progress";d.fin=now();sysMsg(d,"mDlFin");n("nDlFin")}
@@ -8564,7 +8564,7 @@ function dlGot(d,k){const n=(key)=>{if(sheetOpts.chat!==d.id)d.unread=(d.unread|
     if(d.role==="pro"){rm("finish");box.insertAdjacentHTML("afterend",`<p class="dlwait" role="status">${t("dlWait")}</p>`)}
     else{rm("confirm");box.insertAdjacentHTML("beforeend",`<div class="ivcard them dlask"><span class="ivw">${t("dlAsk")}</span><span class="ivl">${esc(t("dlAskD",{x:dealOther(d).name}))}</span><div class="ivbtns"><button class="primary sm" data-dl="confirm">${t("dlYes")}</button><button class="ghost sm" data-dl="dlno">${t("dlNot")}</button></div></div>`);
       box.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>dealAct(id,b.dataset.dl))}}
-  if(dlOrphan(d)){sh.querySelectorAll(".ivacts,.ogacts").forEach(e=>e.remove());box.insertAdjacentHTML("afterend",`<div class="chatacts"><p class="hint" style="margin:0">${t("dlOffD")}</p><button class="ghost" id="dlOff">${t("dlOff")}</button></div>`);$("dlOff").onclick=()=>dlCancel(d,true)}
+  if(dlOrphan(d)){sh.querySelectorAll(".ivacts,.ogacts").forEach(e=>e.remove());box.insertAdjacentHTML("afterend",`<div class="chatacts"><p class="hint" style="margin:0">${t("dlOffD")}</p><button class="ghost" id="dlOff">${t("dlOff")}</button></div>`);$("dlOff").onclick=()=>dlCancel(d,true,true)}
   box.scrollTop=box.scrollHeight;return x}}
 /* rating opens only when the job is done */
 {const fix=(root,sel,role,get)=>{if(!root)return;root.querySelectorAll(sel).forEach(b=>{const id=get(b),d=st.deals.find(x=>x.kind==="job"&&x.item===id&&x.role===role&&x.live);if(!d)return;
@@ -8575,11 +8575,11 @@ function dlGot(d,k){const n=(key)=>{if(sheetOpts.chat!==d.id)d.unread=(d.unread|
 const dlLines=ds=>`<ul class="dlrm">${ds.map(d=>{const p=d.kind==="app"?d.iv&&d.iv.date?d.iv:d.offer:d.offer;return `<li>${esc(dealOther(d).name)}${p&&p.date?", "+esc(ivWhen(p)):""}</li>`}).join("")}</ul>`;
 const dlJobDeals=id=>st.deals.filter(d=>d.kind==="job"&&d.role==="client"&&d.item===id&&dlOn(d)),dlAdDeals=id=>st.deals.filter(d=>d.kind==="app"&&d.role==="company"&&d.item===id&&dlOn(d));
 window.addEventListener("click",e=>{const q=s=>e.target.closest&&e.target.closest(s);
-  const y=q("[data-cayes]");if(y){dlAdDeals(y.dataset.cayes).forEach(d=>dlCancel(d,true));return}
+  const y=q("[data-cayes]");if(y){dlAdDeals(y.dataset.cayes).forEach(d=>dlCancel(d,true,true));return}
   const b=q("#posts [data-del]");if(!b||DL.pass)return;const id=b.dataset.del,ds=dlJobDeals(id);if(!ds.length)return;e.stopImmediatePropagation();e.preventDefault();
   sheetOpts={dlrm:1};$("sheet").innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button><h2 class="section-title" style="margin-top:4px">${t("dlRmT")}</h2><p style="margin:0">${t("dlRmJ")}</p>${dlLines(ds)}
    <div class="two"><button class="ghost" id="dlN">${t("cancel")}</button><button class="primary" id="dlY">${t("dlRmYes")}</button></div>`;
-  $("cls").onclick=$("dlN").onclick=closeSheet;$("dlY").onclick=()=>{closeSheet();ds.forEach(d=>dlCancel(d,true));const n=[...document.querySelectorAll("#posts [data-del]")].find(z=>z.dataset.del===id);DL.pass=true;try{if(n)n.click()}finally{DL.pass=false}renderAgenda()};
+  $("cls").onclick=$("dlN").onclick=closeSheet;$("dlY").onclick=()=>{closeSheet();ds.forEach(d=>dlCancel(d,true,true));const n=[...document.querySelectorAll("#posts [data-del]")].find(z=>z.dataset.del===id);DL.pass=true;try{if(n)n.click()}finally{DL.pass=false}renderAgenda()};
   openSheet(t("dlRmT"))},true);
 {const _rc=renderCoAds;renderCoAds=function(...r){const x=_rc(...r);document.querySelectorAll("#coads [data-cayes]").forEach(b=>{const ds=dlAdDeals(b.dataset.cayes);if(!ds.length)return;b.textContent=t("dlRmYes");b.closest(".two").insertAdjacentHTML("beforebegin",`<div class="dlwarn">${t("dlRmA")}${dlLines(ds)}</div>`)});return x}}
 /* steps that arrived while an older version was open */
@@ -8589,6 +8589,46 @@ if(!st.fix191){st.fix191=true;mdNotesGone(n=>n.k==="nPaid");st.deals.filter(d=>d
     d.msgs=d.msgs.filter(m=>!(m.from==="them"&&[LANGS.sl.rThanksDone,LANGS.en.rThanksDone].includes(m.text)));
     if(d.status==="done"){d.status="progress";d.fin=now();d.msgs=d.msgs.filter(m=>m.k!=="mDone");sysMsg(d,"mDlFin");dlSend(d,"finish")}else if(d.status==="progress")dlSend(d,"start")});
   save();setTimeout(()=>{try{renderAll();updBell()}catch(_){}},0)}
+/* ================= v192: REMOVED POSTS AND THEIR APPOINTMENTS LEAVE THE OTHER PHONE TOO ================= */
+Object.assign(LANGS.sl,{dlXb:"Odpovej",dlRmP:"S tem odpoveš tudi termin. Stranka dobi sporočilo:",dlXt:"Odpovem termin?",dlXd:"{x} dobi sporočilo, da je termin odpovedan.",dlXj:"Tvoja objava ostane in znova zbira ponudbe.",mDlOpen:"Tvoje delo je spet odprto za ponudbe.",mDlGone:"Stranka je odstranila objavo.",nDlGone:"{x}: objava »{y}« je odstranjena."});
+Object.assign(LANGS.en,{dlXb:"Cancel",dlRmP:"This also cancels the appointment. The client gets a message:",dlXt:"Cancel this appointment?",dlXd:"{x} gets a message that it's cancelled.",dlXj:"Your post stays and collects offers again.",mDlOpen:"Your job is open for offers again.",mDlGone:"The client removed the post.",nDlGone:"{x}: the post “{y}” was removed."});
+CH_KEYS.add("nDlGone");
+{const css=document.createElement("style");css.textContent=`.arow:has(.dlx){grid-template-columns:auto 1fr auto auto}.arow .dlx{border:0;background:var(--bg);color:var(--ink);border-radius:999px;padding:9px 12px;font-weight:700;font-size:13px;cursor:pointer}`;document.head.appendChild(css)}
+/* a cancelled job: the pro no longer holds it, the client's post collects offers again (unless it is being removed) */
+function dlFree(d,mine,gone){if(d.role==="pro"){st.taken=st.taken.filter(id=>id!==d.item);if(mine&&d.rid)sb(`offers?id=eq.${d.rid}`,{method:"PATCH",body:{status:"withdrawn"}}).catch(e=>console.warn("offer off",e));return}
+  const j=st.userJobs.find(x=>x.id===d.item);if(gone||!j||!j.rid)return;delete st.chosen[j.id];sysMsg(d,"mDlOpen");
+  (mine&&d.rid?sb(`offers?id=eq.${d.rid}`,{method:"PATCH",body:{status:"declined"}}):Promise.resolve()).catch(()=>{}).then(()=>sb(`jobs?id=eq.${j.rid}&status=eq.assigned`,{method:"PATCH",body:{status:"open"}})).catch(e=>console.warn("job open",e))}
+function dlAskOff(d){const own=d.kind==="job"&&d.role==="client"&&st.userJobs.some(j=>j.id===d.item);sheetOpts={dlx:1};
+  $("sheet").innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button><h2 class="section-title" style="margin-top:4px">${t("dlXt")}</h2><b>${esc(dealTitle(d))}</b>${dlLines([d])}
+   <p style="margin:0 0 14px">${esc(t("dlXd",{x:dealOther(d).name}))}${own?" "+t("dlXj"):""}</p><div class="two"><button class="ghost" id="dlN">${t("no")}</button><button class="primary" id="dlY">${t("dlXb")}</button></div>`;
+  $("cls").onclick=$("dlN").onclick=closeSheet;$("dlY").onclick=()=>{closeSheet();if(dlOn(d))dlCancel(d,true)};openSheet(t("dlXt"))}
+{const _r=renderAgenda;renderAgenda=function(...r){const x=_r(...r);document.querySelectorAll("#agenda .arow").forEach(w=>{const c=w.querySelector("[data-chat]"),d=c&&st.deals.find(z=>z.id===c.dataset.chat);if(!d||!dlOn(d)||w.querySelector(".dlx"))return;
+   const b=document.createElement("button");b.type="button";b.className="dlx";b.textContent=t("dlXb");b.setAttribute("aria-label",t("dlOff"));b.onclick=()=>dlAskOff(d);w.appendChild(b)});return x}}
+{const _dc=drawChat;drawChat=function(id,...r){const x=_dc(id,...r);const d=st.deals.find(z=>z.id===id),m=$("chMenu");if(d&&m&&dlOn(d)&&!m.querySelector("[data-dlx]")){const b=document.createElement("button");b.dataset.dlx="1";b.textContent=t("dlOff");b.onclick=()=>dlAskOff(d);m.prepend(b)}return x}}
+/* »Odstrani« on a taken job and »Umakni prijavo« with a time agreed: the appointment goes as well */
+const dlMyJob=id=>st.deals.find(d=>d.kind==="job"&&d.role==="pro"&&d.item===id&&dlOn(d));
+window.addEventListener("click",e=>{const q=z=>e.target.closest&&e.target.closest(z),b=q("#mine button.x[data-id]"),w=q("#apps [data-wd]");
+  if(q("#delYes")){[...sel].map(dlMyJob).filter(Boolean).forEach(d=>{const keep=[...sel];dlCancel(d,true);keep.forEach(i=>sel.add(i))});return}
+  const d=b?dlMyJob(b.dataset.id):w?st.deals.find(z=>z.kind==="app"&&z.role!=="company"&&z.item===w.dataset.wd&&dlOn(z)):null;if(!d)return;e.stopImmediatePropagation();e.preventDefault();dlAskOff(d)},true);
+{const _m=renderMine;renderMine=function(...r){const x=_m(...r);const y=$("delYes"),ds=y?[...sel].map(dlMyJob).filter(Boolean):[];if(ds.length)y.closest(".two").insertAdjacentHTML("beforebegin",`<div class="dlwarn">${t("dlRmP")}${dlLines(ds)}</div>`);return x}}
+/* a job that is no longer open (kept only because of my deal) is not offered again under Dela */
+{const _p=passJob;passJob=function(j,...r){return j&&j.live&&j.closed?false:_p(j,...r)}}
+/* the counter shows what is really left on the screen */
+{const _b=fdBuild;fdBuild=function(k,...r){const x=_b(k,...r);if(k==="j"&&FEED()){const c=document.querySelector("#jobBar .fcount"),h=new Set(st.fhide);if(c)c.textContent=t("resultsN",{n:num(deckJ().filter(z=>!h.has(z.j?z.j.id:z.id)).length)})}return x}}
+/* the post behind my deal was removed on another phone or by an admin: the deal goes too */
+let DLG=false;
+async function dlGone(){if(DLG||document.hidden||!jaIsIn())return;const on=st.deals.filter(d=>d.live&&d.rid&&(dlOn(d)||d.kind==="job"&&d.role==="pro"&&d.status==="offer"));if(!on.length)return;DLG=true;
+  try{for(const [kind,tb,col,post] of [["job","offers","job_id","jobs"],["app","applications","ad_id","ads"]]){const ds=on.filter(d=>d.kind===kind);if(!ds.length)continue;
+    const no=ds.filter(d=>!d.pr);if(no.length)((await sb(`${tb}?id=in.(${no.map(d=>d.rid).join(",")})&select=id,${col}`))||[]).forEach(r=>{const d=no.find(z=>z.rid===r.id);if(d)d.pr=r[col]});
+    const ids=[...new Set(ds.map(d=>d.pr).filter(Boolean))];if(!ids.length)continue;
+    const off=new Set(((await sb(`${post}?id=in.(${ids.join(",")})&select=id,status`))||[]).filter(r=>r.status==="removed").map(r=>r.id));
+    ds.filter(d=>off.has(d.pr)).forEach(d=>{const own=d.role==="client"||d.role==="company",x=dealOther(d).name,y=dealTitle(d);
+      if(dlOn(d)){dlCancel(d,false,true);if(!own)notify(kind==="app"?"nDlCanA":"nDlCanJ",{x,y},{chat:d.id})}
+      else if(d.status==="offer"){d.ttl=y;d.status="declined";d.cancel=true;st.taken=st.taken.filter(id=>id!==d.item);sysMsg(d,"mDlGone");notify("nDlGone",{x,y},{chat:d.id});dlDraw(d)}});
+    if(off.size){render();renderAgenda()}}save()}catch(e){console.warn("gone",e)}finally{DLG=false}}
+setTimeout(dlGone,3500);setInterval(dlGone,20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(dlGone,1500)});
+{const k=new Set(st.deals.filter(d=>d.cancel&&d.role==="pro").map(d=>d.item));if(k.size)st.taken=st.taken.filter(id=>!k.has(id))}
+setTimeout(()=>{try{render();renderAgenda()}catch(_){}},0);
 /* ================= v189: remove made-up offers that older versions left on this phone (deals without a real offer, and their alerts) ================= */
 if(!st.fix189){const bad=st.deals.filter(d=>d.kind==="job"&&d.role==="client"&&!d.live),ids=new Set(bad.map(d=>d.id));st.deals=st.deals.filter(d=>!ids.has(d.id));
   bad.forEach(d=>{if(!st.deals.some(x=>x.kind==="job"&&x.role==="client"&&x.item===d.item))delete st.chosen[d.item]});
