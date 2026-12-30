@@ -1422,6 +1422,7 @@ $("f").addEventListener("submit",e=>{e.preventDefault();
   st.userJobs.unshift({id:"u"+Date.now(),cat:v("f-cat"),title:v("f-title"),desc:desc||{sl:LANGS.sl.noDesc,en:LANGS.en.noDesc},qty,unit:v("f-unit"),quotes,
     min,max,loc:v(route?"f-from":"f-loc"),when:v("f-when"),photo:photoData,client:"me"});
   save();e.target.reset();applyStatic();$("f-loc").value=st.home;setPhoto(null);
+  if(!jaIsIn())return; /* v187: a visitor without an account, see gdHold */
   toast(t("tPosted"));show("mine");renderPosts();setTimeout(()=>{const x=$("posts");if(x)x.scrollIntoView({block:"start",behavior:"smooth"})},60)});
 
 /* ================= NAV / MODE ================= */
@@ -2575,7 +2576,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="186";
+const APP_VER="187";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -2942,7 +2943,9 @@ function livePerson(id,name,role,town){const pid="lv_"+id;let p=PMAP.get(pid);if
 async function sbJobNoSize(j,ph){return sb("jobs",{method:"POST",prefer:"return=representation",body:{author_id:st.liveId,author_name:liveName(),cat:j.cat,cat_custom:j.catCustom||null,title:String(L(j.title)).slice(0,80),
       descr:typeof j.desc==="string"?j.desc.slice(0,1000):null,qty:Number(j.qty)||null,unit:j.unit||null,per:!!j.per,umin:j.umin||null,umax:j.umax||null,min:j.min||null,max:j.max||null,quotes:!!j.quotes,
       loc:j.loc||null,from_town:j.from||null,to_town:j.to||null,when_:j.when||null,photo:ph}})}
-async function pushJob(j){if(j.rid||j.example)return;const ph=j.photo&&j.photo.length<400000?j.photo:null;
+const PJ=new Set(); /* being sent right now: never twice */
+async function pushJob(j){if(j.rid||j.example||!jaIsIn()||PJ.has(j.id))return;PJ.add(j.id);try{await pushJob1(j)}finally{PJ.delete(j.id)}}
+async function pushJob1(j){const ph=j.photo&&j.photo.length<400000?j.photo:null;
   try{const [row]=await sb("jobs",{method:"POST",prefer:"return=representation",body:{author_id:st.liveId,author_name:liveName(),cat:j.cat,cat_custom:j.catCustom||null,title:String(L(j.title)).slice(0,80),
       descr:typeof j.desc==="string"?j.desc.slice(0,1000):null,qty:Number(j.qty)||null,unit:j.unit||null,per:!!j.per,umin:j.umin||null,umax:j.umax||null,min:j.min||null,max:j.max||null,quotes:!!j.quotes,
       loc:j.loc||null,from_town:j.from||null,to_town:j.to||null,when_:j.when||null,photo:ph,size:j.size==="big"?"big":"small"}}).catch(e=>{if(/size/.test(String(e)))return sbJobNoSize(j,ph);throw e});
@@ -6639,13 +6642,13 @@ sb=async function(path,opt={}){await jaRefresh();const h={apikey:SB_KEY,"Content
   if(!r.ok)throw new Error(r.status+" "+(await r.text()).slice(0,200));const tx=await r.text();return tx?JSON.parse(tx):null};
 const jaIsIn=()=>!JN_CLOSED||!!(st.auth&&st.member);
 /* the start page is drawn right away, so every text on it must be defined here, not further down */
-Object.assign(LANGS.sl,{jlSign:"Prijavi se",suBtn:"Registriraj se",jlGet:"Prenesi aplikacijo",jlPill:"Zgodnji dostop",jlH:"Delo na dlani.",jlSub:"Mojster za popravilo, nova služba ali študentsko delo – JobNod te poveže z ljudmi in podjetji v tvoji bližini. Povleci v desno in dogovorjeno.",
+Object.assign(LANGS.sl,{gdBtn:"🔧 Potrebujem mojstra: objavi delo",jlSign:"Prijavi se",suBtn:"Registriraj se",jlGet:"Prenesi aplikacijo",jlPill:"Zgodnji dostop",jlH:"Delo na dlani.",jlSub:"Mojster za popravilo, nova služba ali študentsko delo – JobNod te poveže z ljudmi in podjetji v tvoji bližini. Povleci v desno in dogovorjeno.",
   jlHow:"Kako deluje",jlS1:"Objavi",jlS1d:"Slikaj, kaj je treba narediti, ali objavi oglas za delo.",jlS2:"Povleci",jlS2d:"Mojstri in kandidati povlečejo v desno, če jih delo zanima.",jlS3:"Dogovori se",jlS3d:"Pogovor, termin in CV – vse v aplikaciji.",
   jlFree:"Zaenkrat brezplačno",jlInstT:"Namesti JobNod",jlInstOk:"Razumem",
   jlIos:"Na iPhonu: odpri jobnodapp.com v <b>Safariju</b> → tapni <b>Deli</b> (kvadrat s puščico) → <b>Dodaj na začetni zaslon</b>.",
   jlAnd:"Na Androidu: odpri jobnodapp.com v <b>Chromu</b> → meni <b>⋮</b> zgoraj desno → <b>Namesti aplikacijo</b>.",
   jlPc:"Na računalniku: v Chromu ali Edgu klikni ikono za namestitev v naslovni vrstici. Najbolje pa deluje na telefonu.",jlInstalled:"Aplikacija je nameščena. Odpri jo z ikono JobNod na začetnem zaslonu.",jlRights:"Vse pravice pridržane."});
-Object.assign(LANGS.en,{jlSign:"Sign in",suBtn:"Sign up",jlGet:"Get the app",jlPill:"Early access",jlH:"Work at your fingertips.",jlSub:"A pro for a repair, a new job or student work – JobNod connects you with people and companies nearby. Swipe right and it's agreed.",
+Object.assign(LANGS.en,{gdBtn:"🔧 I need a pro: post a job",jlSign:"Sign in",suBtn:"Sign up",jlGet:"Get the app",jlPill:"Early access",jlH:"Work at your fingertips.",jlSub:"A pro for a repair, a new job or student work – JobNod connects you with people and companies nearby. Swipe right and it's agreed.",
   jlHow:"How it works",jlS1:"Post",jlS1d:"Snap what needs doing, or post a job ad.",jlS2:"Swipe",jlS2d:"Pros and candidates swipe right if the job suits them.",jlS3:"Agree",jlS3d:"Chat, appointment and CV – all in the app.",
   jlFree:"Free for now",jlInstT:"Install JobNod",jlInstOk:"Got it",
   jlIos:"On iPhone: open jobnodapp.com in <b>Safari</b> → tap <b>Share</b> (square with arrow) → <b>Add to Home Screen</b>.",
@@ -6752,7 +6755,7 @@ function jaGate(){if(jaIsIn()){const g=$("jaGate");if(g)g.remove();jaClose();ret
   g.innerHTML=`<div class="jtop"><div class="jw"><div class="jbrand">${logo}<span>Job<b>Nod</b></span></div>
     <div class="jtopr"><button type="button" class="ghost jlg" id="jaLg">${lang==="sl"?"EN":"SL"}</button><button type="button" class="primary jsign" id="jaSign">${t("jlSign")}</button></div></div></div>
    <main class="jw"><section class="jhero"><div><span class="jpill">🚀 ${t("jlPill")}</span><h1>${t("jlH").replace(/(dlani|fingertips)/,"<em>$1</em>")}</h1><div class="jchips">${modes.map(([k,a])=>`<span><i>${ic(k)}</i>${t(a)}</span>`).join("")}</div><p class="jsub">${t("jlSub")}</p>
-     <div class="jcta"><button type="button" class="primary jget" id="jaGet">⬇ ${t("jlGet")}</button><button type="button" class="primary jreg" id="jaSign2">${t("suBtn")}</button></div><p class="jfree">${t("jlFree")}</p><p class="jfree"><a href="${lang==="en"?"about.html":"o-jobnodu.html"}" class="jabout" style="color:var(--accent);font-weight:700;text-decoration:none">${t("jlAbout")}</a></p></div>
+     <div class="jcta"><button type="button" class="primary jpost" id="jaPost">${t("gdBtn")}</button><button type="button" class="primary jget" id="jaGet">⬇ ${t("jlGet")}</button><button type="button" class="primary jreg" id="jaSign2">${t("suBtn")}</button></div><p class="jfree">${t("jlFree")}</p><p class="jfree"><a href="${lang==="en"?"about.html":"o-jobnodu.html"}" class="jabout" style="color:var(--accent);font-weight:700;text-decoration:none">${t("jlAbout")}</a></p></div>
     <div class="jphone" aria-hidden="true"><div class="jscreen"><div class="jseg"><span class="on">${t("modePro")}</span><span>${t("modeZap")}</span><span>${t("modeStud").split(" ")[0]}</span></div>
      <div class="jstack"><div class="jcard jback" id="jaCard2"></div><div class="jcard" id="jaCard"></div></div>
      <div class="jbtns"><i class="n">✕</i><i class="y" id="jaYes">✓</i></div></div><span class="jcap">${lang==="en"?"Illustration of the app":"Ponazoritev aplikacije"}</span></div></div></section>
@@ -6762,7 +6765,7 @@ function jaGate(){if(jaIsIn()){const g=$("jaGate");if(g)g.remove();jaClose();ret
    <div class="jfoot jw"><a href="${lang==="en"?"about.html":"o-jobnodu.html"}">${t("jlAboutS")}</a><a href="cenik.html">${lang==="en"?"Pricing":"Cenik"}</a>${lang==="sl"?`<a href="blog/">Blog</a>`:""}<a data-lg="terms">${t("lgTerms")}</a><a data-lg="privacy">${t("lgPrivacy")}</a><span>${JN_CONTACT||""}</span><span>© 2026 JobNod · ${t("jlRights")}</span></div>`;
   jaRot(0);clearInterval(window.jaRotT);if(!matchMedia("(prefers-reduced-motion: reduce)").matches){window.jaRotT=setInterval(()=>{if(!jaCycle())clearInterval(window.jaRotT)},3300)}else{window.jaRotT=setInterval(()=>{if(!$("jaCard"))clearInterval(window.jaRotT);else jaRot((JA.rot+1)%3)},3300)}
   $("jaLg").onclick=()=>{try{setLang(lang==="sl"?"en":"sl")}catch(_){}jaGate()};
-  $("jaSign").onclick=()=>acLogin();$("jaSign2").onclick=()=>jaLogin();["jaGet","jaGet2"].forEach(id=>$(id).onclick=jaInstall);
+  $("jaPost").onclick=()=>gdOpen();$("jaSign").onclick=()=>acLogin();$("jaSign2").onclick=()=>jaLogin();["jaGet","jaGet2"].forEach(id=>$(id).onclick=jaInstall);
   g.querySelectorAll(".jfoot [data-lg]").forEach(a=>a.onclick=()=>openLegal(a.dataset.lg))}
 
 {const css=document.createElement("style");css.textContent=`#jaDel .danger,#jaDel .ghost{margin:0}html.jain #setCard .danger-zone{display:none}#jaDel .two{display:flex;gap:8px}#jaDel .two button{flex:1}`;document.head.appendChild(css)}
@@ -8455,16 +8458,45 @@ function flDraw(){const c=document.querySelector("#jaGate .jcta"),d=FL.d;if(!c||
   c.insertAdjacentHTML("afterend",`<a class="jleft" id="jaLeft" href="cenik.html"><i>🎁</i><span><b>${t(a[0])} · ${t("flLeft",{n:num(a[1]),m:num(a[2])})}</b><small>${t("flWho")}</small></span></a>`)}
 {const _g=jaGate;jaGate=function(...r){const x=_g(...r);try{flDraw()}catch(_){}return x}}
 if($("jaGate")&&!inStore)fetch(`${SB_URL}/rest/v1/rpc/jn_free_left`,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:"{}"}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.n1){FL.d=d;flDraw()}}).catch(()=>{});
-/* ================= v185: LINK STRAIGHT TO "OBJAVI DELO" (blog button: /?delo=1&src=...) =================
-   Not signed in: the sign-up form opens at once; after sign-up or sign-in the job form opens by itself. */
-Object.assign(LANGS.sl,{djWhy:"Še korak do objave: ustvari brezplačen račun, nato se odpre obrazec za tvoje delo."});
-Object.assign(LANGS.en,{djWhy:"One step before posting: create a free account, then the form for your job opens."});
-{const K="jn-delo",sp=new URLSearchParams(location.search),now=Date.now();let at=0;
-  try{if(sp.get("delo")){localStorage.setItem(K,String(now));sp.delete("delo");history.replaceState(null,"",location.pathname+(sp.toString()?"?"+sp:"")+location.hash);at=now}
-    else at=+localStorage.getItem(K)||0}catch(_){}
-  if(at&&now-at>36e5){at=0;try{localStorage.removeItem(K)}catch(_){}}
-  if(at&&jaIsIn()){try{localStorage.removeItem(K)}catch(_){}if(!st.locked)setTimeout(()=>{setMode("mojster");show("post")},0)}
-  else if(at===now){jaLogin();const h=document.querySelector("#jaModal h2");if(h)h.insertAdjacentHTML("afterend",`<p id="djWhy">${t("djWhy")}</p>`)}}
+/* ================= v187: POST A JOB FIRST, ACCOUNT LAST (start page button, and blog button /?delo=1&src=...) =================
+   A visitor fills in the short form without an account. The job waits only in this browser (GD_KEY) and is sent after sign-up or sign-in.
+   The database still accepts jobs only from members (confirmed address, age and terms), so nothing gets published without an account. */
+Object.assign(LANGS.sl,{gdBack:"‹ Nazaj",gdT:"Še zadnji korak",gdL:"Tvoje delo »{x}« je pripravljeno. Ustvari brezplačen račun, da ti mojstri lahko pošljejo ponudbe. Objavi se takoj po prijavi.",gdMail:"Nadaljuj z e-pošto",gdDone:"✅ Delo je objavljeno. Ponudbe boš videl v zavihku Moja.",gdWait:"Dela še nismo mogli poslati. Poskusili bomo znova, ko bo povezava.",gdNoPh:"Slike ni bilo mogoče shraniti. Dodaj jo po prijavi."});
+Object.assign(LANGS.en,{gdBack:"‹ Back",gdT:"One last step",gdL:"Your job “{x}” is ready. Create a free account so pros can send you offers. It is posted right after you sign in.",gdMail:"Continue with email",gdDone:"✅ Your job is posted. You'll see offers in the Mine tab.",gdWait:"We couldn't send the job yet. We'll try again when you're online.",gdNoPh:"The photo couldn't be saved. Add it after signing in."});
+{const css=document.createElement("style");css.textContent=`#gdBar{display:none}html.jnguest #jaGate,html.jnguest .hbtns,html.jnguest #modeSeg,html.jnguest .app nav{display:none!important}
+html.jnguest #gdBar{display:flex;gap:8px}#gdBar button{margin:0;padding:9px 14px;font-size:14px;min-height:0;border-radius:999px}
+#jaGate .jcta .jpost{flex-basis:100%}#jaModal .oab.m{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}`;document.head.appendChild(css);
+ document.querySelector(".app header").insertAdjacentHTML("beforeend",`<div id="gdBar"><button type="button" class="ghost" id="gdBk"></button><button type="button" class="ghost" id="gdIn"></button></div>`)}
+const GD_KEY="jn-osnutek",GD_AT="jn-delo",GD_H=36e5*2;
+const gdGet=()=>{try{const d=JSON.parse(localStorage.getItem(GD_KEY));if(d&&d.job&&Date.now()-d.at<GD_H)return d;localStorage.removeItem(GD_KEY)}catch(_){}return null};
+const gdPut=d=>{for(const ph of [true,false]){try{localStorage.setItem(GD_KEY,JSON.stringify(ph?d:{...d,job:{...d.job,photo:null}}));if(!ph&&d.job.photo)toast(t("gdNoPh"));return}catch(_){}}};
+const GD_F=["f-title","f-desc","f-cat","f-catO","f-loc","f-from","f-to","f-unit","f-qty","f-bill","f-min","f-max","f-when"];
+/* the form's content, so that "back" or a cancelled sign-in never loses what was typed */
+function gdSnap(){const v={};GD_F.forEach(id=>v[id]=$(id).value);const p=document.querySelector('#f-pm [aria-pressed="true"]'),z=document.querySelector('#f input[name="f-size"]:checked');return {v,pm:p&&p.dataset.pm,size:z&&z.value,set:!!$("f-to").dataset.set}}
+function gdFill(o,photo){const ch=id=>$(id).dispatchEvent(new Event("change",{bubbles:true}));$("f-cat").value=o.v["f-cat"];ch("f-cat");if(o.set)$("f-to").dataset.set=1;
+  GD_F.forEach(id=>{$(id).value=o.v[id];if(id==="f-unit"||id==="f-bill")ch(id)});$("f-qty").dispatchEvent(new Event("input"));
+  const b=document.querySelector(`#f-pm [data-pm="${o.pm}"]`),z=document.querySelector(`#f input[name="f-size"][value="${o.size}"]`);if(b)b.click();if(z)z.checked=true;setPhoto(photo||null)}
+function gdOpen(){document.documentElement.classList.add("jnguest");$("gdBk").textContent=t("gdBack");$("gdIn").textContent=t("jlSign");setMode("mojster");show("post");const d=gdGet();if(d&&d.form)gdFill(d.form,d.job.photo)}
+function gdClose(){document.documentElement.classList.remove("jnguest");jaGate()}
+$("gdBk").onclick=gdClose;$("gdIn").onclick=()=>acLogin();
+let gdForm=null;
+document.addEventListener("submit",e=>{if(e.target&&e.target.id==="f"&&!jaIsIn())gdForm=gdSnap()},true);
+/* the usual form code has built the job; take it out of the list, keep it as a draft and ask for the account */
+$("f").addEventListener("submit",()=>{if(jaIsIn()||$("f-err").textContent||!gdForm)return;const form=gdForm;gdForm=null;setTimeout(()=>{const j=st.userJobs.shift();if(!j)return;save();gdPut({job:j,form,at:Date.now()});gdFill(form,j.photo);gdAsk()},40)});
+async function gdAsk(){const d=gdGet();if(!d)return;await Promise.race([oaLoad(),new Promise(r=>setTimeout(r,2500))]);
+  jaLogin();const m=$("jaModal"),h=m.querySelector("h2");h.textContent=t("gdT");h.insertAdjacentHTML("afterend",`<p>${esc(t("gdL",{x:L(d.job.title)}))}</p>`);
+  /* Google first; the e-mail form opens on tap */
+  if(OA.on&&OA.on.google){const f=$("suF"),or=m.querySelector(".oaor");f.hidden=true;f.style.display="none";if(or)or.hidden=true;if(document.activeElement)document.activeElement.blur();
+    $("oaBox").insertAdjacentHTML("beforeend",`<button type="button" class="oab m" id="gdM">✉️ <span>${t("gdMail")}</span></button>`);
+    $("gdM").onclick=()=>{$("gdM").remove();f.hidden=false;f.style.display="";if(or)or.hidden=false;$("suM").focus()}}}
+{const sp=new URLSearchParams(location.search),now=Date.now();let at=0;
+  try{if(sp.get("delo")){localStorage.setItem(GD_AT,String(now));sp.delete("delo");history.replaceState(null,"",location.pathname+(sp.toString()?"?"+sp:"")+location.hash);at=now}else at=+localStorage.getItem(GD_AT)||0}catch(_){}
+  if(jaIsIn()){const d=gdGet();try{localStorage.removeItem(GD_AT);localStorage.removeItem(GD_KEY)}catch(_){}
+    if(d&&!st.locked){const j={...d.job,id:"u"+now};delete j.rid;st.userJobs.unshift(j);save();
+      setTimeout(async()=>{setMode("mojster");show("mine");renderPosts();const x=st.userJobs.find(y=>y.id===j.id)||j;for(let i=0;i<20&&!x.rid;i++){if(i===6)pushJob(x);await new Promise(r=>setTimeout(r,500))}
+        toast(t(x.rid?"gdDone":"gdWait"));const P=$("posts");if(P)P.scrollIntoView({block:"start",behavior:"smooth"})},0)}
+    else if(at&&now-at<36e5&&!st.locked)setTimeout(()=>{setMode("mojster");show("post")},0)}
+  else if(at===now||OA_RET&&gdGet())gdOpen()}
 </script>
 </body>
 </html>
