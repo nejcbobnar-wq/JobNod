@@ -2445,14 +2445,14 @@ if(!st.welcomed){st.welcomed=1;notify("nWelcome",{});}
 Object.assign(LANGS.sl,{navCoAds:"Objavi",newAdZap:"Nov oglas za zaposlitev",newAdStud:"Nov oglas za študentsko delo",kindZap:"Zaposlitev",kindStud:"Študentsko delo",
  needCoT:"Oglase objavljajo samo podjetja",needCoD:"V profilu vklopi »Imam podjetje ali s.p.«, vpiši naziv podjetja in shrani. Potem lahko objaviš zaposlitev ali študentsko delo.",goProfile:"Odpri profil",
  aHourMin:"Urna postavka od (€)",aHourMax:"do (€)",aHrs:"Ur na teden",aHrsPh:"npr. 10–20",urgentZap:"Zaposlimo takoj",urgentStud:"Začetek takoj",
- ePay:"Vpišite plačilo.",ePayRange:"Znesek »do« mora biti večji od »od«.",yourAd:"Vaš oglas",noMyAds:"Še niste objavili nobenega oglasa.",
+ ePay:"Vpišite plačilo od in do.",ePayRange:"Znesek »do« mora biti večji od »od«.",yourAd:"Vaš oglas",noMyAds:"Še niste objavili nobenega oglasa.",
  invite:"Povabi na razgovor",reject:"Zavrni",invited:"Povabljen na razgovor",rejected:"Zavrnjen",tInvited:"Povabilo poslano: {x}",tAdRemoved:"Oglas odstranjen",
  nApplicant:"Nova prijava na vaš oglas »{y}«: {x}",demoApplicants:"",cvAtt:"CV priložen",noCv:"brez CV",
  seeApplicants:"Prijavljeni kandidati ({n})",confirmRemove:"Res odstranim oglas?",yes:"Da",no:"Ne"});
 Object.assign(LANGS.en,{navCoAds:"Post",newAdZap:"New job ad",newAdStud:"New student job ad",kindZap:"Job",kindStud:"Student job",
  needCoT:"Only companies can post ads",needCoD:"In your profile, turn on “I have a company or I'm self-employed”, enter the company name and save. Then you can post jobs and student jobs.",goProfile:"Open profile",
  aHourMin:"Hourly rate from (€)",aHourMax:"to (€)",aHrs:"Hours per week",aHrsPh:"e.g. 10–20",urgentZap:"Hiring now",urgentStud:"Start right away",
- ePay:"Enter the pay.",ePayRange:"“To” must be higher than “from”.",yourAd:"Your ad",noMyAds:"You haven't posted any ads yet.",
+ ePay:"Enter the pay, from and to.",ePayRange:"“To” must be higher than “from”.",yourAd:"Your ad",noMyAds:"You haven't posted any ads yet.",
  invite:"Invite to interview",reject:"Decline",invited:"Invited to interview",rejected:"Declined",tInvited:"Invitation sent: {x}",tAdRemoved:"Ad removed",
  nApplicant:"New applicant for “{y}”: {x}",demoApplicants:"",cvAtt:"CV attached",noCv:"no CV",
  seeApplicants:"Applicants ({n})",confirmRemove:"Remove this ad?",yes:"Yes",no:"No"});
@@ -2529,7 +2529,7 @@ function renderCoAds(){const box=$("coads");if(!box)return;
     F.onsubmit=ev=>{ev.preventDefault();rd();coErr={};const mn=parseFloat(f.min),mx=parseFloat(f.max);
       if(!f.title)coErr.title=t("ePos");
       if(!(mn>0)||!(mx>0))coErr.pay=t("ePay");else if(mx<mn)coErr.pay=t("ePayRange");
-      if(Object.keys(coErr).length){re();return}
+      if(Object.keys(coErr).length){re();coMiss();return}
       const now=Date.now(),a={id:"my"+now,mine:true,kind:f.kind,ts:now,co:"me-co",sec:f.sec,title:{sl:f.title,en:f.title},desc:{sl:f.desc||f.title,en:f.desc||f.title},
         unit:f.kind==="stud"?"h":f.unit,min:mn,max:mx,type:f.kind==="stud"?"student":f.type,shifts:f.shifts.length?f.shifts:["flex"],bens:f.bens,open:f.open||1,
         loc:f.loc,posted:new Date().toISOString().slice(0,10),urgent:f.urgent,apSt:{}};
@@ -2557,7 +2557,7 @@ VIEWS.push("coads");
   b.textContent=t("seeApplicants",{n:coApplicants(a).length});b.disabled=false;b.onclick=()=>{closeSheet();show("apps")}}}
 setInterval(()=>{if(!isCo())return;let fresh=false;st.myAds.forEach(a=>{const n=coApplicants(a).length;if(n>(a.seenN||0)){
     const all=coApplicants(a);if(a.seenN!==undefined){const x=all[all.length-1];notify("nApplicant",{x:x.name,y:L(a.title)})}a.seenN=n;fresh=true}});
-  if(fresh){save();if(!$("v-coads").hidden)renderCoAds()}},10000);
+  if(fresh){save();if(!$("v-coads").hidden&&!coForm)renderCoAds()}},10000);
 
 /* keep the app shell from being scrolled out of view (white screen on phones) */
 function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const r=el.getBoundingClientRect(),q=sc.getBoundingClientRect();
@@ -2569,7 +2569,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="195";
+const APP_VER="196";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -2894,7 +2894,7 @@ function swapText(root,from,to){if(!root||!to)return;const w=document.createTree
   $("ca-secO").addEventListener("input",e=>{if(coForm)coForm.secCustom=e.target.value})}}
 let caCustom="";
 document.addEventListener("submit",e=>{if(!e.target||e.target.id!=="caF")return;caCustom="";const s=$("ca-sec");if(!s||s.value!=="drugo")return;caCustom=$("ca-secO").value.trim();
-  if(!caCustom){e.preventDefault();e.stopImmediatePropagation();const w=$("ca-secOw");if(w&&!w.querySelector(".ferr"))w.insertAdjacentHTML("beforeend",`<div class="ferr" role="alert">${esc(t("eReq"))}</div>`);$("ca-secO").focus();return}
+  if(!caCustom){e.preventDefault();e.stopImmediatePropagation();const w=$("ca-secOw");if(w&&!w.querySelector(".ferr"))w.insertAdjacentHTML("beforeend",`<div class="ferr" role="alert">${esc(t("eReq"))}</div>`);coMiss();return}
   const c=caCustom;setTimeout(()=>{const a=st.myAds[0];if(a&&a.sec==="drugo"&&!a.secCustom&&Date.now()-a.ts<3000){a.secCustom=c;save();syncMyAds();renderHire();renderStud();renderCoAds()}},0)},true);
 {const _ac=adCard;adCard=function(a){const h=_ac(a);return a.secCustom?h.split(esc(L(OTHER_SEC))).join(esc(a.secCustom)):h}}
 {const _sc=studCard;studCard=function(a){const h=_sc(a);return a.secCustom?h.split(esc(L(OTHER_SEC))).join(esc(a.secCustom)):h}}
@@ -3090,7 +3090,7 @@ async function adTick(){if(LA.busy||document.hidden)return;LA.busy=true;let chan
         theirMsg(d,m.body);if(!LA.first&&!DL_RE.test(m.body)&&!m.body.startsWith("⟦VZ⟧")&&sheetOpts.chat!==d.id)notify("nLiveMsg",{x:m.from_name,y:m.body.slice(0,60)},{chat:d.id})})}
     save();LA.first=false;
     if(changed){const drag=["stackA","stackS"].some(k=>{const s=$(k),c=s&&s.querySelector(".card:not(.back)");return c&&c.classList.contains("dragging")});
-      if(!drag){renderHire();renderStud()}if(!$("v-apps").hidden)renderApps();if(!$("v-coads").hidden)renderCoAds();if(!$("v-msgs").hidden)renderMsgs()}updBell()}
+      if(!drag){renderHire();renderStud()}if(!$("v-apps").hidden)renderApps();if(!$("v-coads").hidden&&!coForm)renderCoAds();if(!$("v-msgs").hidden)renderMsgs()}updBell()}
   catch(e){console.warn("live ads",e)}finally{LA.busy=false}}
 setTimeout(adTick,2500);setInterval(adTick,6000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(adTick,800)});
 document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("#a-yes,#s-yes,#adApply,#caF button[type=submit]"))setTimeout(adTick,1200)},true);
@@ -3648,7 +3648,7 @@ setInterval(async()=>{const open=st.naps.filter(n=>n.live&&n.status!=="issued");
     rows.forEach(r=>{const n=open.find(z=>z.id===r.id);if(!n||r.status!=="issued")return;n.status="issued";save();
       const d=st.deals.find(z=>z.kind==="app"&&z.role==="company"&&z.rid===n.k.slice(1));
       if(d){const txt=t("mNapIssued",{s:n.servis});d.msgs.push({from:"me",text:txt,ts:now()});save();sb("app_messages",{method:"POST",body:{app_id:d.rid,from_id:st.liveId,from_name:liveName(),body:"⟦NAPIS⟧"}}).catch(()=>{});if(sheetOpts.chat===d.id)drawChat(d.id)}
-      notify("nNapIssuedCo",{x:n.cand,s:n.servis},d?{chat:d.id}:{view:"coads"});if(!$("v-coads").hidden)renderCoAds()})}catch(e){}},8000);
+      notify("nNapIssuedCo",{x:n.cand,s:n.servis},d?{chat:d.id}:{view:"coads"});if(!$("v-coads").hidden&&!coForm)renderCoAds()})}catch(e){}},8000);
 /* ================= SEPARATE PAGE FOR THE STUDENT SERVICE: jobnodapp.com/#napotnice ================= */
 {const css=document.createElement("style");css.textContent=`#napAdmin{position:fixed;inset:0;z-index:900;background:var(--bg);overflow:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 40px max(16px,env(safe-area-inset-left))}
 #napAdmin .nahead{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:6px}#napAdmin h1{margin:0;font-size:24px;letter-spacing:-.03em}#napAdmin .sub{color:var(--muted);font-size:13.5px;margin:2px 0 14px}
@@ -8767,6 +8767,26 @@ function wdAsk(d){sheetOpts={wd:1};$("sheet").innerHTML=`<div class="grab"></div
 /* opening the page always shows the current state */
 {const _s=show;show=function(v,...r){const x=_s(v,...r);if(v==="apps")renderApps();return x}}
 setTimeout(()=>{if(!$("v-apps").hidden)renderApps();apBadge()},0);
+
+/* ================= v196: »Objavi oglas« says next to the button what is missing and takes you to the field ================= */
+Object.assign(LANGS.sl,{cmNo:"Oglas še ni objavljen.",cmT:"delovno mesto",cmP:"plačilo od in do",cmS:"panoga",cmM:"Manjka: {x}."});
+Object.assign(LANGS.en,{cmNo:"The ad isn't posted yet.",cmT:"position",cmP:"pay, from and to",cmS:"field of work",cmM:"Missing: {x}."});
+{const css=document.createElement("style");css.textContent=`#caF .miss{outline:2px solid var(--bad);outline-offset:1px}#caMiss{margin:0;padding:12px 14px;border-radius:14px;background:color-mix(in srgb,var(--bad) 10%,transparent);color:var(--bad);font-size:14.5px;font-weight:700;line-height:1.4}`;document.head.appendChild(css)}
+function coMiss(){const F=$("caF");if(!F)return;const num=id=>parseFloat($(id).value)>0,o=$("ca-secO"),bad=[],m=[];
+  if(!$("ca-title").value.trim()){bad.push("ca-title");m.push(t("cmT"))}
+  if(o&&!$("ca-secOw").hidden&&!o.value.trim()){bad.push("ca-secO");m.push(t("cmS"))}
+  const a=num("ca-min"),b=num("ca-max");if(!a||!b){if(!a)bad.push("ca-min");if(!b)bad.push("ca-max");m.push(t("cmP"))}
+  const range=a&&b&&parseFloat($("ca-max").value)<parseFloat($("ca-min").value);if(range)bad.push("ca-max");if(!bad.length)return;
+  const old=$("caMiss");if(old)old.remove();F.querySelectorAll(".miss").forEach(e=>e.classList.remove("miss"));
+  $("caCancel").closest(".two").insertAdjacentHTML("beforebegin",`<p id="caMiss" role="alert">${esc([t("cmNo"),m.length?t("cmM",{x:m.join(", ")}):"",range?t("ePayRange"):""].filter(Boolean).join(" "))}</p>`);
+  bad.forEach(id=>{const e=$(id);e.classList.add("miss");e.addEventListener("input",()=>{e.classList.remove("miss");const z=$("caMiss");if(z)z.remove();const w=e.closest(".two"),q=w?w.nextElementSibling:e.parentNode.querySelector(".ferr");if(q&&q.classList.contains("ferr"))q.remove()},{once:true})});
+  const e=$(bad[0]);e.focus({preventScroll:true});(e.closest("label")||e).scrollIntoView({block:"center",behavior:"smooth"})}
+/* a refresh of the page never loses what is already typed in the form */
+{const _rc=renderCoAds;renderCoAds=function(...r){const F=$("caF"),f=coForm;
+  if(F&&f&&F._form===f){const g=(id,k)=>{const e=$(id);if(e)f[k]=e.type==="checkbox"?e.checked:e.value};
+    [["ca-title","title"],["ca-sec","sec"],["ca-min","min"],["ca-max","max"],["ca-loc","loc"],["ca-desc","desc"],["ca-urg","urgent"],["ca-type","type"],["ca-unit","unit"],["ca-open","open"],["ca-dur","dur"],["ca-hrs","hrs"],["ca-both","both"],["ca-stud","stud"]].forEach(z=>g(...z));
+    for(const k of ["shifts","bens"])if(F.querySelector(`[data-ca="${k}"]`))f[k]=[...F.querySelectorAll(`[data-ca="${k}"]:checked`)].map(x=>x.value)}
+  const x=_rc(...r),N=$("caF");if(N)N._form=coForm;return x}}
 
 /* ================= v189: remove made-up offers that older versions left on this phone (deals without a real offer, and their alerts) ================= */
 if(!st.fix189){const bad=st.deals.filter(d=>d.kind==="job"&&d.role==="client"&&!d.live),ids=new Set(bad.map(d=>d.id));st.deals=st.deals.filter(d=>!ids.has(d.id));
