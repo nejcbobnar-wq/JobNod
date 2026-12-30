@@ -213,6 +213,10 @@ input[type=range]{padding:0;height:28px;background:none;border:0;accent-color:va
 .pro .rate{display:flex;align-items:center;gap:8px;font-weight:700}
 .quote{margin:0;font-size:13.5px;line-height:1.45;color:rgba(255,255,255,.85);font-style:italic;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .camrow{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#f .upload:not(:has(img)):not(.drag){display:none}#f .cambtn{padding:10px;background:var(--surface);color:var(--ink);border:1px solid var(--line)}
+#fxMore{border:1px solid var(--line);border-radius:16px}#fxMore summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;padding:12px 14px}#fxMore summary::-webkit-details-marker{display:none}
+#fxMore summary span{flex:1}#fxMore summary b{display:block;font-size:15px}#fxMore summary small{color:var(--muted);font-size:12.5px}#fxMore summary::after{content:"+";font-size:24px;line-height:1;color:var(--accent)}#fxMore[open] summary::after{content:"–"}
+#fxMore .fxin{display:flex;flex-direction:column;gap:12px;padding:2px 14px 14px}#f [hidden]{display:none!important}
 .cambtn{position:relative;flex-direction:row;align-items:center;justify-content:center;gap:8px;background:var(--surface);color:var(--ink);border-radius:14px;padding:13px;font-size:14.5px;font-weight:700;cursor:pointer;overflow:hidden}
 .cambtn.main{background:var(--ink);color:var(--bg)}
 .cambtn svg{width:20px;height:20px}
@@ -588,6 +592,8 @@ nav button svg{width:21px;height:21px}
       <div class="scroll">
         <h2 class="section-title" data-i18n="postTitle"></h2>
         <form id="f" novalidate>
+          <label><span data-i18n="fWhat"></span><input id="f-title" data-i18n-ph="fWhatPh" maxlength="60"></label>
+          <label><span data-i18n="fxDesc"></span><textarea id="f-desc" data-i18n-ph="fxDescPh"></textarea></label>
           <div class="upload" id="up"><span id="upTxt"><span class="plus"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><span data-i18n="photoHint"></span></span>
             <button type="button" class="rmphoto" id="rmPhoto" hidden data-i18n-aria="removePhoto">×</button></div>
           <div class="camrow">
@@ -597,9 +603,9 @@ nav button svg{width:21px;height:21px}
               <input type="file" id="f-gal" accept="image/*" data-i18n-aria="gallery"></label>
           </div>
           <div class="camhint" id="camHint" role="status" hidden><strong data-i18n="camHintT"></strong><p data-i18n="camHintP"></p><p data-i18n="camHintNo"></p><button type="button" class="x" id="camHintX" data-i18n="gotIt"></button></div>
-          <label><span data-i18n="fWhat"></span><input id="f-title" data-i18n-ph="fWhatPh" maxlength="60"></label>
-          <label><span data-i18n="fCat"></span><select id="f-cat"></select></label>
-          <label><span data-i18n="fDesc"></span><textarea id="f-desc" data-i18n-ph="fDescPh"></textarea></label>
+          <label><span data-i18n="fCat"></span><select id="f-cat"></select><small class="hint" id="f-cathint" hidden></small></label>
+          <label id="f-locw"><span data-i18n="fTown"></span><select id="f-loc"></select></label>
+          <details id="fxMore"><summary><span><b data-i18n="fxMore"></b><small data-i18n="fxMoreD"></small></span></summary><div class="fxin">
           <div class="two">
             <label><span data-i18n="fQty"></span><input id="f-qty" type="number" min="0" step="any" inputmode="decimal" placeholder="1"></label>
             <label><span data-i18n="fUnit"></span><select id="f-unit"></select></label>
@@ -608,10 +614,8 @@ nav button svg{width:21px;height:21px}
             <label><span data-i18n="fMin"></span><input id="f-min" type="number" min="0" inputmode="numeric" placeholder="40"></label>
             <label><span data-i18n="fMax"></span><input id="f-max" type="number" min="0" inputmode="numeric" placeholder="80"></label>
           </div>
-          <div class="two">
-            <label><span data-i18n="fTown"></span><select id="f-loc"></select></label>
-            <label><span data-i18n="fWhen"></span><select id="f-when"></select></label>
-          </div>
+          <label><span data-i18n="fWhen"></span><select id="f-when"></select></label>
+          </div></details>
           <p class="hint spwarn" data-i18n="spWarn"></p>
           <div class="err" id="f-err" role="alert"></div>
           <button class="primary" type="submit" data-i18n="postBtn"></button>
@@ -736,7 +740,7 @@ sl:{
  chosenPro:"Izbrani mojster",ratePro:"Oceni mojstra",interested:"Zainteresirani mojstri",noInterested:"Še ni zainteresiranih mojstrov",newShort:"Nov",invitedShort:"povabljen",choose:"Izberi",removePost:"Odstrani objavo",
  noPosts:"Še nimate objav. Na zavihku Objavi slikajte, kaj je treba narediti.",
  postTitle:"Objavi delo",photoHint:"Slikajte, kaj je treba narediti",takePhoto:"Slikaj",gallery:"Iz galerije",removePhoto:"Odstrani fotografijo",
- fWhat:"Kaj potrebujete?",fWhatPh:"npr. Popravilo WC kotlička",fCat:"Kategorija",fDesc:"Opis",fDescPh:"Kaj je narobe, kdaj vam ustreza, dostop, material …",
+ fWhat:"Kaj potrebujete?",fWhatPh:"npr. Popravilo WC kotlička",fCat:"Vrsta dela",fDesc:"Opis",fDescPh:"Kaj je narobe, kdaj vam ustreza, dostop, material …",
  fQty:"Količina",fUnit:"Enota",fMin:"Plačam od (€)",fMax:"do (€)",fTown:"Kraj",fWhen:"Kdaj",postBtn:"Objavi delo",
  eWhat:"Vpišite, kaj potrebujete.",eQty:"Vpišite količino.",ePrice:"Vpišite znesek od in do.",eOrder:"Znesek »od« ne sme biti večji od zneska »do«.",noDesc:"Brez dodatnega opisa.",
  navPros:"Mojstri",navPosts:"Objave",navJobs:"Dela",navMine:"Moja",navPeople:"Ljudje",navPost:"Objavi",
@@ -818,7 +822,7 @@ en:{
  chosenPro:"Chosen pro",ratePro:"Rate the pro",interested:"Interested pros",noInterested:"No interested pros yet",newShort:"New",invitedShort:"invited",choose:"Choose",removePost:"Remove post",
  noPosts:"No posts yet. On the Post tab, take a photo of what needs doing.",
  postTitle:"Post a job",photoHint:"Take a photo of what needs doing",takePhoto:"Take photo",gallery:"From gallery",removePhoto:"Remove photo",
- fWhat:"What do you need?",fWhatPh:"e.g. Fix a running toilet",fCat:"Category",fDesc:"Description",fDescPh:"What's wrong, when suits you, access, materials …",
+ fWhat:"What do you need?",fWhatPh:"e.g. Fix a running toilet",fCat:"Type of work",fDesc:"Description",fDescPh:"What's wrong, when suits you, access, materials …",
  fQty:"Quantity",fUnit:"Unit",fMin:"I'll pay from (€)",fMax:"to (€)",fTown:"Town",fWhen:"When",postBtn:"Post job",
  eWhat:"Say what you need.",eQty:"Enter a quantity.",ePrice:"Enter a price range.",eOrder:"The 'from' amount can't be higher than the 'to' amount.",noDesc:"No extra details.",
  navPros:"Pros",navPosts:"Posts",navJobs:"Jobs",navMine:"Mine",navPeople:"People",navPost:"Post",
@@ -1001,7 +1005,7 @@ const nRev=n=>num(n)+" "+pl(n,["ocena","oceni","ocene","ocen"],["review","review
 const nJobs=n=>num(n)+" "+pl(n,["delo","deli","dela","del"],["job","jobs"]);
 const nPros=n=>num(n)+" "+pl(n,["mojster","mojstra","mojstri","mojstrov"],["pro","pros"]);
 const unitKey=u=>UNITS[u]?u:(UNIT_LEGACY[u]||"pcs");
-const fmtQty=j=>{const u=UNITS[unitKey(j.unit)];return num(j.qty)+" "+(lang==="sl"?u.sl:u.en)[plIdx(Number(j.qty))]};
+const fmtQty=j=>{if(!(Number(j.qty)>0))return "";const u=UNITS[unitKey(j.unit)];return num(j.qty)+" "+(lang==="sl"?u.sl:u.en)[plIdx(Number(j.qty))]};
 const whenTxt=w=>L(WHEN[WHEN[w]?w:(WHEN_LEGACY[w]||"deal")]);
 const catName=k=>L((CATS[k]||CATS.vodovod).name);
 const fdate=d=>{const [y,m,dd]=d.split("-");return lang!=="sl"?new Date(+y,+m-1,+dd).toLocaleDateString(loc(),{day:"numeric",month:"short",year:"numeric"}):`${+dd}. ${+m}. ${y}`};
@@ -1079,7 +1083,7 @@ function jobCard(j){const c=cat(j),p=person(j.client),rt=rating(p.id),d=dist(j),
   <div class="price">${range(j.min,j.max)} <small>${t("budget")}</small></div>
   <h2>${esc(L(j.title))}</h2>
   <p class="desc">${esc(L(j.desc))}</p>
-  <div class="chips"><span class="chip">${IC.pin}${esc(j.loc||"—")}${d!==null?" · "+fkm(d):""}</span><span class="chip">${IC.box}${esc(fmtQty(j))}</span><span class="chip">${IC.clock}${esc(whenTxt(j.when))}</span></div>
+  <div class="chips"><span class="chip">${IC.pin}${esc(j.loc||"—")}${d!==null?" · "+fkm(d):""}</span>${fmtQty(j)?`<span class="chip">${IC.box}${esc(fmtQty(j))}</span>`:""}<span class="chip">${IC.clock}${esc(whenTxt(j.when))}</span></div>
  </div>`}
 function render(){
   $("langCode").textContent=lang.toUpperCase();
@@ -1203,7 +1207,7 @@ function renderPosts(){const mine=allJobs().filter(j=>j.client==="me"),inv=st.in
   <div class="h3"${inv.length?"":' style="margin-top:0"'}>${t("postedJobs")} <small>${mine.length}</small></div>
   <div class="list">${mine.length?mine.map(j=>{const ch=st.chosen[j.id]?person(st.chosen[j.id]):null,rated=st.rated.includes("c:"+j.id);
    return `<div class="post"><div class="top2"><div class="thumb" style="background:${cat(j).bg}">${art(j)}</div>
-    <div style="min-width:0"><h4>${esc(L(j.title))}${j.example?`<span class="ex">${t("example")}</span>`:""}</h4><p>${esc(j.loc)} · ${esc(fmtQty(j))} · ${range(j.min,j.max)}</p></div>
+    <div style="min-width:0"><h4>${esc(L(j.title))}${j.example?`<span class="ex">${t("example")}</span>`:""}</h4><p>${esc([j.loc,fmtQty(j)].filter(Boolean).join(" · "))} · ${range(j.min,j.max)}</p></div>
     <span class="status${ch?" ok":""}">${ch?t("assigned"):t("collecting")}</span></div>
     <div class="apps">${ch?`<span class="lbl">${t("chosenPro")}</span>
       <div class="app-row">${av(ch)}<div><button class="nm" data-person="${ch.id}">${esc(ch.name)}</button><small>${stars(rating(ch.id).avg)} ${f1(rating(ch.id).avg)}</small></div>
@@ -1367,9 +1371,9 @@ function applyStatic(){document.documentElement.lang=lang;
   document.querySelectorAll("[data-i18n-aria]").forEach(el=>el.setAttribute("aria-label",t(el.dataset.i18nAria)));
   const keep=id=>$(id).value;
   const cv=keep("f-cat"),uv=keep("f-unit"),wv=keep("f-when");
-  $("f-cat").innerHTML=Object.keys(CATS).map(k=>`<option value="${k}">${esc(catName(k))}</option>`).join("");
+  $("f-cat").innerHTML='<option value=""></option>'+Object.keys(CATS).map(k=>`<option value="${k}">${esc(catName(k))}</option>`).join("");
   $("f-unit").innerHTML=Object.keys(UNITS).map(k=>`<option value="${k}">${esc((lang==="sl"?UNITS[k].sl[3]:UNITS[k].en[1]))}</option>`).join("");
-  $("f-when").innerHTML=Object.keys(WHEN).map(k=>`<option value="${k}">${esc(L(WHEN[k]))}</option>`).join("");
+  $("f-when").innerHTML=Object.keys(WHEN).map(k=>`<option value="${k}"${k==="deal"?" selected":""}>${esc(L(WHEN[k]))}</option>`).join("");
   if(cv)$("f-cat").value=cv;if(uv)$("f-unit").value=uv;if(wv)$("f-when").value=wv;
   document.querySelectorAll("#onbLang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.lang===lang));
   $("langCode").textContent=lang.toUpperCase()}
@@ -1410,12 +1414,13 @@ document.addEventListener("paste",e=>{if($("v-post").hidden)return;const it=[...
 $("rmPhoto").onclick=()=>setPhoto(null);
 $("f-loc").innerHTML=townList().map(x=>`<option>${x}</option>`).join("");$("f-loc").value=st.home;
 $("f").addEventListener("submit",e=>{e.preventDefault();
-  const v=id=>$(id).value.trim(),min=Number(v("f-min")),max=Number(v("f-max"));
-  const err=!v("f-title")?t("eWhat"):!v("f-qty")?t("eQty"):(!min||!max)?t("ePrice"):min>max?t("eOrder"):"";
-  $("f-err").textContent=err;if(err)return;
-  const desc=v("f-desc");
-  st.userJobs.unshift({id:"u"+Date.now(),cat:v("f-cat"),title:v("f-title"),desc:desc||{sl:LANGS.sl.noDesc,en:LANGS.en.noDesc},qty:Number(v("f-qty")),unit:v("f-unit"),
-    min,max,loc:v("f-loc"),when:v("f-when"),photo:photoData,client:"me"});
+  const v=id=>$(id).value.trim(),quotes=!!document.querySelector('#f-pm [data-pm="quotes"][aria-pressed="true"]'),min=quotes?null:Number(v("f-min")),max=quotes?null:Number(v("f-max")),qty=Number(v("f-qty"))||null;
+  const per=$("f-bill").value==="per"&&v("f-unit")!=="hours",[err,fld]=!v("f-title")?[t("eWhat"),"f-title"]:!v("f-cat")?[t("eCat"),"f-cat"]:!e.target.querySelector('input[name="f-size"]:checked')?[t("eSize"),"szBox"]
+    :quotes?[""]:per&&!qty?[t("eQty"),"f-qty"]:(!min||!max)?[t("ePrice"),"f-min"]:min>max?[t("eOrder"),"f-min"]:[""];
+  $("f-err").textContent=err;if(err){fxGo(fld);return}
+  const desc=v("f-desc"),route=!$("f-route").hidden;
+  st.userJobs.unshift({id:"u"+Date.now(),cat:v("f-cat"),title:v("f-title"),desc:desc||{sl:LANGS.sl.noDesc,en:LANGS.en.noDesc},qty,unit:v("f-unit"),quotes,
+    min,max,loc:v(route?"f-from":"f-loc"),when:v("f-when"),photo:photoData,client:"me"});
   save();e.target.reset();applyStatic();$("f-loc").value=st.home;setPhoto(null);
   toast(t("tPosted"));show("mine");renderPosts();setTimeout(()=>{const x=$("posts");if(x)x.scrollIntoView({block:"start",behavior:"smooth"})},60)});
 
@@ -2570,7 +2575,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="184";
+const APP_VER="186";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -2593,34 +2598,34 @@ const MEASURE={
  drevje:{unit:"trees",q:{sl:"Število dreves",en:"Number of trees"}},
  vodovod:{unit:"pcs",q:{sl:"Število okvar ali elementov",en:"Number of faults or fittings"},free:true},
  elektrika:{unit:"pcs",q:{sl:"Število vtičnic, luči ali okvar",en:"Number of sockets, lights or faults"},free:true}};
-Object.assign(LANGS.sl,{fFrom:"Od kod",fTo:"Kam",routeHint:"Razdaljo smo ocenili po cesti, po potrebi jo popravite.",eMeasure:"Vpišite: {q}.",measureHint:"Mojstri bodo ceno računali po tej meri, zato jo vpišite čim bolj natančno."});
-Object.assign(LANGS.en,{fFrom:"From",fTo:"To",routeHint:"Distance estimated by road, adjust it if needed.",eMeasure:"Enter: {q}.",measureHint:"Pros will price the job by this measure, so make it as accurate as you can."});
+Object.assign(LANGS.sl,{fxDesc:"Opis (neobvezno)",fxDescPh:"Kaj je narobe ali kaj želite. Lahko dodate tudi sliko.",fxMore:"Dodaj podrobnosti",fxMoreD:"količina, cena, kdaj (neobvezno)",fxAuto:"Izbrano glede na vaš opis. Če ni prav, tapnite in spremenite.",eCat:"Izberite vrsto dela, da objavo vidijo pravi mojstri.",eSize:"Izberite, ali je delo manjše ali večje.",fFrom:"Od kod",fTo:"Kam",routeHint:"Razdaljo smo ocenili po cesti, po potrebi jo popravite.",eMeasure:"Vpišite: {q}.",measureHint:"Mojstri bodo ceno računali po tej meri, zato jo vpišite čim bolj natančno."});
+Object.assign(LANGS.en,{fxDesc:"Description (optional)",fxDescPh:"What is wrong or what you would like. You can add a photo too.",fxMore:"Add details",fxMoreD:"quantity, price, when (optional)",fxAuto:"Chosen from your description. Tap to change it.",eCat:"Choose the type of work so the right pros see your post.",eSize:"Choose whether the job is small or big.",fFrom:"From",fTo:"To",routeHint:"Distance estimated by road, adjust it if needed.",eMeasure:"Enter: {q}.",measureHint:"Pros will price the job by this measure, so make it as accurate as you can."});
 /* pros who do the new kinds of work */
 PEOPLE.filter(p=>p.role==="mojster").forEach(p=>["fasada","izkop","ciscenje","tlaki","ograja"].forEach(c=>{if(hashN(p.id+c)%4===0&&!p.cats.includes(c))p.cats.push(c)}));
 /* --- post form: the category decides what must be measured --- */
 (function(){const f=$("f");if(!f)return;const qrow=$("f-qty").closest(".two"),qlab=$("f-qty").closest("label").querySelector("span");
-  qrow.insertAdjacentHTML("beforebegin",`<div class="two" id="f-route" hidden><label><span>${t("fFrom")}</span><select id="f-from"></select></label><label><span>${t("fTo")}</span><select id="f-to"></select></label></div>`);
+  $("f-locw").insertAdjacentHTML("afterend",`<div class="two" id="f-route" hidden><label><span>${t("fFrom")}</span><select id="f-from"></select></label><label><span>${t("fTo")}</span><select id="f-to"></select></label></div>`);
   qrow.insertAdjacentHTML("afterend",`<p class="hint" id="f-mhint"></p>`);
   const spec=()=>MEASURE[$("f-cat").value];let lastCat=null;
   const fillRoute=()=>{const opts=townList().filter(x=>TOWNS[x]).map(x=>`<option value="${esc(x)}">${esc(townLabel(x))}</option>`).join("");
-    ["f-from","f-to"].forEach(id=>{const v=$(id).value;$(id).innerHTML=opts;if(v)$(id).value=v});if(!$("f-from").value||$("f-from").value===$("f-to").value&&!$("f-to").dataset.set){$("f-from").value=st.home}
+    ["f-from","f-to"].forEach(id=>{const v=$(id).value;$(id).innerHTML=(id==="f-to"?`<option value="">${t("cpkPick")}</option>`:"")+opts;$(id).value=v||(id==="f-to"?"":$("f-loc").value||st.home)});
     $("f-route").querySelectorAll("span")[0].textContent=t("fFrom");$("f-route").querySelectorAll("span")[1].textContent=t("fTo")};
-  const routeKm=()=>{const a=TOWNS[$("f-from").value],b=TOWNS[$("f-to").value];if(a&&b&&$("f-from").value!==$("f-to").value){$("f-qty").value=Math.max(1,Math.round(km(a,b)*1.3));$("f-qty").dispatchEvent(new Event("input"))}};
+  const routeKm=()=>{const a=TOWNS[$("f-from").value],b=TOWNS[$("f-to").value];if(a&&b&&$("f-from").value!==$("f-to").value){$("f-qty").value=Math.max(1,Math.round(km(a,b)*1.3));$("f-qty").dispatchEvent(new Event("input"))}else if(!b)$("f-qty").value=""};
   const apply=()=>{const s=spec(),u=$("f-unit"),c=$("f-cat").value;
-    if(s){qlab.innerHTML=`${esc(L(s.q))} (${esc(L({sl:UNITS[s.unit].sl[3],en:UNITS[s.unit].en[1]}))}) <i class="req">*</i>`;if(c!==lastCat||u.value!==s.unit&&!s.free){u.value=s.unit;u.dispatchEvent(new Event("change"))}u.disabled=!s.free;
+    if(s){qlab.innerHTML=`${esc(L(s.q))} (${esc(L({sl:UNITS[s.unit].sl[3],en:UNITS[s.unit].en[1]}))})`;if(c!==lastCat||u.value!==s.unit&&!s.free){u.value=s.unit;u.dispatchEvent(new Event("change"));if(c!==lastCat&&lastCat!==null)$("f-qty").value=""}u.disabled=!s.free;
       $("f-mhint").textContent=s.route?t("routeHint"):t("measureHint")}
     else{qlab.textContent=t("fQty");u.disabled=false;$("f-mhint").textContent=""}
-    $("f-route").hidden=!(s&&s.route);if(s&&s.route){fillRoute();if(c!==lastCat)routeKm()}
+    $("f-route").hidden=!(s&&s.route);$("f-locw").hidden=!!(s&&s.route);if(s&&s.route){fillRoute();if(!$("f-to").dataset.set)$("f-from").value=$("f-loc").value;if(c!==lastCat)routeKm()}
     lastCat=c};
   $("f-cat").addEventListener("change",apply);["f-from","f-to"].forEach(id=>$(id).addEventListener("change",()=>{$("f-to").dataset.set=1;routeKm()}));
   const _as=applyStatic;applyStatic=function(){_as();lastCat=null;apply()};
   let route=null;
-  f.addEventListener("submit",()=>{const s=spec();route=s&&s.route&&$("f-from").value!==$("f-to").value?{from:$("f-from").value,to:$("f-to").value}:null},true);
+  f.addEventListener("submit",()=>{const s=spec();route=s&&s.route&&$("f-to").value&&$("f-from").value!==$("f-to").value?{from:$("f-from").value,to:$("f-to").value}:null},true);
   f.addEventListener("submit",()=>{const s=spec(),r=route;if(s&&$("f-err").textContent===t("eQty"))$("f-err").textContent=t("eMeasure",{q:L(s.q)});
     setTimeout(()=>{const j=st.userJobs[0];if(j&&r&&Date.now()-(+j.id.slice(1)||0)<3000&&!j.from){j.from=r.from;j.to=r.to;save();renderAll()}lastCat=null;delete $("f-to").dataset.set;apply()},0)});
   apply()})();
 /* card: route instead of a bare distance */
-{const _jc=jobCard;jobCard=function(j){const h=_jc(j);if(!j.from||!j.to)return h;return h.replace(esc(fmtQty(j)),`${esc(j.from)} → ${esc(j.to)} · ${esc(fmtQty(j))}`)}}
+{const _jc=jobCard;jobCard=function(j){const h=_jc(j);if(!j.from||!j.to)return h;const q=esc(fmtQty(j)),rt=`${esc(j.from)} → ${esc(j.to)}`;return q?h.replace(q,()=>`${rt} · ${q}`):h.replace('<div class="chips">',()=>`<div class="chips"><span class="chip">${IC.box}${rt}</span>`)}}
 
 /* ================= JOBS: COLLECT OFFERS INSTEAD OF SETTING A PRICE ================= */
 Object.assign(LANGS.sl,{pmFixed:"Določim ceno",pmQuotes:"Zberi ponudbe",pmQuotesD:"Ne veste, koliko bo stalo? Mojstri vam pošljejo svoje cene, vi izberete najboljšo ponudbo.",
@@ -2672,17 +2677,15 @@ function quotesFor(j){const ll=coords(j)||TOWNS[st.home],est=catRange(j.cat)||[j
 let qSort={};
 /* --- post form: price mode --- */
 (function(){const f=$("f");if(!f)return;const row=$("f-min").closest(".two");if(!row)return;
-  row.insertAdjacentHTML("beforebegin",`<div class="seg pmseg" role="group" id="f-pm"><button type="button" data-pm="fixed" aria-pressed="true"></button><button type="button" data-pm="quotes" aria-pressed="false"></button></div>
+  row.insertAdjacentHTML("beforebegin",`<div class="seg pmseg" role="group" id="f-pm"><button type="button" data-pm="quotes" aria-pressed="true"></button><button type="button" data-pm="fixed" aria-pressed="false"></button></div>
    <p class="hint pmhint" id="f-pmhint" hidden></p>`);
   row.insertAdjacentHTML("afterend",`<p class="hint" id="f-phint"></p>`);
-  let pm="fixed";const upd=()=>{$("f-pm").querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.pm===pm);b.textContent=t(b.dataset.pm==="fixed"?"pmFixed":"pmQuotes")});
+  let pm="quotes";const upd=()=>{$("f-pm").querySelectorAll("button").forEach(b=>{b.setAttribute("aria-pressed",b.dataset.pm===pm);b.textContent=t(b.dataset.pm==="fixed"?"pmFixed":"pmQuotes")});
     row.hidden=pm==="quotes";$("f-pmhint").hidden=pm!=="quotes";$("f-pmhint").textContent=t("pmQuotesD");
     const r=catRange($("f-cat").value);$("f-phint").textContent=r?t("priceHint",{r:range(r[0],r[1])}):"";};
   $("f-pm").querySelectorAll("button").forEach(b=>b.onclick=()=>{pm=b.dataset.pm;upd()});$("f-cat").addEventListener("change",upd);
   const _as=applyStatic;applyStatic=function(){_as();upd()};upd();
-  f.addEventListener("submit",()=>{if(pm!=="quotes")return;const r=catRange($("f-cat").value)||[40,90];$("f-min").value=r[0];$("f-max").value=r[1]},true);
-  f.addEventListener("submit",()=>{if(pm!=="quotes")return;setTimeout(()=>{const j=st.userJobs[0];if(j&&!j.quotes&&Date.now()-jobTs(j)<3000){j.quotes=true;j.ts=jobTs(j);save();renderAll()}
-    pm="fixed";upd()},0)})})();
+  f.addEventListener("submit",()=>{if(!$("f-err").textContent)setTimeout(()=>{pm="quotes";upd()},0)})})();
 /* --- swipe card + offer sheet --- */
 {const _jc=jobCard;jobCard=function(j){const h=_jc(j);if(!j.quotes)return h;const n=j.client==="me"?quotesFor(j).length:j.live?0:hashN(j.id)%6;
   return h.replace(/<div class="price">[\s\S]*?<\/div>/,`<div class="price qprice">${t("collectingQ")} <small>· ${n?nOffersT(n):t("firstOffer")}</small></div>`)}}
@@ -2722,7 +2725,7 @@ let qSort={};
 /* "My posts": offers list for posts that collect offers */
 {const _rp=renderPosts;renderPosts=function(){_rp();const P=$("posts");if(!P)return;
   P.querySelectorAll(".post").forEach(pc=>{const del=pc.querySelector("[data-del]");if(!del)return;const j=jobById(del.dataset.del);if(!j||!(j.quotes||j.rid))return;
-    const p=pc.querySelector(".top2 p");if(p)p.textContent=`${j.loc} · ${fmtQty(j)}`;
+    const p=pc.querySelector(".top2 p");if(p)p.textContent=[j.loc,fmtQty(j)].filter(Boolean).join(" · ");
     if(st.chosen[j.id])return;const apps=pc.querySelector(".apps");if(!apps)return;
     const qs=quotesFor(j),srt=qSort[j.id]||"price",list=qs.map(q=>({q,p:person(q.pro),rt:rating(q.pro)}));
     list.sort(srt==="price"?(a,b)=>a.q.price-b.q.price:(a,b)=>b.rt.avg-a.rt.avg||a.q.price-b.q.price);
@@ -2764,7 +2767,7 @@ setInterval(()=>{let ch=false;st.userJobs.filter(j=>j.quotes&&!st.chosen[j.id]).
     pend={umin:a,umax:b};$("f-min").value=Math.round(a*q);$("f-max").value=Math.round(b*q)},true);
   f.addEventListener("submit",()=>{const p=pend,qPer=qPerC;setTimeout(()=>{const j=st.userJobs[0],fresh=j&&Date.now()-jobTs(j)<3000&&!j._u;
     if(!fresh){if(p){$("f-min").value=p.umin;$("f-max").value=p.umax}upd();return}
-    j._u=1;if(p){j.per=true;j.umin=p.umin;j.umax=p.umax}else if(qPer)j.per=true;touched=false;$("f-bill").value="total";save();renderAll();upd()},0)});
+    j._u=1;if(p){j.per=true;j.umin=p.umin;j.umax=p.umax}else if(qPer&&j.qty)j.per=true;touched=false;$("f-bill").value="total";save();renderAll();upd()},0)});
   applyStatic()})();
 {const _jc=jobCard;jobCard=function(j){const h=_jc(j);if(!j.per)return h;const us=uSh(j.unit);
   if(j.quotes)return h.replace(/(<div class="price qprice">[\s\S]*?)(<\/small><\/div>)/,`$1 · €/${us}$2`);
@@ -2951,7 +2954,7 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
  
 function liveJobFromRow(r){const client=livePerson(r.author_id,r.author_name,"stranka",r.loc);
   return {id:"L"+r.id,rid:r.id,live:true,cat:CATS[r.cat]?r.cat:"drugo",catCustom:r.cat_custom||(CATS[r.cat]?null:r.cat),client,title:{sl:r.title,en:r.title},desc:r.descr?{sl:r.descr,en:r.descr}:{sl:"",en:""},
-    qty:Number(r.qty)||1,unit:r.unit||"pcs",per:!!r.per,umin:r.umin!=null?Number(r.umin):undefined,umax:r.umax!=null?Number(r.umax):undefined,min:Number(r.min)||0,max:Number(r.max)||0,quotes:!!r.quotes,
+    qty:Number(r.qty)||null,unit:r.unit||"pcs",per:!!r.per,umin:r.umin!=null?Number(r.umin):undefined,umax:r.umax!=null?Number(r.umax):undefined,min:Number(r.min)||0,max:Number(r.max)||0,quotes:!!r.quotes,
     loc:r.loc||st.home,from:r.from_town||undefined,to:r.to_town||undefined,when:r.when_||"deal",photo:r.photo||undefined,urgent:false,size:r.size==="big"?"big":r.size==="small"?"small":undefined,ts:Date.parse(r.created_at)}}
 /* jobs that a deal of mine points at stay available even once they are taken */
 if(!st.liveCache||typeof st.liveCache!=="object")st.liveCache={};
@@ -4213,12 +4216,12 @@ function openJobCard(id){const j=jobById(id);if(!j)return false;sheetOpts={job:i
   $("sheet").innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button>
   <div class="phead"><div class="jcico" style="background:${cat(j).bg}">${art(j)}</div><h2>${esc(L(j.title))}</h2>
    <button class="role link" data-person="${p.id}">${esc(pName(p))} · ${esc(j.loc||"—")}${d!==null?" · "+fkm(d):""}</button></div>
-  <div class="pstats"><div><strong>${esc(priceT)}</strong><span>${j.quotes?t("dPrice"):t("jcBudget")}</span></div><div><strong>${esc(fmtQty(j))}</strong><span>${esc(s?L(s.q):t("dQty"))}</span></div><div><strong>${esc(whenTxt(j.when))}</strong><span>${t("dWhen")}</span></div></div>
+  <div class="pstats"${fmtQty(j)?"":' style="grid-template-columns:1fr 1fr"'}><div><strong>${esc(priceT)}</strong><span>${j.quotes?t("dPrice"):t("jcBudget")}</span></div>${fmtQty(j)?`<div><strong>${esc(fmtQty(j))}</strong><span>${esc(s?L(s.q):t("dQty"))}</span></div>`:""}<div><strong>${esc(whenTxt(j.when))}</strong><span>${t("dWhen")}</span></div></div>
   <div class="addesc">${desc?`<p>${esc(desc)}</p>`:`<p style="color:var(--muted)">${t("dNoDesc")}</p>`}
    <div class="kv"><span>${t("dCat")}</span><b>${esc(cn)}</b></div>
    ${j.size&&typeof t==="function"&&LANGS.sl.dSize?`<div class="kv"><span>${t("dSize")}</span><b>${esc(t(j.size==="big"?"szBig":"szSmall"))}</b></div>`:""}
    ${j.from&&j.to?`<div class="kv"><span>${t("dRoute")}</span><b>${esc(j.from)} → ${esc(j.to)}</b></div>`:""}
-   <div class="kv"><span>${t("dBill")}</span><b>${j.per?esc(t("billPer",{u:us})):esc(t("billTotal"))}</b></div>
+   ${j.quotes&&!j.per?"":`<div class="kv"><span>${t("dBill")}</span><b>${j.per?esc(t("billPer",{u:us})):esc(t("billTotal"))}</b></div>`}
    <div class="kv"><span>${t("dWhere")}</span><b>${esc(j.loc||"—")}${d!==null?" · "+fkm(d):""}</b></div>
    <div class="kv"><span>${t("jcClient")}</span><b>${esc(pName(p))} · ${rt.n?stars(rt.avg)+" "+f1(rt.avg):t("newClient")}</b></div></div>
   ${why.length?`<div class="jcwhy"><b>${t("jcWhy")}</b>${why.map(w=>`<span>${esc(w)}</span>`).join("")}</div>`:""}
@@ -8155,7 +8158,7 @@ Object.assign(LANGS.en,{dSize:"Job size",szSmall:"🔧 Small job",szBig:"🏗️
 .szpick input{position:absolute;opacity:0;pointer-events:none}.szpick span{display:block;height:100%;box-sizing:border-box;border:2px solid var(--line);border-radius:14px;padding:10px;background:var(--surface,#fff)}
 .szpick b{display:block;font-size:14.5px}.szpick small{display:block;color:var(--muted);font-size:12.5px;line-height:1.35;margin-top:2px}.szpick input:checked+span{border-color:var(--accent,#FF5E3A);background:color-mix(in srgb,var(--accent,#FF5E3A) 8%,var(--surface,#fff))}
 .szpick input:focus-visible+span{outline:2px solid var(--accent,#FF5E3A);outline-offset:2px}`;document.head.appendChild(css)}
-function szDraw(){const f=$("f"),w=f&&f.querySelector(".spwarn");if(!f||!w)return;let box=$("szBox");const cur=(f.querySelector('input[name="f-size"]:checked')||{}).value||"small";
+function szDraw(){const f=$("f"),w=$("fxMore");if(!f||!w)return;let box=$("szBox");const cur=(f.querySelector('input[name="f-size"]:checked')||{}).value||"";
   if(box)box.remove();w.insertAdjacentHTML("beforebegin",`<div id="szBox"><div class="szq" style="font-size:14px;font-weight:700;margin:0 0 6px">${t("szQ")}</div><div class="szpick" role="radiogroup">
    <label><input type="radio" name="f-size" value="small"${cur==="small"?" checked":""}><span><b>${t("szSmall")}</b><small>${t("szSmallD")}</small></span></label>
    <label><input type="radio" name="f-size" value="big"${cur==="big"?" checked":""}><span><b>${t("szBig")}</b><small>${t("szBigD")}</small></span></label></div></div>`)}
@@ -8164,8 +8167,45 @@ szDraw();
 let szPending=null;
 document.addEventListener("submit",e=>{if(e.target&&e.target.id==="f"){const r=e.target.querySelector('input[name="f-size"]:checked');szPending={v:r&&r.value==="big"?"big":"small",at:Date.now(),n:(st.userJobs||[]).length}}},true);
 {const f=$("f");if(f)f.addEventListener("submit",()=>{if(!szPending)return;const j=(st.userJobs||[])[0];
-  if(j&&!j.size&&!j.rid&&st.userJobs.length>szPending.n){j.size=szPending.v;save()}szPending=null;
-  const s=f.querySelector('input[name="f-size"][value="small"]');if(s)s.checked=true})}
+  if(j&&!j.size&&!j.rid&&st.userJobs.length>szPending.n){j.size=szPending.v;save()}szPending=null;if($("f-err").textContent)return;
+  f.querySelectorAll('input[name="f-size"]').forEach(i=>i.checked=false)})}
+
+/* ================= v186: SHORT "OBJAVI DELO" FORM – what, type of work, where, size; the rest is under "Dodaj podrobnosti" ================= */
+/* the type of work is suggested from the client's own words; if it is not clear, it stays empty and the client picks it (never a silent default) */
+const FX_G=[["vodovod",3,/\b(vodovod|wc\b|kotlick|pip[aeio]\b|umivalnik|bojler|sifon|odtok|kanalizac|tus(a|u|em)?\b)/],["vodovod",1,/\b(pusca|zamasen|kopaln)/],
+ ["elektrika",3,/\b(elektrik|vticnic|stikal|varovalk|razsvetljav|luc(i|ka|ke)?\b|svetilk|lestenec|elektricn(a|e|o) (napeljav|omaric))/],
+ ["ogrevanje",3,/\b(klim[aeo]\b|klimatsk|toplotn\w* crpalk|radiator|kotel\b|kotla\b|ogrevanj|talno gretj)/],["dimnik",5,/\b(dimnik|kamin)/],
+ ["zidar",3,/\b(zidar|zidanj|omet|estrih|betonir|rusenj)/],["suhomont",5,/\b(knauf|mavcn|suhomontaz|spuscen\w* strop|predeln\w* sten)/],
+ ["izolacija",4,/\b(hidroizolac|izolacij|plesen|plesn)/],["fasada",5,/\bfasad/],["streha",5,/\b(streh|stresn|zleb|kritin)/],
+ ["tesar",4,/\b(tesar|ostresj|nadstres|pergol)/],["tlaki",4,/\b(ploscic|keramik)/],["parket",4,/\b(parket|laminat|vinil)/],
+ ["okna",3,/\b(okn[aoi]\b|oken\b|vrat|rolet|zaluzij|sencil|komarnik|tend[aeo]\b)/],["ograja",4,/\b(ograj|dvoriscn\w* vrat)/],
+ ["izkop",4,/\b(izkop|bager|zemeljsk|drenaz)/],["kamnosek",4,/\b(kamnosek|tlakovc|tlakovanj|granit|marmor)/],["varjenje",4,/\b(varil|varjenj|kovinar|inox)/],["stopnice",4,/\bstopnic/],
+ ["pleskanje",6,/\b(plesk|barvanj|barvat|pobarvat|prebarvat|beljenj|glajenj\w* sten|kitanj)/],["steklar",4,/\b(steklar|zasteklit|ogledal|tus kabin)/],
+ ["mizar",3,/\b(mizar|po meri)/],["kuhinje",7,/\bkuhinj\w* po meri/],["montaza",6,/\b(ikea|(montaz|sestav|sestaviti|zmontir)\w* (\w+ )?(pohistv|omar|postelj|miz|kuhinj|regal|komod))/],
+ ["pohistvo",5,/\b(obnov|restavr)\w* (\w+ )?(pohistv|omar|miz|stol)/],["tapetnik",5,/\b(tapetn|oblazin|sedezn\w* garnitur)/],["aparati",5,/\b(praln\w* stroj|susiln\w* stroj|pomivaln\w* stroj|hladilnik|stedilnik|pecic)/],
+ ["hisnik",3,/\b(hisnik|manjs\w* popravil)/],["ciscenje",6,/\b(ciscenj|cistilk|pocistit|ocistit|pospravljanj|pospravit)/],["ciscenjeokna",9,/\b(cisc|cist|pocist|ocist|pomi|umi)\w* (\w+ )?(oken|okna|steklen)/],
+ ["fasada",9,/\b(pranj|cisc|ocist|opra)\w* fasad/],["streha",9,/\b(cisc|ocist)\w* (\w+ )?(streh|zleb)/],["dimnik",9,/\b(cisc|ocist)\w* (\w+ )?dimnik/],
+ ["dezinsekcija",5,/\b(scurk|misi\b|podgan|mrces|stenic|osj?e gnezd|osir|srsen|dezinsek)/],["kosnja",6,/\b(kosnj|kosit|pokosit|kosenj)/],
+ ["drevje",6,/\b(drev|podiranj|podret)/],["vrt",3,/\b(vrta?\b|vrtnar|ziv\w* mej|zasadit|sajenj|grmov|namakal)/],["sneg",6,/\b(sneg|pluzenj)/],["drva",5,/\bdrv(a|i|mi)?\b/],
+ ["selitev",7,/\b(selit|preselit|selim)/],["selitev",4,/\b(prevoz|prevest|prepelj|dostav|kombi)/],["odvoz",8,/\b(odvoz|odpelj|kosovn|odpadk|smeti)/],
+ ["avto",4,/\b(avto(mobil\w*|mehan\w*)?|avta|avtu|vozil[ao]|menjav\w* gum)\b/],["avtopranje",9,/\b(pranj|polir|cisc|opra)\w* (\w+ )?(avt|vozil)/],["kolo",5,/\b(kolesa|kolo|kolesom|skiro)/],
+ ["gospodinja",4,/\b(gospodinj\w* pomoc|likanj)/],["varstvo",5,/\b(varstv\w* otrok|varusk)/],["starejsi",5,/\b(starejs|pomoc (mami|ocetu|babici|dedku))/],["zivali",7,/\b(psa|psov|pes|macke?|macko|zivali|sprehajanj)\b/],
+ ["sivilja",5,/\b(sivilj|sivanj|zasit|krojenj)/],["racunalnik",5,/\b(racunalnik|prenosnik|tiskalnik)/],["omrezje",5,/\b(wifi|wi-fi|pametn\w* his|omrezj)/],["alarm",5,/\b(alarm|videonadzor|video nadzor)/],
+ ["solar",6,/\b(soncn\w* elektrarn|solarn|fotovolt)/],["bazen",5,/\b(bazen|jacuzzi|masazn\w* bazen)/],["foto",5,/\b(fotograf|snemanj)/],["catering",5,/\b(catering|pogostit)/],
+ ["instrukcije",5,/\b(instrukcij|ucenj\w* (matemat|anglesc))/],["prevod",5,/\b(prevajal|prevod\b|prevajanj)/],["racunovodstvo",5,/\b(racunovod|knjigovod|dohodnin)/]];
+function fxGuess(txt){const s=cpkNorm(txt),sc={};FX_G.forEach(([c,w,re])=>{if(CATS[c]&&re.test(s))sc[c]=Math.max(sc[c]||0,w)});
+  const r=Object.entries(sc).sort((a,b)=>b[1]-a[1]);return r.length&&r[0][1]>1&&(!r[1]||r[1][1]<r[0][1])?r[0][0]:""}
+/* bring the field that needs attention into view (opens "Dodaj podrobnosti" if it is inside) */
+function fxGo(id){const el=$(id);if(!el)return;const d=el.closest("details");if(d)d.open=true;const b=id==="f-cat"&&el._pkb||(id==="szBox"?el.querySelector("input"):el);
+  setTimeout(()=>{(b.closest("label")||el).scrollIntoView({block:"center",behavior:"smooth"});b.focus({preventScroll:true})},0)}
+(function(){const f=$("f"),c=$("f-cat"),h=$("f-cathint");let mine=false,auto=false,own=false;
+  const hint=()=>{h.hidden=!auto;h.textContent=auto?t("fxAuto"):""};
+  const guess=()=>{if(mine)return;const g=fxGuess($("f-title").value)||fxGuess($("f-desc").value);auto=!!g;if(g!==c.value){own=true;c.value=g;c.dispatchEvent(new Event("change",{bubbles:true}));own=false}hint()};
+  ["f-title","f-desc"].forEach(id=>$(id).addEventListener("input",guess));
+  c.addEventListener("change",()=>{if(own)return;mine=!!c.value;auto=false;hint()});
+  f.addEventListener("submit",()=>{if($("f-err").textContent)return;mine=auto=false;hint();$("fxMore").open=false});
+  f.addEventListener("input",()=>{$("f-err").textContent=""});
+  const _as=applyStatic;applyStatic=function(...r){const x=_as(...r);hint();return x}})();
 
 /* v167: company search – type the company name in »Moj posel«, pick it from the public FURS list (jn_firme_isci), fields fill in and stay editable */
 Object.assign(LANGS.sl,{fsHint:"Začni pisati ime podjetja ali s.p. (ali davčno številko) in ga izberi s seznama. Podatke vzamemo iz javnega seznama FURS, potem jih lahko popraviš.",
