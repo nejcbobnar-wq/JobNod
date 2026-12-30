@@ -1203,7 +1203,7 @@ function applicants(){return []}
 function renderPosts(){const mine=allJobs().filter(j=>j.client==="me"),inv=st.invited.map(id=>PMAP.get(id)).filter(p=>p&&p.id!=="me"); /* invited pros load from the server a moment after start */
   $("posts").innerHTML=`<h2 class="section-title">${t("myPosts")}</h2>
   ${inv.length?`<div class="h3" style="margin-top:0">${t("invitedPros")} <small>${inv.length}</small></div><div class="list" style="margin-bottom:6px">${inv.map(p=>{const rt=rating(p.id);
-    return `<button class="prow" data-person="${p.id}">${av(p,"md")}<div style="min-width:0"><h4>${esc(p.name)}${vBadge(p.id)}</h4><p>${esc((p.skills||[]).map(s=>L(SKILLS[s])).join(" · "))}</p></div>
+    return `<button class="prow" data-person="${p.id}">${av(p,"md")}<div style="min-width:0"><h4>${esc(p.name)}${vBadge(p.id)}</h4><p>${esc((p.cats||[]).map(catName).join(" · "))}</p></div>
     <div class="r">${rt.n?f1(rt.avg):"–"} ${rt.n?stars(rt.avg):""}<small>${fkm(distP(p))}</small></div></button>`}).join("")}</div>`:""}
   <div class="h3"${inv.length?"":' style="margin-top:0"'}>${t("postedJobs")} <small>${mine.length}</small></div>
   <div class="list">${mine.length?mine.map(j=>{const ch=st.chosen[j.id]?person(st.chosen[j.id]):null,rated=st.rated.includes("c:"+j.id);
@@ -1231,7 +1231,7 @@ function renderPeople(){
   const list=PEOPLE.filter(p=>p.role===segRole&&p.id!=="me").map(p=>({p,rt:rating(p.id),d:distP(p)}))
     .sort((a,b)=>(a.d??0)-(b.d??0)).slice(0,60).sort((a,b)=>b.rt.avg-a.rt.avg||b.rt.n-a.rt.n);
   $("people").innerHTML=list.map(({p,rt,d})=>`<button class="prow" data-person="${p.id}">${av(p,"md")}
-   <div style="min-width:0"><h4>${esc(p.name)}${vBadge(p.id)}</h4><p>${esc(p.role==="mojster"?p.skills.map(s=>L(SKILLS[s])).join(" · "):p.loc)} · ${fkm(d)}</p></div>
+   <div style="min-width:0"><h4>${esc(p.name)}${vBadge(p.id)}</h4><p>${esc(p.role==="mojster"?(p.cats||[]).map(catName).join(" · "):p.loc)} · ${fkm(d)}</p></div>
    <div class="r">${rt.n?f1(rt.avg):"–"} ${rt.n?stars(rt.avg):""}<small>${nRev(rt.n)}</small></div></button>`).join("");
   $("people").querySelectorAll("[data-person]").forEach(b=>b.onclick=()=>openProfile(b.dataset.person))}
 $("seg-m").onclick=()=>{segRole="mojster";renderPeople()};$("seg-c").onclick=()=>{segRole="stranka";renderPeople()};
@@ -1256,7 +1256,7 @@ function drawProfile(){
   $("sheet").innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button>
   <div class="phead">${av(p,"lg")}<h2>${esc(pName(p))}${vBadge(p.id)}</h2>
    <span class="role ${isM?"m":""}">${isM?t("pro"):t("client")}${p.loc?" · "+esc(p.loc):""}${distP(p)!==null&&p.loc?" · "+fkm(distP(p)):""}</span>
-   ${isM&&p.skills?`<div class="skills">${p.skills.map(s=>`<span>${esc(L(SKILLS[s]))}</span>`).join("")}</div>`:""}
+   ${isM&&p.cats&&p.cats.length?`<div class="skills">${p.cats.map(k=>`<span>${esc(catName(k))}</span>`).join("")}</div>`:""}
    ${bio?`<p class="bio">${esc(bio)}</p>`:""}</div>
   <div class="pstats"><div><strong>${rt.n?f1(rt.avg):"–"}</strong><span>${t("rating")}</span></div>
    <div><strong>${isM?money(p.rate):num(p.jobs)}</strong><span>${isM?t("hourly"):t("jobsOrdered")}</span></div>
@@ -1911,7 +1911,6 @@ const PR_DAYS={sl:["Po","To","Sr","Če","Pe","So","Ne"],en:["Mon","Tue","Wed","T
 const PR_EDU={sl:["Osnovna šola","Poklicna šola","Srednja šola","Višja ali visoka strokovna","Univerzitetna","Magisterij ali več"],en:["Primary school","Vocational school","Secondary school","Higher professional","University degree","Master's or higher"]};
 const PR_LANGS=["SL","EN","DE","HR","IT","FR","SR","HU"];
 const PR_FORMS=[["s.p.","s.p."],["d.o.o.","d.o.o."],["d.d.","d.d."],["k.d.","k.d."],["d.n.o.","d.n.o."],["zadruga","cooperative"],["zavod","institute"],["društvo","association"],["drugo","other"]];
-const PR_SIZES=["1","2–9","10–49","50–249","250+"];
 const PR_ROLES=[["client","roleClient","roleClientD"],["pro","rolePro","roleProD"],["seeker","roleSeeker","roleSeekerD"]];
 function compressImg(file,max,cb){if(!file||!file.type.startsWith("image/")){toast(t("tImg"));return}
   const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");
@@ -1982,7 +1981,6 @@ function renderProfile(){
 
   <section class="pcard" data-show="pro"${has(p.roles,"pro")?"":" hidden"}><h3>${t("secPro")}</h3>
    ${fChips("cats",t("fCats"),Object.keys(CATS).map(k=>[k,catName(k)]),p.cats)}
-   ${fChips("skills",t("fSkills"),Object.keys(SKILLS).map(k=>[k,L(SKILLS[k])]),p.skills)}
    <div class="two">${fIn("rate",t("fRate"),p.rate,{type:"number",im:"decimal",ph:"28"})}${fIn("exp",t("fExp"),p.exp,{type:"number",im:"numeric",ph:"5"})}</div>
    ${fChips("days",t("fDays"),PR_DAYS.sl.map((d,i)=>[String(i),PR_DAYS[lang][i]]),p.days)}
    ${fChips("licences",t("fLic"),PR_LIC.map(x=>typeof x==="string"?[x,x]:["F",L(x)]),p.licences)}
@@ -2010,7 +2008,7 @@ function renderProfile(){
      <div><label class="cambtn sm">${GALSVG}<span>${p.co.logo?t("logoReplace"):t("logoUpload")}</span><input type="file" id="p-logo" accept="image/*" aria-label="${t("logoUpload")}"></label>
      ${p.co.logo?`<button type="button" class="x" id="p-rmlogo">${t("remove")}</button>`:""}</div></div>
     ${fIn("co.name",t("fCoName"),p.co.name,{req:1,ac:"organization",max:80,ph:t("fCoNamePh")})}
-    <div class="two">${fSel("co.form",t("fCoForm"),p.co.form,PR_FORMS.map(([v,en])=>[v,lang==="sl"?v:en]))}${fSel("co.size",t("fCoSize"),p.co.size,PR_SIZES.map(s=>[s,s]))}</div>
+    ${fSel("co.form",t("fCoForm"),p.co.form,PR_FORMS.map(([v,en])=>[v,lang==="sl"?v:en]))}
     <div class="two">${fIn("co.tax",t("fCoTax"),p.co.tax,{req:1,im:"numeric",ph:"SI12345678",max:12})}${fIn("co.reg",t("fCoReg"),p.co.reg,{im:"numeric",ph:"1234567000",max:12})}</div>
     ${fTog("co.vat",t("fCoVat"),p.co.vat,t("fCoVatD"))}
     ${fSel("co.act",t("fCoAct"),p.co.act,[...Object.keys(CATS).map(k=>["c:"+k,catName(k)]),...Object.keys(SECTORS).filter(k=>!SECTORS[k].stud).map(k=>["s:"+k,secName(k)]),["other",t("other")]],{blank:t("pickOne")})}
@@ -2110,7 +2108,7 @@ function openMyProfile(p){sheetOpts={me:true};const ini=[p.first,p.last].filter(
    <span class="role ${has(p.roles,"pro")?"m":""}">${esc(roles.join(" · ")||t("noRoles"))}${p.town?" · "+esc(p.town):""}</span>
    ${p.bio?`<p class="bio">${esc(p.bio)}</p>`:""}</div>
   ${has(p.roles,"pro")?`<div class="pstats"><div><strong>${p.rate?money(p.rate):"–"}</strong><span>${t("hourly")}</span></div><div><strong>${p.exp?nYears(Number(p.exp)):"–"}</strong><span>${t("experience")}</span></div><div><strong>${rt.n?f1(rt.avg):"–"}</strong><span>${t("rating")}</span></div></div>
-   ${p.cats.length?`<div class="skills" style="margin-bottom:12px">${[...new Set([...p.cats.map(catName),...p.skills.map(k=>L(SKILLS[k]))])].map(n=>`<span>${esc(n)}</span>`).join("")}</div>`:""}`:""}
+   ${p.cats.length?`<div class="skills" style="margin-bottom:12px">${p.cats.map(catName).map(n=>`<span>${esc(n)}</span>`).join("")}</div>`:""}`:""}
   <div class="addesc">
    ${has(p.roles,"pro")&&p.days.length?`<div class="kv"><span>${t("fDays")}</span><b>${p.days.map(i=>PR_DAYS[lang][+i]).join(", ")}</b></div>`:""}
    ${has(p.roles,"pro")&&(p.tools||p.transport||p.licences.length)?`<div class="kv"><span>${t("equipment")}</span><b>${[p.tools?t("fTools"):"",p.transport?t("fTransport"):"",p.licences.length?t("fLic")+": "+p.licences.map(x=>x==="F"?L(PR_LIC[4]):x).join(", "):""].filter(Boolean).join(" · ")}</b></div>`:""}
@@ -2120,7 +2118,7 @@ function openMyProfile(p){sheetOpts={me:true};const ini=[p.first,p.last].filter(
    <div class="kv"><span>${t("fEmail")}</span><b>${esc(p.email||"–")}</b></div>
    ${p.phone?`<div class="kv"><span>${t("fPhone")}</span><b>${p.prefs.showPhone?esc(p.phone):t("phoneHidden")}</b></div>`:""}
   </div>
-  ${showCo?`<div class="h3">${t("secCo")}</div><div class="addesc co-prev"><div class="cohead">${p.co.logo?`<span class="pav sq sm"><img src="${p.co.logo}" alt=""></span>`:`<span class="pav sq sm ph">${esc(p.co.name.slice(0,2).toUpperCase())}</span>`}<div><b>${esc(p.co.name)} ${esc(p.co.form&&!p.co.name.includes(p.co.form)?p.co.form:"")}</b><small>${esc([p.co.town,p.co.size?p.co.size+" "+t("empShort"):""].filter(Boolean).join(" · "))}</small></div></div>
+  ${showCo?`<div class="h3">${t("secCo")}</div><div class="addesc co-prev"><div class="cohead">${p.co.logo?`<span class="pav sq sm"><img src="${p.co.logo}" alt=""></span>`:`<span class="pav sq sm ph">${esc(p.co.name.slice(0,2).toUpperCase())}</span>`}<div><b>${esc(p.co.name)} ${esc(p.co.form&&!p.co.name.includes(p.co.form)?p.co.form:"")}</b><small>${esc(p.co.town||"")}</small></div></div>
    ${p.co.desc?`<p>${esc(p.co.desc)}</p>`:""}
    <div class="kv"><span>${t("fCoTax")}</span><b>${esc(p.co.tax?("SI"+taxDigits(p.co.tax)):"–")}${p.co.vat?" · "+t("vatYes"):""}</b></div>
    ${p.co.reg?`<div class="kv"><span>${t("fCoReg")}</span><b>${esc(p.co.reg)}</b></div>`:""}
@@ -2880,9 +2878,9 @@ function swapText(root,from,to){if(!root||!to)return;const w=document.createTree
 {const _oo=openOffer;openOffer=function(id){_oo(id);const j=jobById(id);if(j&&j.catCustom)swapText($("sheet"),L(OTHER_CAT),j.catCustom)}}
 /* --- profile: a free-text "other" under every list of choices --- */
 {const _v=prValidate;prValidate=function(p){const e=_v(p);if(e.cats&&String(p.catsOther||"").trim())delete e.cats;if(e.sectors&&String(p.sectorsOther||"").trim())delete e.sectors;
-  if(p.hasCo&&p.co&&p.co.act==="other"&&!String(p.co.actOther||"").trim())e["co.actOther"]=t("eReq");return e}}
+  if(p.hasCo&&p.co&&coHires(p)&&p.co.act==="other"&&!String(p.co.actOther||"").trim())e["co.actOther"]=t("eReq");return e}}
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(!P)return;const p=pd;
-  ["cats","skills","sectors","langs","licences"].forEach(k=>{const cb=P.querySelector(`[data-arr="${k}"]`);if(!cb)return;const fs=cb.closest("fieldset");
+  ["cats","sectors","langs","licences"].forEach(k=>{const cb=P.querySelector(`[data-arr="${k}"]`);if(!cb)return;const fs=cb.closest("fieldset");
     fs.querySelectorAll('input[value="drugo"]').forEach(i=>{const l=i.closest("label");if(l)l.remove()});
     if(fs.querySelector(`[data-k="${k}Other"]`))return;
     fs.insertAdjacentHTML("beforeend",`<input class="otherin" id="p-${k}Other" data-k="${k}Other" maxlength="120" placeholder="${esc(t("otherPh"))}" value="${esc(p[k+"Other"]||"")}">`)});
@@ -4675,7 +4673,10 @@ function plInvite(pid){const jobs=plMyJobs(),p=person(pid);
   sheetOpts={plinv:1};$("sheet").innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button><h2 class="section-title" style="margin-top:4px">${t("plPick")}</h2>
    <p class="hint" style="margin:0">${esc(p.name)}</p><div class="pljobs">${jobs.map(j=>`<button class="ghost" data-pj="${esc(j.id)}">${esc(L(j.title))} · ${esc(j.loc||"")}</button>`).join("")}</div>`;
   $("cls").onclick=closeSheet;$("sheet").querySelectorAll("[data-pj]").forEach(b=>b.onclick=()=>go(b.dataset.pj));openSheet(t("plPick"))}
- 
+/* search over the kinds of work and their everyday words (»bojlerji« finds plumbers), so pros don't need a separate list of skills */
+function plHit(p,nq){const base=pkNorm([p.name,p.loc,...p.cats.map(catName)].join(" "));if(base.includes(nq))return true;
+  const kw=pkNorm(p.cats.map(k=>CPK_KEYS[k]||"").join(" ")).split(/\s+/).filter(Boolean),q=nq.split(/\s+/).filter(w=>w.length>2);
+  return q.length>0&&q.every(w=>base.includes(w)||kw.some(k=>k.startsWith(w)||(k.length>4&&w.startsWith(k))))}
 renderPeople=function(){const el=$("people");if(!el)return;const V=$("v-people"),seg=V&&V.querySelector(".seg");if(seg)seg.hidden=true;const h=V&&V.querySelector(".section-title");if(h)h.textContent=t("plTitle");
   if(!$("plCtl"))el.insertAdjacentHTML("beforebegin",`<div id="plCtl"><input type="search" id="plQ" placeholder="${esc(t("plSearch"))}" aria-label="${esc(t("plSearch"))}">
    <div class="two"><select id="plCat" aria-label="${esc(t("plAllCats"))}"><option value="">${t("plAllCats")}</option>${[...(PK_RANK.cats||[]),...Object.keys(CATS)].filter((k,i,a)=>CATS[k]&&a.indexOf(k)===i&&k!=="drugo").map(k=>`<option value="${k}">${esc(catName(k))}</option>`).join("")}</select>
@@ -4684,7 +4685,7 @@ renderPeople=function(){const el=$("people");if(!el)return;const V=$("v-people")
   q.oninput=()=>{PL.q=q.value;draw()};c.onchange=()=>{PL.cat=c.value;draw()};s.onchange=()=>{PL.sort=s.value;draw()};
   function draw(){const nq=pkNorm(PL.q.trim());let list=PEOPLE.filter(p=>p.role==="mojster"&&p.id!=="me"&&((st.pilot===false||st.testDemo===true)?(!p.live||p.livePro):p.livePro)&&!isBlocked(p.id)).map(p=>({p,rt:rating(p.id),d:distP(p),pro:proBadgeKeys(p.id).includes("pro")}));
     if(PL.cat)list=list.filter(x=>x.p.cats.includes(PL.cat));
-    if(nq)list=list.filter(x=>pkNorm([x.p.name,x.p.loc,...x.p.cats.map(catName),...(x.p.skills||[]).map(k=>SKILLS[k]?L(SKILLS[k]):"")].join(" ")).includes(nq));
+    if(nq)list=list.filter(x=>plHit(x.p,nq));
     const byR=(a,b)=>b.rt.avg-a.rt.avg||b.rt.n-a.rt.n,byD=(a,b)=>(a.d??999)-(b.d??999),byC=(a,b)=>(a.p.rate||99)-(b.p.rate||99);
     list.sort(PL.sort==="rate"?byR:PL.sort==="near"?byD:PL.sort==="cheap"?byC:(a,b)=>(b.pro?1:0)-(a.pro?1:0)||byD(a,b));
     list=list.filter(x=>x.p.livePro).concat(list.filter(x=>!x.p.livePro));$("plN").textContent=t("plN",{n:list.length});
@@ -7361,6 +7362,14 @@ Object.assign(CPK_KEYS,{varjenje:"kovinar kovinarstvo varilec varjenje kovina in
  pohistvo:"obnova pohištva restavriranje starinsko",racunovodstvo:"računovodstvo davki dohodnina knjigovodstvo"});
 Object.assign(LANGS.sl,{cpkPick:"Izberi …",cpkSearch:"🔍 Išči, npr. kopalnica, žleb …",cpkNone:"Ni zadetkov. Izberi »Drugo« in vpiši sam.",cpkSecs:"Panoge (zaposlovanje)",cpkOther:"Drugo"});
 Object.assign(LANGS.en,{cpkPick:"Choose …",cpkSearch:"🔍 Search, e.g. bathroom, gutter …",cpkNone:"No matches. Choose “Other” and type it yourself.",cpkSecs:"Industries (hiring)",cpkOther:"Other"});
+/* more everyday words, taken over from the former list of skills */
+Object.entries({vodovod:"bojlerji kopalnice plinske instalacije plin",ogrevanje:"klimatske naprave toplotne črpalke bojlerji plinske instalacije plin",
+ elektrika:"elektroinštalacije polnilnice za avto",pleskanje:"tapete tapetar tapeciranje dekorativni ometi",zidar:"zidanje betoniranje ometi",izolacija:"hidroizolacije",
+ streha:"krovska dela strehe",tlaki:"polaganje keramike laminata parketa",parket:"polaganje parketa laminata",okna:"montaža oken vrat",izkop:"tlakovanje izkopi z bagrom",
+ kuhinje:"montaža kuhinj",ciscenje:"čiščenje stanovanj preproge preprog sedežnih poslovnih prostorov",kosnja:"zelenice zelenic",vrt:"žive meje trata polaganje trave namakalni sistemi",
+ drva:"žaganje drv",selitev:"selitve klavir klavirjev prevozi kombijem",dimnik:"čiščenje dimnikov kamini peči",avto:"menjava gum pnevmatike vulkanizer",gospodinja:"kuhanje na domu",
+ zivali:"psi psov",varjenje:"ključavničar ključavničarstvo",steklar:"steklarstvo",racunalnik:"popravilo računalnikov telefonov",foto:"montaža videa",solar:"sončne elektrarne",
+ bazen:"vzdrževanje bazenov",alarm:"alarmni sistemi",sivilja:"šivanje"}).forEach(([k,w])=>{if(CPK_KEYS[k])CPK_KEYS[k]+=" "+w});
 const cpkNorm=x=>String(x||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"");
 {const css=document.createElement("style");css.textContent=`
 .pkbtn{width:100%;display:flex;align-items:center;gap:10px;text-align:left;font:inherit;font-size:16px;padding:10px 12px;min-height:48px;border-radius:14px;border:1px solid var(--line,rgba(0,0,0,.12));background:var(--surface,var(--card,#fff));color:var(--ink);cursor:pointer;margin:0}
@@ -7599,7 +7608,7 @@ Object.assign(LANGS.en,{mpTitle:"💼 My business",mpPro:"🔧 I offer services"
 {const css=document.createElement("style");css.textContent=`
 #p-roles .rolebox:has(input[value="pro"]){display:none!important}#p-roles .roles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 #profile .mpbox{display:flex;flex-direction:column;gap:12px;padding:4px 0 8px;margin-bottom:4px;border-bottom:1px solid var(--line)}
-#profile .mpbox[hidden]{display:none}#profile .mphint{margin:0}`;document.head.appendChild(css)}
+#profile .mpbox[hidden]{display:none}#profile .cocard:has(.cofields[hidden]) #coTop{display:none}#profile .mphint{margin:0}`;document.head.appendChild(css)}
 function mpMerge(){const P=$("profile");if(!P)return;
   const co=P.querySelector(".cocard"),pro=P.querySelector('[data-show="pro"]:not(.mpbox)'),real=P.querySelector('#p-roles input[data-arr="roles"][value="pro"]');
   if(!co||!real||co.querySelector("#mpPro"))return;
@@ -7611,6 +7620,8 @@ function mpMerge(){const P=$("profile");if(!P)return;
   if(pro){const src=pro.querySelector(":scope>.accin")||pro;[...src.childNodes].forEach(n=>{if(!(n.tagName==="H3"))box.appendChild(n)});pro.remove()}
   const first=inn.querySelector(":scope>h3")?inn.querySelector(":scope>h3").nextSibling:inn.firstChild;
   [...top.childNodes].forEach(n=>inn.insertBefore(n,first));inn.insertBefore(box,first);
+  /* v211: the company name (with the register search) comes first, it fills in most of the rest */
+  const nm=P.querySelector('[id="p-co.name"]'),nl=nm&&nm.closest("label"),h=inn.querySelector(":scope>.mphint");if(nl&&h){const w=document.createElement("div");w.id="coTop";h.after(w);w.appendChild(nl)}
   $("mpPro").addEventListener("change",e=>{real.checked=e.target.checked;real.dispatchEvent(new Event("change",{bubbles:true}))});
   try{const em=co.querySelector(":scope>summary em");if(em&&typeof pcStatus==="function"){const [c,x]=pcStatus(co);em.className=c;em.textContent=x}}catch(_){}
   if(on&&co.tagName==="DETAILS"&&!co.open&&co.querySelector(".mpbox [aria-invalid]"))co.open=true}
@@ -7621,7 +7632,11 @@ Object.assign(LANGS.en,{rtPro:"I'm a pro",rtProD:"I offer services as a sole tra
 {const css=document.createElement("style");css.textContent=`#p-roles .roles .rolebox:has(input[value="pro"]){display:flex!important}`;document.head.appendChild(css)}
 function rtOpenMp(){setTimeout(()=>{const c=$("profile")&&$("profile").querySelector(".cocard");if(!c)return;if(c.tagName==="DETAILS"){c.open=true;try{PCO[c.dataset.pc]=true}catch(_){}}
   try{scrollToEl(c,"start")}catch(_){c.scrollIntoView({block:"start"})};c.classList.add("flash");setTimeout(()=>c.classList.remove("flash"),1400)},220)}
-const rtEmpOn=()=>!!pd.hasCo&&(!!pd.emp||!!(st.myAds&&st.myAds.length)||!(pd.roles||[]).includes("pro"));
+function coHires(p){return !!p.hasCo&&(!!p.emp||!!(st.myAds&&st.myAds.length)||!(p.roles||[]).includes("pro"))}
+const rtEmpOn=()=>coHires(pd);
+/* the main activity matters only for companies that hire; pros choose their kinds of work */
+function coActShow(){const P=$("profile"),a=P&&P.querySelector('[data-k="co.act"]'),l=a&&a.closest("label");if(!l)return;const on=rtEmpOn();l.hidden=!on;l.style.display=on?"":"none";
+  const o=$("coActOw");if(o)o.hidden=!on||a.value!=="other"}
 function rtTiles(){const R=$("p-roles");if(!R)return;const g=R.querySelector(".roles");if(!g)return;
   const pi=g.querySelector('input[value="pro"]');if(pi){const l=pi.closest("label");const b=l.querySelector("b"),sm=l.querySelector("small");if(b)b.textContent=t("rtPro");if(sm)sm.textContent=t("rtProD")}
   if(!$("rtEmp")){g.insertAdjacentHTML("beforeend",`<label class="rolebox"><input type="checkbox" id="rtEmp"${rtEmpOn()?" checked":""}><span><b>${esc(t("rtEmp"))}</b><small>${esc(t("rtEmpD"))}</small></span></label>`);
@@ -7629,8 +7644,9 @@ function rtTiles(){const R=$("p-roles");if(!R)return;const g=R.querySelector(".r
       const hc=$("profile").querySelector('[data-tog="hasCo"]');
       if(on){if(hc&&!hc.checked){hc.checked=true;hc.dispatchEvent(new Event("change",{bubbles:true}))}pd.hasCo=true;rtOpenMp()}
       else if(!(pd.roles||[]).includes("pro")&&!(st.myAds&&st.myAds.length)&&hc&&hc.checked&&!hc.disabled){hc.checked=false;hc.dispatchEvent(new Event("change",{bubbles:true}))}
-      setTimeout(()=>{const x=$("rtEmp");if(x)x.checked=rtEmpOn()},300)})}
-  else $("rtEmp").checked=rtEmpOn()}
+      setTimeout(()=>{const x=$("rtEmp");if(x)x.checked=rtEmpOn();coActShow()},300)})}
+  else $("rtEmp").checked=rtEmpOn();
+  coActShow()}
 {const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{rtTiles()}catch(e){console.warn("rt",e)}return x}}
 document.addEventListener("change",e=>{const cb=e.target;if(cb.matches&&cb.matches('#p-roles input[data-arr="roles"][value="pro"]')&&cb.checked)rtOpenMp()});
 /* v200: »Zaposlujem« can't go off while an own ad is open; the tile now says so and leads to the ads, instead of jumping back without a word */
