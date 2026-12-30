@@ -1156,7 +1156,7 @@ function renderMine(){const tk=allJobs().filter(j=>st.taken.includes(j.id));
   if($("delYes"))$("delYes").onclick=()=>{const n=sel.size;st.taken=st.taken.filter(i=>!sel.has(i));sel.clear();confirmDel=false;selMode=false;save();renderMine();toast(t("removedN",{x:nJobs(n)}))}}
 
 /* ================= PROS (client mode) ================= */
-const prosPending=()=>PEOPLE.filter(p=>p.role==="mojster"&&!st.doneM.includes(p.id)&&(st.proCat==="all"||p.cats.includes(st.proCat)))
+const prosPending=()=>PEOPLE.filter(p=>p.role==="mojster"&&(!p.live||p.livePro)&&!st.doneM.includes(p.id)&&(st.proCat==="all"||p.cats.includes(st.proCat)))
   .map(p=>({p,d:distP(p),rt:rating(p.id)})).filter(x=>(x.d??0)<=st.radius)
   .sort((a,b)=>(b.rt.avg*Math.min(b.rt.n,5))-(a.rt.avg*Math.min(a.rt.n,5))||a.d-b.d).map(x=>x.p);
 function proCard(p){const rt=rating(p.id),top=revsTo(p.id)[0],c=CATS[p.cats[0]];
@@ -1295,7 +1295,7 @@ function mapItems(all){const home=TOWNS[st.home];
     :hireView
     ?allAds().filter(a=>!st.doneA.includes(a.id)&&TOWNS[a.loc]&&(st.hireSec==="all"||a.sec===st.hireSec)).map(a=>({id:a.id,ll:TOWNS[a.loc],label:L(a.title)+" · "+coOf(a).name,color:secColor(a.sec)}))
     :st.mode==="stranka"
-    ?PEOPLE.filter(p=>p.role==="mojster"&&TOWNS[p.loc]&&(st.proCat==="all"||p.cats.includes(st.proCat))).map(p=>({id:p.id,ll:TOWNS[p.loc],label:p.name+" · "+catName(p.cats[0]),color:catColor(p.cats[0])}))
+    ?PEOPLE.filter(p=>p.role==="mojster"&&(!p.live||p.livePro)&&TOWNS[p.loc]&&(st.proCat==="all"||p.cats.includes(st.proCat))).map(p=>({id:p.id,ll:TOWNS[p.loc],label:p.name+" · "+catName(p.cats[0]),color:catColor(p.cats[0])}))
     :allJobs().filter(j=>j.client!=="me"&&!st.done.includes(j.id)&&coords(j)).map(j=>({id:j.id,ll:coords(j),label:L(j.title)+" · "+j.loc,color:catColor(j.cat)}));
   src.forEach(it=>{it.d=km(home,it.ll);it.ok=it.d<=st.radius});
   return (all?src:src.filter(i=>i.ok)).sort((a,b)=>a.d-b.d)}
@@ -2569,7 +2569,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="203";
+const APP_VER="204";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -6235,7 +6235,7 @@ const qfCoUrl=c=>"https://jobnodapp.com/?firma="+(c.live?(qfSlug(c.name)?qfSlug(
 Object.assign(LANGS.sl,{cvlOpen:"📄 CV",cvlLoading:"Nalagam CV …",cvlNone:"Kandidat še ni naložil CV (potrebuje novo verzijo aplikacije).",cvlBig:"CV je prevelik (največ 4 MB)."});
 Object.assign(LANGS.en,{cvlOpen:"📄 CV",cvlLoading:"Loading CV …",cvlNone:"The candidate has not uploaded a CV yet (needs the new app version).",cvlBig:"The CV is too large (max 4 MB)."});
 const CVL={busy:false,miss:0};
-async function cvlUpload(){const pr=st.profile||{};if(!st.liveId||CVL.busy||!pr.cvName||CVL.miss>3)return;const sig=[pr.cvName,pr.cvSize,pr.cvDate].join("|");if(st.cvUp===sig)return;CVL.busy=true;
+async function cvlUpload(){const pr=st.profile||{};if(!st.liveId||!jaIsIn()||CVL.busy||!pr.cvName||CVL.miss>3)return;const sig=[pr.cvName,pr.cvSize,pr.cvDate].join("|");if(st.cvUp===sig)return;CVL.busy=true;
   try{const f=await IDB.get("cv");if(!f){CVL.busy=false;return}if(f.size>4*1024*1024){toast(t("cvlBig"));st.cvUp=sig;save();return}
     const data=await new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(",")[1]||"");r.onerror=()=>rej(r.error);r.readAsDataURL(f)});
     await sb("cvs?on_conflict=user_id",{method:"POST",prefer:"resolution=merge-duplicates",body:{user_id:st.liveId,name:pr.cvName,size:f.size,data,updated_at:new Date().toISOString()}});st.cvUp=sig;save()}
@@ -6818,7 +6818,7 @@ function phSmall(src,cb){try{const im=new Image();im.onload=()=>{const m=160,k=M
 const phSig=s=>s?String(s.length)+":"+s.slice(-40):"";
 function phEnsure(){const p=st.profile||{};const sig=phSig(p.photo);if(!p.photo){if(st.photoSm){st.photoSm=null;st.photoSig="";save()}return Promise.resolve(null)}
   if(st.photoSig===sig&&st.photoSm)return Promise.resolve(st.photoSm);return new Promise(res=>phSmall(p.photo,d=>{st.photoSm=d;st.photoSig=sig;save();res(d)}))}
-lpPublish=async function(force){if(!st.liveId||LP.ok===false)return;const pr=st.profile||{},on=lpIsPro();
+lpPublish=async function(force){if(!st.liveId||LP.ok===false||!jaIsIn())return; /* v204: never while signed out */const pr=st.profile||{},on=lpIsPro();
   if(!on&&!st.lpPub)return;const photo=await phEnsure();
   const row={id:st.liveId,name:liveName(),town:pr.town||st.home||"",cats:on?(pr.cats||[]):[],skills:on?(pr.skills||[]):[],rate:+pr.rate||0,years:+pr.exp||0,bio:(pr.bio||"").slice(0,400),
     photo:photo&&photo.length<60000?photo:null,badges:on?proBadgeKeys("me").filter(k=>k!=="pro"):[],is_pro:!!st.pro,active:on,updated_at:new Date().toISOString()};
@@ -7791,7 +7791,10 @@ async function acFinish(sess,errEl,agreed){if(!jaSet(sess)){errEl.textContent=t(
     fresh=true;me=await who();if(!me||!me.member){errEl.textContent=t("acFail");return}}
   let bk=null;try{bk=await sb("rpc/jn_profile_get",{method:"POST",body:{}})}catch(_){}
   const uid=st.auth.uid,auth=st.auth;let ns;
-  if(bk&&bk.data&&typeof bk.data==="object")ns=bk.data;else if(st.liveId===uid||fresh)ns=JSON.parse(JSON.stringify(st));else ns={lang:st.lang,v:st.v};
+  /* v204: what another account left on this phone (profile, CV, alerts) never goes into this one. consent as an object = an account was signed in here before */
+  const left=st.liveId!==uid&&(st.lpPub||st.consent&&typeof st.consent==="object"||!!(st.profile&&(st.profile.first||st.profile.phone)));
+  if(left){["jn-chat-hid","jn-notes-del","jn-pb-at"].forEach(k=>{try{localStorage.removeItem(k)}catch(_){}});try{await Promise.race([IDB.del("cv"),new Promise(r=>setTimeout(r,800))])}catch(_){}}
+  if(bk&&bk.data&&typeof bk.data==="object")ns=bk.data;else if(st.liveId===uid||fresh&&!left)ns=JSON.parse(JSON.stringify(st));else ns={lang:st.lang,v:st.v,pilot:st.pilot};
   if(fresh&&st.liveId!==uid)Object.assign(ns,{oldLiveId:st.liveId,cvUp:null,lpPub:false,invSeen:[]});
   Object.assign(ns,{auth,member:true,isAdmin:!!me.admin,liveId:uid,consent:ns.consent||{at:new Date().toISOString(),v:1},jaHello:fresh?"ok":null,acRestored:fresh?0:1});if(!ns.acRestored)delete ns.acRestored;if(fresh)try{inLog("signup")}catch(_){}
   try{localStorage.setItem(KEY,JSON.stringify(ns));localStorage.removeItem("jn-pb-sig")}catch(_){}
