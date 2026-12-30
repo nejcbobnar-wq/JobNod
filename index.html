@@ -2571,7 +2571,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="189";
+const APP_VER="190";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -3741,7 +3741,7 @@ Object.assign(LANGS.sl,{ivTitle:"Povabilo na razgovor",ivPick:"📅 Izberem term
  mIvChat:"Vabilo na razgovor – termin se dogovorita v pogovoru.",rIvChatCo:"Pozdravljeni! Vabimo vas na razgovor. Kdaj vam ustreza? Termin lahko predlagate z gumbom 📅 spodaj.",
  rIvCand:"Pozdravljeni, hvala za povabilo! Bi vam ustrezal ta termin?",rIvFine:"Ta termin mi ustreza, hvala!",rIvOther:"Takrat žal ne morem. Predlagam drug termin.",
  nIvChat:"{x} vas vabi na razgovor – dogovorita se za termin",nIvProp:"{x} predlaga termin razgovora: {d} ob {h}",nIvOk:"{x} je potrdil/a razgovor: {d} ob {h}",
- nIvRemD:"Opomnik: jutri ob {h} imate razgovor ({x})",nIvRemT:"Opomnik: danes ob {h} imate razgovor ({x})",nIvRemH:"Čez 1 uro ({h}) imate razgovor ({x})"});
+ nIvRemD:"Opomnik: jutri ob {h} imate razgovor ({x})",nIvRemT:"Opomnik: danes ob {h} imate razgovor ({x})",nIvRemH:"Čez 1 uro ({h}) imate razgovor ({x})",nIvRemM:"Čez {m} min ({h}) imate razgovor ({x})"});
 Object.assign(LANGS.en,{ivTitle:"Interview invitation",ivPick:"📅 I'll pick a time",ivChat:"💬 Let's agree in the chat",ivChatHint:"A chat with the candidate opens. Either of you can propose a time at any point with the 📅 button, and the other confirms it.",
  ivDate:"Date",ivTime:"Time",ivPlace:"📍 In person",ivPhone:"📞 By phone",ivVideo:"🎥 Video call",ivAddr:"Address",ivAddrPh:"e.g. 12 Main St, Kranj",
  ivSend:"Send invitation",ivSendP:"Send proposal",ivNewT:"Propose another time",ivPropose:"📅 Propose a time",ivChange:"↻ Change time",ivOkBtn:"✓ Confirm",ivOther:"↻ Other time",
@@ -3751,8 +3751,8 @@ Object.assign(LANGS.en,{ivTitle:"Interview invitation",ivPick:"📅 I'll pick a 
  mIvChat:"Interview invitation – the time will be agreed in the chat.",rIvChatCo:"Hello! We'd like to invite you to an interview. When suits you? You can propose a time with the 📅 button below.",
  rIvCand:"Hello, thanks for the invitation! Would this time work for you?",rIvFine:"That time works for me, thank you!",rIvOther:"Unfortunately I can't make it then. Let me propose another time.",
  nIvChat:"{x} invited you to an interview – agree on a time",nIvProp:"{x} proposed an interview time: {d} at {h}",nIvOk:"{x} confirmed the interview: {d} at {h}",
- nIvRemD:"Reminder: interview tomorrow at {h} ({x})",nIvRemT:"Reminder: interview today at {h} ({x})",nIvRemH:"Interview in 1 hour ({h}) ({x})"});
-if(typeof CH_KEYS!=="undefined")["nIvChat","nIvProp","nIvOk","nIvRemD","nIvRemT","nIvRemH"].forEach(k=>CH_KEYS.add(k));
+ nIvRemD:"Reminder: interview tomorrow at {h} ({x})",nIvRemT:"Reminder: interview today at {h} ({x})",nIvRemH:"Interview in 1 hour ({h}) ({x})",nIvRemM:"Interview in {m} min ({h}) ({x})"});
+if(typeof CH_KEYS!=="undefined")["nIvChat","nIvProp","nIvOk","nIvRemD","nIvRemT","nIvRemH","nIvRemM"].forEach(k=>CH_KEYS.add(k));
 {const css=document.createElement("style");css.textContent=`.ivcard{max-width:88%;border:1.5px solid var(--line);background:var(--surface);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:6px;font-size:14px}
 .ivcard.me{align-self:flex-end;border-bottom-right-radius:6px}.ivcard.them{align-self:flex-start;border-bottom-left-radius:6px}
 .ivcard .ivk{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}.ivcard .ivw{font-size:16px;font-weight:800;letter-spacing:-.01em}
@@ -3860,6 +3860,8 @@ function ivCardHtml(d,m,i,last){const p=m.ivc,mine=m.from==="me",isLast=i===last
   return `<div class="ivcard ${mine?"me":"them"}${ok?" ok":""}${old?" old":""}"><span class="ivk">${ok?t("ivDone"):"📅 "+t("ivProp")}</span><span class="ivw">${esc(ivWhen(p))}</span><span class="ivl">${esc(ivWhere(p))}</span>${btns}<small class="ivl">${hhmm(m.ts)}</small></div>`}
 function ivTopHtml(d){const p=d.iv,st0=p.state==="ok"?`<b class="ivokb">${t("ivDone")}</b>`:p.state==="prop"?`<b>${t("ivStProp")}</b>`:`<b>${t("ivStNone")}</b>`;
   return `<div class="dealcard ivtop"><div><span>${t("interview")}</span><b>${p.date?esc(fmtDay(p.date)+" · "+p.time):t("ivNoTime")}</b></div>${p.date?`<div><span>${t("ivWhereL")}</span><b>${esc(ivWhere(p))}</b></div>`:""}<div><span>${t("ivStateL")}</span>${st0}</div></div>`}
+/* v190: exact moment in UTC ("…Z"); a time without a zone was read as GMT by Google calendars, an hour or two late */
+const icsT=x=>x.toISOString().replace(/[-:]/g,"").slice(0,15)+"Z";
 function ivCalendar(d,how){const p=d.iv,a=adById(d.item),s=new Date(p.date+"T"+p.time),e=new Date(s.getTime()+3600e3),
   f=x=>x.getFullYear()+ivPad(x.getMonth()+1)+ivPad(x.getDate())+"T"+ivPad(x.getHours())+ivPad(x.getMinutes())+"00",
   title=t("interview")+": "+(a?L(a.title)+" – ":"")+ivName(d),loc=ivWhere(p);
@@ -3868,7 +3870,7 @@ function ivCalendar(d,how){const p=d.iv,a=adById(d.item),s=new Date(p.date+"T"+p
     const l=document.createElement("a");l.href=u;l.target="_blank";l.rel="noopener";document.body.appendChild(l);l.click();l.remove();return}
   const x=v=>String(v).replace(/\\/g,"\\\\").replace(/[;,]/g,m=>"\\"+m).replace(/\n/g,"\\n"),n=new Date();
   const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//JobNod//SL","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:"+d.id+"-"+p.date+p.time.replace(":","")+"@jobnodapp.com",
-    "DTSTAMP:"+n.toISOString().replace(/[-:]/g,"").slice(0,15)+"Z","DTSTART:"+f(s),"DTEND:"+f(e),"SUMMARY:"+x(title),"LOCATION:"+x(loc),"DESCRIPTION:"+x("JobNod – https://jobnodapp.com"),
+    "DTSTAMP:"+n.toISOString().replace(/[-:]/g,"").slice(0,15)+"Z","DTSTART:"+icsT(s),"DTEND:"+icsT(e),"SUMMARY:"+x(title),"LOCATION:"+x(loc),"DESCRIPTION:"+x("JobNod – https://jobnodapp.com"),
     "BEGIN:VALARM","TRIGGER:-PT1H","ACTION:DISPLAY","DESCRIPTION:"+x(title),"END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
   const u=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"})),l=document.createElement("a");l.href=u;l.download="razgovor-jobnod.ics";
   document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),8000)}
@@ -3894,9 +3896,11 @@ function ivAsk(d){const p=d.iv&&d.iv.date?d.iv:null;ivPicker({title:p?t("ivNewT"
   A.querySelectorAll(".ivrow [data-ad]").forEach(b=>{const d=ivDeal(b.dataset.ad),row=b.closest(".row"),s=row&&row.querySelector(".status");if(!d||!s)return;ivInit(d);const p=d.iv;
     s.textContent=p.state==="ok"&&p.date?"✓ "+fmtDay(p.date)+" · "+p.time:p.state==="prop"&&p.by==="them"?"📅 "+t("ivNeedOk"):p.state==="prop"?"⏳ "+t("ivWait"):"💬 "+t("ivNoTime")})}}
 /* reminders: a day before and one hour before (while the app is open) */
+/* v190: the real time left, e.g. "Čez 55 min"; "1 uro" only when it is one hour */
+function remSoon(k,left,p,chat){const m=Math.ceil(left/60e3);notify(k+(m>=60?"H":"M"),Object.assign({m},p),{chat})}
 function ivRemind(){const n=Date.now();let ch=false;st.deals.forEach(d=>{if(d.kind!=="app"||!d.iv||d.iv.state!=="ok"||!d.iv.date||isBlocked(d.other))return;
   const at=ivAt(d.iv),left=at-n;if(left<=0)return;const x=ivName(d),h=d.iv.time;
-  if(!d.ivR2&&left<=3600e3){d.ivR2=d.ivR1=true;ch=true;notify("nIvRemH",{x,h},{chat:d.id})}
+  if(!d.ivR2&&left<=3600e3){d.ivR2=d.ivR1=true;ch=true;remSoon("nIvRem",left,{x,h},d.id)}
   else if(!d.ivR1&&left<=24*3600e3){d.ivR1=true;ch=true;notify(ivIso(new Date(at))===ivIso(new Date())?"nIvRemT":"nIvRemD",{x,h},{chat:d.id})}});if(ch)save()}
 {const _nf=notify;notify=function(k,p,l){if(k==="nLiveMsg"&&p&&/^⟦IV/.test(String(p.y||"")))return;return _nf(k,p,l)}}
 setTimeout(ivRemind,5000);setInterval(ivRemind,60000);
@@ -3944,12 +3948,12 @@ let NA_BACK=null;
 Object.assign(LANGS.sl,{ogSec:"🔍 Ogled pred delom",ogNo:"Brez ogleda",ogYes:"📅 Ogled",ogDate:"Datum ogleda",ogTime:"Ura ogleda",ogHint:"Stranka termin ogleda potrdi ali predlaga drugega v pogovoru.",
  ogProp:"Predlog termina ogleda",ogDone:"✓ Ogled potrjen",ogTitle:"Termin ogleda",ogPropose:"🔍 Predlagaj ogled",ogChange:"↻ Spremeni ogled",ogWork:"📅 Dodaj delo v koledar",ogCalT:"📅 Dodaj ogled v koledar",
  ogL:"Ogled",ogStProp:"Predlog – čaka potrditev",mOgOk:"Ogled potrjen: {d} ob {h}",rOgFine:"Ogled ob tem času mi ustreza, hvala!",ogCalOgled:"Ogled",ogCalWork:"Delo",
- nOgProp:"{x} predlaga ogled: {d} ob {h}",nOgOk:"{x} je potrdil/a ogled: {d} ob {h}",nOgRemD:"Opomnik: jutri ob {h} imate ogled ({x})",nOgRemT:"Opomnik: danes ob {h} imate ogled ({x})",nOgRemH:"Čez 1 uro ({h}) imate ogled ({x})"});
+ nOgProp:"{x} predlaga ogled: {d} ob {h}",nOgOk:"{x} je potrdil/a ogled: {d} ob {h}",nOgRemD:"Opomnik: jutri ob {h} imate ogled ({x})",nOgRemT:"Opomnik: danes ob {h} imate ogled ({x})",nOgRemH:"Čez 1 uro ({h}) imate ogled ({x})",nOgRemM:"Čez {m} min ({h}) imate ogled ({x})"});
 Object.assign(LANGS.en,{ogSec:"🔍 Visit before the job",ogNo:"No visit",ogYes:"📅 Visit",ogDate:"Visit date",ogTime:"Visit time",ogHint:"The client confirms the visit time or proposes another one in the chat.",
  ogProp:"Proposed visit time",ogDone:"✓ Visit confirmed",ogTitle:"Visit time",ogPropose:"🔍 Propose a visit",ogChange:"↻ Change the visit",ogWork:"📅 Add the job to the calendar",ogCalT:"📅 Add the visit to the calendar",
  ogL:"Visit",ogStProp:"Proposed – awaiting confirmation",mOgOk:"Visit confirmed: {d} at {h}",rOgFine:"That visit time works for me, thank you!",ogCalOgled:"Visit",ogCalWork:"Job",
- nOgProp:"{x} proposed a visit: {d} at {h}",nOgOk:"{x} confirmed the visit: {d} at {h}",nOgRemD:"Reminder: visit tomorrow at {h} ({x})",nOgRemT:"Reminder: visit today at {h} ({x})",nOgRemH:"Visit in 1 hour ({h}) ({x})"});
-["nOgProp","nOgOk","nOgRemD","nOgRemT","nOgRemH"].forEach(k=>CH_KEYS.add(k));
+ nOgProp:"{x} proposed a visit: {d} at {h}",nOgOk:"{x} confirmed the visit: {d} at {h}",nOgRemD:"Reminder: visit tomorrow at {h} ({x})",nOgRemT:"Reminder: visit today at {h} ({x})",nOgRemH:"Visit in 1 hour ({h}) ({x})",nOgRemM:"Visit in {m} min ({h}) ({x})"});
+["nOgProp","nOgOk","nOgRemD","nOgRemT","nOgRemH","nOgRemM"].forEach(k=>CH_KEYS.add(k));
 {const css=document.createElement("style");css.textContent=`.ogsec{display:flex;flex-direction:column;gap:10px;margin-top:6px;padding-top:12px;border-top:1px solid var(--line)}.ogsec>b{font-size:14px}
 .ogsec .seg button{flex:1}.ogsec label{display:flex;flex-direction:column;gap:6px}.ogsec input[type=date]{width:100%;min-width:0}`;document.head.appendChild(css)}
 const ogJob=d=>jobById(d.item);
@@ -3973,7 +3977,7 @@ function ogCal(ev,how){const s=new Date(ev.date+"T"+ev.time),e=new Date(s.getTim
     l.target="_blank";l.rel="noopener";document.body.appendChild(l);l.click();l.remove();return}
   const x=v=>String(v).replace(/\\/g,"\\\\").replace(/[;,]/g,m=>"\\"+m).replace(/\n/g,"\\n");
   const ics=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//JobNod//SL","CALSCALE:GREGORIAN","BEGIN:VEVENT","UID:"+ev.uid+"@jobnodapp.com","DTSTAMP:"+new Date().toISOString().replace(/[-:]/g,"").slice(0,15)+"Z",
-    "DTSTART:"+f(s),"DTEND:"+f(e),"SUMMARY:"+x(ev.title),"LOCATION:"+x(ev.loc),"DESCRIPTION:"+x(ev.desc),"BEGIN:VALARM","TRIGGER:-PT1H","ACTION:DISPLAY","DESCRIPTION:"+x(ev.title),"END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
+    "DTSTART:"+icsT(s),"DTEND:"+icsT(e),"SUMMARY:"+x(ev.title),"LOCATION:"+x(ev.loc),"DESCRIPTION:"+x(ev.desc),"BEGIN:VALARM","TRIGGER:-PT1H","ACTION:DISPLAY","DESCRIPTION:"+x(ev.title),"END:VALARM","END:VEVENT","END:VCALENDAR"].join("\r\n");
   const u=URL.createObjectURL(new Blob([ics],{type:"text/calendar;charset=utf-8"})),l=document.createElement("a");l.href=u;l.download="jobnod-termin.ics";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),8000)}
 function ogEv(d,kind){const o=dealOther(d),j=ogJob(d),title=(kind==="og"?t("ogCalOgled"):t("ogCalWork"))+": "+dealTitle(d)+" – "+o.name;
   const p=kind==="og"?d.og:d.offer,loc=kind==="og"?(d.og.place||ogPlace(d)):ogPlace(d);
@@ -4022,7 +4026,7 @@ function ogCardHtml(d,m,i,last){const p=m.ogc,mine=m.from==="me",isLast=i===last
   box.scrollTop=box.scrollHeight}}
 /* reminders before a confirmed visit */
 setInterval(()=>{const n=Date.now();let ch=false;st.deals.forEach(d=>{if(d.kind!=="job"||!d.og||d.og.state!=="ok"||!d.og.date||isBlocked(d.other))return;const at=ivAt(d.og),left=at-n;if(left<=0)return;const x=dealOther(d).name,h=d.og.time;
-  if(!d.ogR2&&left<=3600e3){d.ogR2=d.ogR1=true;ch=true;notify("nOgRemH",{x,h},{chat:d.id})}else if(!d.ogR1&&left<=24*3600e3){d.ogR1=true;ch=true;notify(ivIso(new Date(at))===ivIso(new Date())?"nOgRemT":"nOgRemD",{x,h},{chat:d.id})}});if(ch)save()},60000);
+  if(!d.ogR2&&left<=3600e3){d.ogR2=d.ogR1=true;ch=true;remSoon("nOgRem",left,{x,h},d.id)}else if(!d.ogR1&&left<=24*3600e3){d.ogR1=true;ch=true;notify(ivIso(new Date(at))===ivIso(new Date())?"nOgRemT":"nOgRemD",{x,h},{chat:d.id})}});if(ch)save()},60000);
 /* keep the calendar choice open if the chat redraws */
 let OG_MENU=null;
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-ivcal],[data-ogcal],[data-ogwork]");if(b){OG_MENU={id:sheetOpts.chat,sel:b.dataset.ivcal?"[data-ivcal]":b.dataset.ogcal?"[data-ogcal]":"[data-ogwork]"};return}
