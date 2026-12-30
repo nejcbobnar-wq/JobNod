@@ -1423,7 +1423,7 @@ $("f").addEventListener("submit",e=>{e.preventDefault();
     min,max,loc:v(route?"f-from":"f-loc"),when:v("f-when"),photo:photoData,client:"me"});
   save();e.target.reset();applyStatic();$("f-loc").value=st.home;setPhoto(null);
   if(!jaIsIn())return; /* v187: a visitor without an account, see gdHold */
-  toast(t("tPosted"));show("mine");renderPosts();setTimeout(()=>{const x=$("posts");if(x)x.scrollIntoView({block:"start",behavior:"smooth"})},60)});
+  mpShow(st.userJobs[0].id)});
 
 /* ================= NAV / MODE ================= */
 const VIEWS=["pros","swipe","mine","people","post","hire","apps","cos","profile","stud","msgs"];
@@ -2576,7 +2576,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="187";
+const APP_VER="188";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -2633,13 +2633,13 @@ Object.assign(LANGS.sl,{pmFixed:"Določim ceno",pmQuotes:"Zberi ponudbe",pmQuote
  priceHint:"Podobna dela v tej kategoriji: {r}",collectingQ:"Zbiramo ponudbe",nOffers:"{n} ponudb",nOffers1:"1 ponudba",nOffers2:"2 ponudbi",nOffers34:"{n} ponudbe",firstOffer:"Bodite prvi",
  ptFixed:"Fiksna cena",ptHour:"Na uro",ptInspect:"Po ogledu",ptInspectD:"Najprej si delo ogledate, nato pošljete končno ceno. Spodaj lahko vpišete okvirno ceno.",
  hourRate:"Urna postavka (€)",hoursEst:"Ocena ur",estPrice:"Okvirna cena (€)",totalEst:"Skupaj okvirno {p}",perHourShort:"{p}/h",afterInspect:"po ogledu",approx:"okvirno",
- offersRecv:"Prejete ponudbe",noOffersYet:"Ponudbe še prihajajo. Mojstri v bližini so obveščeni.",sortPrice:"Najcenejše",sortRating:"Najbolje ocenjeni",cheapest:"Najnižja cena",topRated:"Najboljša ocena",
+ offersRecv:"Prejete ponudbe",noOffersYet:"Ponudb še ni. Mojstri tvoje delo vidijo v JobNodu.",sortPrice:"Najcenejše",sortRating:"Najbolje ocenjeni",cheapest:"Najnižja cena",topRated:"Najboljša ocena",
  pickOffer:"Izberi",billLbl:"Obračun",qtyFromPost:"Količina iz objave",lockedHint:"Enoto in količino je določila stranka. Vpišite samo svojo ceno na enoto, skupni znesek se izračuna sam.",ptUnitGen:"Na enoto",unitPriceGen:"Cena (€)",perUnitLbl:"Enota",qtyEstU:"Ocena količine",billTotal:"Za celo delo",billPer:"Na {u}",priceFromU:"Cena od (€/{u})",priceToU:"do (€/{u})",totalFor:"Skupaj okvirno {r} za {q}",ptUnit:"Na {u}",unitPrice:"Cena na {u} (€)",inTotal:"skupaj",perUnitHint:"Mojstri bodo ponudili ceno na {u}.",nNewOffer:"Nova ponudba za »{y}«: {x}, {p}",quotesTag:"Ponudbe",offerFrom:"Ponudba"});
 Object.assign(LANGS.en,{pmFixed:"I'll set the price",pmQuotes:"Collect offers",pmQuotesD:"Not sure what it costs? Pros send you their prices and you pick the best offer.",
  priceHint:"Similar jobs in this category: {r}",collectingQ:"Collecting offers",nOffers:"{n} offers",nOffers1:"1 offer",nOffers2:"2 offers",nOffers34:"{n} offers",firstOffer:"Be the first",
  ptFixed:"Fixed price",ptHour:"Hourly",ptInspect:"After a visit",ptInspectD:"You look at the job first, then send a final price. You can add a rough estimate below.",
  hourRate:"Hourly rate (€)",hoursEst:"Estimated hours",estPrice:"Rough price (€)",totalEst:"About {p} in total",perHourShort:"{p}/h",afterInspect:"after a visit",approx:"approx.",
- offersRecv:"Offers received",noOffersYet:"Offers are on their way. Pros nearby have been notified.",sortPrice:"Cheapest",sortRating:"Top rated",cheapest:"Lowest price",topRated:"Best rated",
+ offersRecv:"Offers received",noOffersYet:"No offers yet. Pros can see your job in JobNod.",sortPrice:"Cheapest",sortRating:"Top rated",cheapest:"Lowest price",topRated:"Best rated",
  pickOffer:"Choose",billLbl:"Pricing",qtyFromPost:"Quantity from the post",lockedHint:"The client set the unit and quantity. Just enter your price per unit, the total is worked out for you.",ptUnitGen:"Per unit",unitPriceGen:"Price (€)",perUnitLbl:"Unit",qtyEstU:"Estimated quantity",billTotal:"For the whole job",billPer:"Per {u}",priceFromU:"Price from (€/{u})",priceToU:"to (€/{u})",totalFor:"About {r} in total for {q}",ptUnit:"Per {u}",unitPrice:"Price per {u} (€)",inTotal:"total",perUnitHint:"Pros will quote a price per {u}.",nNewOffer:"New offer for “{y}”: {x}, {p}",quotesTag:"Offers",offerFrom:"Offer"});
 {const css=document.createElement("style");css.textContent=`.price.qprice{display:inline-flex;align-items:baseline;gap:6px}
 .pmseg{margin:0}.pmhint{margin:-4px 0 0}.ptseg{margin:0 0 10px}.ptseg button{font-size:13px;padding:8px 4px}
@@ -8458,11 +8458,40 @@ function flDraw(){const c=document.querySelector("#jaGate .jcta"),d=FL.d;if(!c||
   c.insertAdjacentHTML("afterend",`<a class="jleft" id="jaLeft" href="cenik.html"><i>🎁</i><span><b>${t(a[0])} · ${t("flLeft",{n:num(a[1]),m:num(a[2])})}</b><small>${t("flWho")}</small></span></a>`)}
 {const _g=jaGate;jaGate=function(...r){const x=_g(...r);try{flDraw()}catch(_){}return x}}
 if($("jaGate")&&!inStore)fetch(`${SB_URL}/rest/v1/rpc/jn_free_left`,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:"{}"}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.n1){FL.d=d;flDraw()}}).catch(()=>{});
+/* ================= v188: AFTER POSTING, SHOW WHERE THE JOB IS – "Moja" opens at the client's own post with a clear message =================
+   "Dela" lists only other people's jobs, so it says where one's own posts are. */
+Object.assign(LANGS.sl,{mpSend:"Objavljam delo …",mpOk:"✅ Tvoje delo je objavljeno",mpOkD:"Tukaj se pokažejo ponudbe mojstrov. Najdeš jih kadar koli v zavihku Moja.",mpWait:"⏳ Delo še ni objavljeno",mpWaitD:"Shranjeno je na tej napravi. Poslali ga bomo sami, ko bo povezava.",mpOwn:"📝 Tvoja objavljena dela so v zavihku Moja",mpOpen:"Odpri"});
+Object.assign(LANGS.en,{mpSend:"Posting your job …",mpOk:"✅ Your job is posted",mpOkD:"Offers from pros show up here. You can always find them in the Mine tab.",mpWait:"⏳ Your job isn't posted yet",mpWaitD:"It's saved on this device. We'll send it as soon as you're online.",mpOwn:"📝 Your posted jobs are in the Mine tab",mpOpen:"Open"});
+{const css=document.createElement("style");css.textContent=`#mpMsg{margin:0 0 14px;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,#16B07A 14%,var(--surface));border:1.5px solid #16B07A;scroll-margin-top:8px}#mpMsg.wait{background:var(--surface);border-color:var(--line)}
+#mpMsg b{display:block;font-size:17px}#mpMsg p{margin:3px 0 0;font-size:14px;line-height:1.4}#mpMsg p:empty{display:none}#posts .post.mpnew{outline:2px solid #16B07A;outline-offset:4px;border-radius:14px}
+#mpOwn{flex:none;display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:10px 14px;border:0;border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}#mpOwn[hidden]{display:none}#mpOwn span{flex:1}#mpOwn b{color:var(--accent)}`;document.head.appendChild(css)}
+const MP={id:null,at:0,own:0,miss:new Set()};
+const mpMine=()=>st.userJobs.filter(j=>!j.example);
+function mpGo(el){setTimeout(()=>{if(el&&el.isConnected)el.scrollIntoView({block:"start",behavior:"smooth"})},80)}
+function mpDraw(){let m=$("mpMsg");const j=MP.id&&st.userJobs.find(x=>x.id===MP.id),po=$("poFold");if(!j||!po){if(m)m.remove();return}
+  if(!m){m=document.createElement("div");m.id="mpMsg";m.setAttribute("role","status");po.querySelector(".mfin").prepend(m)}
+  const k=j.rid?"mpOk":Date.now()-MP.at<8000?"mpSend":"mpWait";if(m.dataset.k!==k){m.dataset.k=k;m.className=k==="mpOk"?"":"wait";m.innerHTML=`<b>${t(k)}</b><p>${k==="mpSend"?"":t(k+"D")}</p>`}
+  const d=$("posts").querySelector(`[data-del="${j.id}"]`),c=d&&d.closest(".post");if(c)c.classList.add("mpnew")}
+function mpShow(id){show("mine");MP.id=id;MP.at=Date.now();renderPosts();if($("poFold"))$("poFold").open=true;mpDraw();mpGo($("poFold"));
+  const tick=()=>{if(MP.id!==id)return;mpDraw();const j=st.userJobs.find(x=>x.id===id);if(j&&!j.rid){if(Date.now()-MP.at>3000)pushJob(j);setTimeout(tick,500)}};setTimeout(tick,300)}
+{const _r=renderPosts;renderPosts=function(...a){const x=_r(...a);mpDraw();mpOwn();return x}}
+/* the message goes away when the person leaves "Moja" */
+{const _s=show;show=function(v,...a){if(MP.id&&v!=="mine"){MP.id=null;mpDraw()}const x=_s(v,...a);if(v==="swipe")mpOwn();return x}}
+function mpOwn(){let b=$("mpOwn");if(!b){b=document.createElement("button");b.id="mpOwn";b.type="button";$("jobBar").after(b);b.onclick=()=>{show("mine");renderPosts();if($("poFold"))$("poFold").open=true;mpGo($("poFold"))}}
+  b.hidden=!mpMine().length;b.innerHTML=`<span>${t("mpOwn")}</span><b>${t("mpOpen")} ›</b>`}
+/* a post taken down elsewhere (by an admin or on another device) also leaves this phone. A post with a chosen pro stays. */
+async function mpSync(){if(TM||document.hidden||!jaIsIn()||Date.now()-MP.own<60000)return;const mine=st.userJobs.filter(j=>j.rid&&!st.chosen[j.id]);if(!mine.length)return;MP.own=Date.now();
+  try{const rows=await sb(`jobs?id=in.(${mine.map(j=>j.rid).join(",")})&select=id,status`);if(!Array.isArray(rows))return;const by=new Map(rows.map(x=>[x.id,x.status]));
+    let gone=mine.filter(j=>by.get(j.rid)==="removed");const no=mine.filter(j=>!by.has(j.rid)),miss=no.filter(j=>MP.miss.has(j.id));MP.miss=new Set(no.map(j=>j.id)); /* missing twice in a row */
+    if(miss.length){const me=await sb("rpc/jn_me",{method:"POST",body:{}});if(me&&me.member)gone=gone.concat(miss)} /* an empty answer counts only while we are surely signed in */
+    if(!gone.length)return;const ids=new Set(gone.map(j=>j.id));st.userJobs=st.userJobs.filter(j=>!ids.has(j.id)||st.chosen[j.id]);save();renderPosts()}catch(e){console.warn("own posts",e)}}
+setTimeout(mpSync,2500);setInterval(mpSync,15000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)mpSync()});
+mpOwn();
 /* ================= v187: POST A JOB FIRST, ACCOUNT LAST (start page button, and blog button /?delo=1&src=...) =================
    A visitor fills in the short form without an account. The job waits only in this browser (GD_KEY) and is sent after sign-up or sign-in.
    The database still accepts jobs only from members (confirmed address, age and terms), so nothing gets published without an account. */
-Object.assign(LANGS.sl,{gdBack:"‹ Nazaj",gdT:"Še zadnji korak",gdL:"Tvoje delo »{x}« je pripravljeno. Ustvari brezplačen račun, da ti mojstri lahko pošljejo ponudbe. Objavi se takoj po prijavi.",gdMail:"Nadaljuj z e-pošto",gdDone:"✅ Delo je objavljeno. Ponudbe najdeš v zavihku Moja.",gdWait:"Dela še nismo mogli poslati. Poskusili bomo znova, ko bo povezava.",gdNoPh:"Slike ni bilo mogoče shraniti. Dodaj jo po prijavi."});
-Object.assign(LANGS.en,{gdBack:"‹ Back",gdT:"One last step",gdL:"Your job “{x}” is ready. Create a free account so pros can send you offers. It is posted right after you sign in.",gdMail:"Continue with email",gdDone:"✅ Your job is posted. You'll see offers in the Mine tab.",gdWait:"We couldn't send the job yet. We'll try again when you're online.",gdNoPh:"The photo couldn't be saved. Add it after signing in."});
+Object.assign(LANGS.sl,{gdBack:"‹ Nazaj",gdT:"Še zadnji korak",gdL:"Tvoje delo »{x}« je pripravljeno. Ustvari brezplačen račun, da ti mojstri lahko pošljejo ponudbe. Objavi se takoj po prijavi.",gdMail:"Nadaljuj z e-pošto",gdNoPh:"Slike ni bilo mogoče shraniti. Dodaj jo po prijavi."});
+Object.assign(LANGS.en,{gdBack:"‹ Back",gdT:"One last step",gdL:"Your job “{x}” is ready. Create a free account so pros can send you offers. It is posted right after you sign in.",gdMail:"Continue with email",gdNoPh:"The photo couldn't be saved. Add it after signing in."});
 {const css=document.createElement("style");css.textContent=`#gdBar{display:none}html.jnguest #jaGate,html.jnguest .hbtns,html.jnguest #modeSeg,html.jnguest .app nav{display:none!important}
 html.jnguest #gdBar{display:flex;gap:8px}#gdBar button{margin:0;padding:9px 14px;font-size:14px;min-height:0;border-radius:999px}
 #jaGate .jcta .jpost{flex-basis:100%}#jaModal .oab.m{background:var(--surface);color:var(--ink);border:1.5px solid var(--line)}`;document.head.appendChild(css);
@@ -8493,8 +8522,7 @@ async function gdAsk(){const d=gdGet();if(!d)return;await Promise.race([oaLoad()
   try{if(sp.get("delo")){localStorage.setItem(GD_AT,String(now));sp.delete("delo");history.replaceState(null,"",location.pathname+(sp.toString()?"?"+sp:"")+location.hash);at=now}else at=+localStorage.getItem(GD_AT)||0}catch(_){}
   if(jaIsIn()){const d=gdGet();try{localStorage.removeItem(GD_AT);localStorage.removeItem(GD_KEY)}catch(_){}
     if(d&&!st.locked){const j={...d.job,id:"u"+now};delete j.rid;st.userJobs.unshift(j);save();
-      setTimeout(async()=>{setMode("mojster");show("mine");renderPosts();const x=st.userJobs.find(y=>y.id===j.id)||j;for(let i=0;i<20&&!x.rid;i++){if(i===6)pushJob(x);await new Promise(r=>setTimeout(r,500))}
-        toast(t(x.rid?"gdDone":"gdWait"));const P=$("posts");if(P)P.scrollIntoView({block:"start",behavior:"smooth"})},0)}
+      setTimeout(()=>{setMode("mojster");mpShow(j.id)},0)}
     else if(at&&now-at<36e5&&!st.locked)setTimeout(()=>{setMode("mojster");show("post")},0)}
   else if(at===now||OA_RET&&gdGet())gdOpen()}
 </script>
