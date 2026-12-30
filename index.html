@@ -776,7 +776,7 @@ sl:{
  fCoName:"Naziv podjetja",fCoNamePh:"npr. Gradnje Novak",fCoForm:"Pravna oblika",fCoSize:"Število zaposlenih",fCoTax:"Davčna številka",fCoReg:"Matična številka",fCoVat:"Zavezanec za DDV",fCoVatD:"Na račune obračunavam DDV.",
  fCoAct:"Glavna dejavnost",other:"Drugo",fCoAddr:"Naslov sedeža",fCoAddrPh:"Ulica in hišna številka",fCoWeb:"Spletna stran",fCoDesc:"Opis podjetja",fCoDescPh:"Kaj delate, od kdaj, kje delujete …",
  fCoShow:"Nastopam kot podjetje",fCoShowD:"Na objavah in profilu se prikaže ime in logotip podjetja.",
- secPrivacy:"Zasebnost in obvestila",fShowPhone:"Prikaži telefon drugim",fShowPhoneD:"Sicer ga vidijo le, ko se dogovorite za delo.",fNotify:"Obvestila o novih delih",fNotifyD:"Za dela v radiju {r} km.",fMail:"Obvestila po e-pošti",
+ secPrivacy:"Zasebnost in obvestila",fShowPhone:"Prikaži telefon drugim",fShowPhoneD:"Sicer ga vidijo le, ko se dogovorite za delo.",fNotify:"Obvestila o novih delih",fNotifyN:"Za dela v radiju {r} km.",fNotifyD:"Tudi ko je aplikacija zaprta: dela s tvojih področij, do {r} km od tvojega kraja, največ 5 na dan.",fMail:"Obvestila po e-pošti",
  privacyNote:"",
  delProfile:"Izbriši profil",delConfirm:"Izbrišem vse podatke profila?",delConfirmD:"Dela, prijave in ocene ostanejo.",delNow:"Izbriši",
  unsaved:"Neshranjene spremembe",allSaved:"Vse shranjeno",preview:"Predogled",save:"Shrani",previewHint:"Tako vas vidijo drugi uporabniki.",noRoles:"Vloga ni izbrana",equipment:"Oprema",phoneHidden:"skrit",empShort:"zaposlenih",vatYes:"zavezanec za DDV",
@@ -858,7 +858,7 @@ en:{
  fCoName:"Company name",fCoNamePh:"e.g. Novak Construction",fCoForm:"Legal form",fCoSize:"Employees",fCoTax:"Tax number",fCoReg:"Registration number",fCoVat:"VAT registered",fCoVatD:"I charge VAT on invoices.",
  fCoAct:"Main activity",other:"Other",fCoAddr:"Registered address",fCoAddrPh:"Street and number",fCoWeb:"Website",fCoDesc:"About the company",fCoDescPh:"What you do, since when, where you work …",
  fCoShow:"Appear as the company",fCoShowD:"Your posts and profile show the company name and logo.",
- secPrivacy:"Privacy and notifications",fShowPhone:"Show my phone to others",fShowPhoneD:"Otherwise people see it only once you agree on a job.",fNotify:"New job alerts",fNotifyD:"For jobs within {r} km.",fMail:"Email notifications",
+ secPrivacy:"Privacy and notifications",fShowPhone:"Show my phone to others",fShowPhoneD:"Otherwise people see it only once you agree on a job.",fNotify:"New job alerts",fNotifyN:"For jobs within {r} km.",fNotifyD:"Even when the app is closed: jobs in your fields within {r} km of your town, at most 5 a day.",fMail:"Email notifications",
  privacyNote:"",
  delProfile:"Delete profile",delConfirm:"Delete all profile details?",delConfirmD:"Your jobs, applications and reviews stay.",delNow:"Delete",
  unsaved:"Unsaved changes",allSaved:"All saved",preview:"Preview",save:"Save",previewHint:"This is how other users see you.",noRoles:"No role chosen",equipment:"Equipment",phoneHidden:"hidden",empShort:"employees",vatYes:"VAT registered",
@@ -2023,7 +2023,7 @@ function renderProfile(){
 
   <section class="pcard"><h3>${t("secPrivacy")}</h3>
    ${fTog("prefs.showPhone",t("fShowPhone"),p.prefs.showPhone,t("fShowPhoneD"))}
-   ${fTog("prefs.notify",t("fNotify"),p.prefs.notify,t("fNotifyD",{r:st.radius}))}
+   ${fTog("prefs.notify",t("fNotify"),p.prefs.notify,t(puOk()?"fNotifyD":"fNotifyN",{r:st.radius}))}
    ${fTog("prefs.mail",t("fMail"),p.prefs.mail)}
   </section>
 
@@ -3439,7 +3439,7 @@ function cdOpen(adId,k){const a=st.myAds.find(z=>z.id===adId);if(!a)return;const
   btn.insertAdjacentHTML("beforebegin",`<div class="whybox"><b>${t("whyYou")} · ${matchPct(a)} %</b><ul class="cdlist ok">${ok.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>${no.length?`<ul class="cdlist no">${no.map(s=>`<li>${esc(s)}</li>`).join("")}</ul>`:""}</div>`)}}
 /* ================= SOUND + ALERT WHEN A NEW POST MATCHES MY PROFILE ================= */
 Object.assign(LANGS.sl,{nMatchJob:"🔔 Novo delo za tvoj profil: {y}",nMatchAd:"🔔 Nov oglas za tvoj profil: {x} – {y}",maTitle:"Obvestila o ujemajočih objavah",
- maLead:"Ko pride nova objava, ki se ujema s tvojimi področji, telefon kratko zazvoni in pokaže obvestilo.",maSound:"Zvok in vibracija",maPush:"Obvestila na zaslonu telefona",maAllow:"Dovoli obvestila",maOn:"Vklopljeno ✓",maDenied:"Obvestila so blokirana v nastavitvah brskalnika.",maTest:"Preizkusi zvok",maNote:"Deluje, ko je aplikacija odprta ali v ozadju. Ko je telefon dalj časa zaklenjen, obvestilo pride, ko aplikacijo spet odpreš."});
+ maLead:"Ko pride nova objava, ki se ujema s tvojimi področji, telefon kratko zazvoni in pokaže obvestilo.",maSound:"Zvok in vibracija",maPush:"Obvestila na zaslonu telefona",maAllow:"Dovoli obvestila",maOn:"Vklopljeno ✓",maDenied:"Obvestila so blokirana v nastavitvah brskalnika.",maTest:"Preizkusi zvok",maNote:"Deluje, ko je aplikacija odprta ali v ozadju. Za obvestila pri zaprti aplikaciji imej vklopljena »Obvestila na telefon«."});
 Object.assign(LANGS.en,{nMatchJob:"🔔 New job for your profile: {y}",nMatchAd:"🔔 New ad for your profile: {x} – {y}",maTitle:"Alerts for matching posts",
  maLead:"When a new post matches your fields, your phone plays a short sound and shows an alert.",maSound:"Sound and vibration",maPush:"Alerts on the phone screen",maAllow:"Allow alerts",maOn:"On ✓",maDenied:"Alerts are blocked in the browser settings.",maTest:"Test the sound",maNote:"Works while the app is open or in the background. If the phone has been locked for a while, the alert arrives when you open the app again."});
 if(st.matchSound===undefined)st.matchSound=true;
@@ -4326,7 +4326,7 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
   solar:["Sončne elektrarne","Solar panels","☀️","#FFE08A","#E39B1B"],alarm:["Alarmi in video nadzor","Alarms & CCTV","📹","#B8B8D9","#4F4F8F"],omrezje:["Pametna hiša in omrežja","Smart home & networks","📶","#A6E3D3","#2F8F7A"],
   aparati:["Popravilo gospodinjskih aparatov","Appliance repair","🧺","#CFD8E3","#6A7C93"],gospodinja:["Gospodinjska pomoč","Household help","🧹","#F7C6D9","#C2577E"],varstvo:["Varstvo otrok","Childcare","🧸","#FFD6A5","#E0873A"],
   starejsi:["Pomoč starejšim","Elderly care","🤝","#D7C7F2","#7E5BC2"],zivali:["Varstvo in sprehajanje živali","Pet sitting & walking","🐕","#F3D9B1","#B07A3A"],sivilja:["Šivanje in popravila oblačil","Sewing & alterations","🧵","#F6C1C1","#C25B5B"],
-  kolo:["Servis koles in skirojev","Bike & scooter repair","🚲","#BFE6A8","#4E9A3A"],foto:["Fotografiranje in video","Photo & video","📷","#C9C9C9","#4A4A4A"],catering:["Catering in dogodki","Catering & events","🍽️","#FFC9A8","#D9653B"],
+  kolo:["Servis koles in skirojev","Bike & scooter repair","🚲","#BFE6A8","#4E9A3A"],foto:["Fotografiranje in video","Photo & video","📷","#C9C9C9","#4A4A4A"],catering:["Catering in dogodki","Catering & events","🍽️","#FFC9A8","#D9653B"],glasba:["Glasba in zabava","Music & entertainment","🎵","#D9C2FF","#7A3FC2"],
   instrukcije:["Inštrukcije","Tutoring","📚","#BCD7FF","#3D6FD1"],prevod:["Prevajanje","Translation","🌐","#C6E8F7","#3A8CB0"],avtopranje:["Pranje in poliranje avtomobilov","Car wash & detailing","🚗","#BFE3F2","#2D7EA3"],
   dezinsekcija:["Dezinsekcija in deratizacija","Pest control","🐜","#D9E6B8","#6E8B2E"],tapetnik:["Tapetništvo in sedežne","Upholstery","🛋️","#E9CFC0","#A06A55"],drva:["Drva in sekanje","Firewood & chopping","🪓","#D8B48C","#8A5A2B"],
   izolacija:["Izolacija in hidroizolacija","Insulation & waterproofing","🧊","#CFE6F5","#4F86A8"],kuhinje:["Kuhinje po meri","Custom kitchens","🍳","#F3D3B0","#B5713A"],ciscenjeokna:["Čiščenje oken in steklenih površin","Window cleaning","✨","#D6F0FF","#4AA3D9"],
@@ -4345,7 +4345,7 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
   odvoz:["Odvoz kosovnih odpadkov","Bulky waste removal"],rusenje:["Rušenje","Demolition"],izkopi:["Izkopi z bagrom","Excavation"],kombi:["Prevoz s kombijem","Van transport"],klavir:["Selitve klavirjev","Piano moving"],
   dimnik:["Čiščenje dimnikov","Chimney sweeping"],kamini:["Kamini in peči","Fireplaces & stoves"],bazeni:["Vzdrževanje bazenov","Pool maintenance"],avtomeh:["Avtomehanika","Car mechanics"],vulkanizer:["Menjava gum","Tyre change"],
   kolesa:["Servis koles","Bike service"],sivanje:["Šivanje","Sewing"],varstvootrok:["Varstvo otrok","Childcare"],starejsi:["Pomoč starejšim","Elderly care"],psi:["Sprehajanje psov","Dog walking"],
-  instrukcije:["Inštrukcije","Tutoring"],foto:["Fotografiranje","Photography"],video:["Snemanje in montaža videa","Video editing"],catering:["Catering","Catering"],kuhanje:["Kuhanje na domu","Home cooking"],
+  instrukcije:["Inštrukcije","Tutoring"],foto:["Fotografiranje","Photography"],video:["Snemanje in montaža videa","Video editing"],catering:["Catering","Catering"],muzika:["Glasba v živo","Live music"],dj:["DJ in ozvočenje","DJ & sound"],animator:["Animacija za otroke","Children's entertainment"],povezovalec:["Vodenje porok in prireditev","Wedding & event hosting"],kuhanje:["Kuhanje na domu","Home cooking"],
   prevajanje:["Prevajanje","Translation"],racunovodstvo:["Računovodstvo","Accounting"],dezinsekcija:["Dezinsekcija","Pest control"],tapeciranje:["Tapeciranje","Upholstery"],ključavničar:["Ključavničarstvo","Locksmith"],steklarstvo:["Steklarstvo","Glazing"]};
  Object.keys(SK).forEach(k=>{if(!SKILLS[k])SKILLS[k]={sl:SK[k][0],en:SK[k][1]}});
  const dS=SECTORS.drugo;delete SECTORS.drugo;
@@ -4363,8 +4363,8 @@ window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("
  Object.keys(NSS).forEach(k=>{if(SECTORS[k])return;const[sl,en,e,a,b]=NSS[k];SECTORS[k]={name:{sl,en},bg:G(a,b),svg:EM(e),stud:true}});SECTORS.drugo=dS;
  ["ES","RU","UK","PL","SK","CZ","BS","MK","SQ","NL","PT","RO","TR","ZH","AR"].forEach(x=>{if(!PR_LANGS.includes(x))PR_LANGS.push(x)})}
 /* most searched first */
-const PK_RANK={cats:["ciscenje","selitev","kosnja","pleskanje","vodovod","elektrika","montaza","hisnik","vrt","tlaki","drevje","gospodinja","varstvo","odvoz","ogrevanje","mizar","zidar","suhomont","fasada","okna","streha","racunalnik","avto","aparati","parket","starejsi","zivali","instrukcije","avtopranje","sneg","ograja","izkop","dimnik","solar","kuhinje","ciscenjeokna","varjenje","alarm","omrezje","tesar","kamnosek","izolacija","bazen","steklar","catering","foto","kolo","sivilja","drva","dezinsekcija","tapetnik","stopnice","pohistvo","prevod","racunovodstvo"],
- skills:["ciscenje","selitve","kosnja","pleskanje","vodovod","elektro","montaza","hisnik","kosnjazel","vrt","keramika","prevozi","kombi","gencisc","okna_c","glajenje","knauf","parket","laminat","klima","kopalnice","drevje","meje","odvoz","racunalniki","telefoni","aparati","avtomeh","vulkanizer","varstvootrok","psi","instrukcije","starejsi","ogrevanje","bojlerji","luci","toplpcrp","talno","solar","polnilnice","fasade","ometi","izolacija","hidroizol","zidanje","betoniranje","tlakovanje","strehe","zlebovi","varjenje","kovinarstvo","mizarstvo","tesarstvo","kuhinje","vrata","okna","senčila","kamere","alarm","pametna","omrezja","plin","preproge","poslovni","pranjeav","trata","namakanje","sajenje","podiranje","sneg","drva","rusenje","izkopi","klavir","dimnik","kamini","bazeni","kolesa","sivanje","foto","video","catering","kuhanje","prevajanje","racunovodstvo","dezinsekcija","tapeciranje","ključavničar","steklarstvo","tapete"],
+const PK_RANK={cats:["ciscenje","selitev","kosnja","pleskanje","vodovod","elektrika","montaza","hisnik","vrt","tlaki","drevje","gospodinja","varstvo","odvoz","ogrevanje","mizar","zidar","suhomont","fasada","okna","streha","racunalnik","avto","aparati","parket","starejsi","zivali","instrukcije","avtopranje","sneg","ograja","izkop","dimnik","solar","kuhinje","ciscenjeokna","varjenje","alarm","omrezje","tesar","kamnosek","izolacija","bazen","steklar","catering","glasba","foto","kolo","sivilja","drva","dezinsekcija","tapetnik","stopnice","pohistvo","prevod","racunovodstvo"],
+ skills:["ciscenje","selitve","kosnja","pleskanje","vodovod","elektro","montaza","hisnik","kosnjazel","vrt","keramika","prevozi","kombi","gencisc","okna_c","glajenje","knauf","parket","laminat","klima","kopalnice","drevje","meje","odvoz","racunalniki","telefoni","aparati","avtomeh","vulkanizer","varstvootrok","psi","instrukcije","starejsi","ogrevanje","bojlerji","luci","toplpcrp","talno","solar","polnilnice","fasade","ometi","izolacija","hidroizol","zidanje","betoniranje","tlakovanje","strehe","zlebovi","varjenje","kovinarstvo","mizarstvo","tesarstvo","kuhinje","vrata","okna","senčila","kamere","alarm","pametna","omrezja","plin","preproge","poslovni","pranjeav","trata","namakanje","sajenje","podiranje","sneg","drva","rusenje","izkopi","klavir","dimnik","kamini","bazeni","kolesa","sivanje","foto","video","catering","muzika","dj","animator","povezovalec","kuhanje","prevajanje","racunovodstvo","dezinsekcija","tapeciranje","ključavničar","steklarstvo","tapete"],
  sectors:["trg","gost","proiz","log","skladisce","voz","cisc","prod","pis","grad","osk","zdrav","it","teh","avtos","fin","mark","izob","lep","lepota2","hrana","kovin","les","varn","kmet","soc","energ","zav","nepr","hr","telek","kem","obl","tisk","prav","znan","javna","kult"],
  etypes:["full","fixed","part","sp","seasonal","student"],langs:["SL","EN","DE","HR","SR","BS","IT","HU","MK","SQ","ES","FR","RU","UK","PL","SK","CZ","RO","NL","PT","TR","ZH","AR"]};
 Object.assign(LANGS.sl,{pkPick:"Izberi",pkNone:"Nič izbranega – pritisni za izbiro",pkSearch:"Išči …",pkNo:"Ni zadetkov.",pkDone:"Končano",pkMore:"+{n}"});
@@ -4476,7 +4476,7 @@ const PK_GROUPS={
   ["🚚","Selitve in odvoz","Moving & disposal",["selitve","prevozi","klavir","odvoz"]],
   ["🚗","Vozila in kolesa","Vehicles & bikes",["avtomeh","vulkanizer","pranjeav","kolesa"]],
   ["🤝","Pomoč na domu","Help at home",["varstvootrok","starejsi","psi","sivanje","kuhanje"]],
-  ["💻","Druge storitve","Other services",["racunalniki","omrezja","telefoni","instrukcije","foto","video","catering","prevajanje","racunovodstvo"]]],
+  ["💻","Druge storitve","Other services",["racunalniki","omrezja","telefoni","instrukcije","foto","video","catering","muzika","dj","animator","povezovalec","prevajanje","racunovodstvo"]]],
  sectors:[["🛒","Trgovina, gostinstvo in turizem","Retail, hospitality & tourism",["trg","prod","gost","tur","hrana"]],
   ["🏭","Proizvodnja in tehnika","Production & engineering",["proiz","teh","kovin","les","kem","energ","telek","tisk"]],
   ["🚚","Logistika, vozniki in vozila","Logistics, drivers & vehicles",["log","voz","skladisce","stdost","avtos"]],
@@ -6914,11 +6914,11 @@ setInterval(()=>{if(!document.hidden&&DMS.ok&&sheetOpts&&sheetOpts.dm&&!$("sheet
 
 /* ================= PUSH ALERTS (v121): on by default, the phone shows messages even when the app is closed; switch off in Nastavitve ================= */
 const PUSH_PUB="BMGe3Khks8X2feSjhqt8HG4pxqz9OuauPq3kToQjBJdjyYCp8OEE2OFvIrvRCCErgRPXM_AAXi5B8m1CjpKbIGA";
-Object.assign(LANGS.sl,{puTitle:"🔔 Obvestila na telefon",puLead:"Sporočila, ponudbe, prijave in povabila se pokažejo na telefonu, tudi ko je aplikacija zaprta.",puOn:"Obvestila",
+Object.assign(LANGS.sl,{puTitle:"🔔 Obvestila na telefon",puLead:"Sporočila, ponudbe, prijave, povabila in nova dela v bližini se pokažejo na telefonu, tudi ko je aplikacija zaprta.",puOn:"Obvestila",
   puDenied:"Obvestila so blokirana v nastavitvah telefona. Odpri nastavitve brskalnika ali aplikacije in dovoli obvestila za jobnodapp.com.",
   puIos:"Na iPhonu obvestila delujejo, ko JobNod dodaš na začetni zaslon: v Safariju tapni Deli (□↑) → Dodaj na začetni zaslon, nato JobNod odpri z ikone.",
   puNo:"Ta naprava ali brskalnik ne podpira obvestil.",puOk:"🔔 Obvestila vklopljena",puOff:"Obvestila izklopljena",puFail:"⚠️ Obvestil ni bilo mogoče vklopiti. Poskusi znova kasneje."});
-Object.assign(LANGS.en,{puTitle:"🔔 Phone alerts",puLead:"Messages, offers, applications and invites appear on your phone, even when the app is closed.",puOn:"Alerts",
+Object.assign(LANGS.en,{puTitle:"🔔 Phone alerts",puLead:"Messages, offers, applications, invites and new jobs nearby appear on your phone, even when the app is closed.",puOn:"Alerts",
   puDenied:"Alerts are blocked in the phone settings. Open the browser or app settings and allow notifications for jobnodapp.com.",
   puIos:"On iPhone, alerts work once JobNod is on the home screen: in Safari tap Share (□↑) → Add to Home Screen, then open JobNod from the icon.",
   puNo:"This device or browser doesn't support alerts.",puOk:"🔔 Alerts on",puOff:"Alerts off",puFail:"⚠️ Couldn't turn alerts on. Please try again later."});
@@ -6964,8 +6964,9 @@ function renderPuCard(){const c=$("puCard");if(!c)return;const perm=puPerm(),on=
   const lg=$("lgCard");const h=`<div class="pcard" id="puCard"></div>`;if(lg)lg.insertAdjacentHTML("afterend",h);else inn.insertAdjacentHTML("afterbegin",h);renderPuCard()}}catch(e){console.warn("pu card",e)}return x}}
 /* tapping an alert opens the right place */
 let PU_LAST="",PU_T=0;
-function puRoute(url){try{if(url===PU_LAST&&Date.now()-PU_T<3000)return true;PU_LAST=url;PU_T=Date.now();const u=new URL(url,location.href),q=u.searchParams;const dm=q.get("dm"),v=q.get("v"),m=q.get("m");if(!dm&&!v)return false;
+function puRoute(url){try{if(url===PU_LAST&&Date.now()-PU_T<3000)return true;PU_LAST=url;PU_T=Date.now();const u=new URL(url,location.href),q=u.searchParams;const dm=q.get("dm"),v=q.get("v"),m=q.get("m"),jid=q.get("j");if(!dm&&!v)return false;
   setTimeout(()=>{try{if(dm){dmSync();dmOpen(dm);return}
+    if(jid&&/^[\w-]{8,40}$/.test(jid)){goNote({link:{job:"L"+jid}});return} /* v210: alert about a new job opens that job */
     if(m==="job"&&st.mode!=="mojster")setMode("mojster");if(m==="app"&&st.mode==="mojster")setMode("zap");if(v==="swipe"&&st.mode!=="mojster")setMode("mojster");
     closeSheet();show(v==="swipe"?"swipe":v);try{liveTick&&liveTick()}catch(_){}}catch(e){console.warn("push open",e)}},900);return true}catch(_){return false}}
 if(puRoute(location.href))history.replaceState(null,"",location.pathname+location.hash);
@@ -7322,7 +7323,7 @@ const CPK_GROUPS=[
  ["prevoz","🚚",{sl:"Selitve in odvoz",en:"Moving & disposal"},["selitev","odvoz"]],
  ["voz","🚗",{sl:"Vozila in kolesa",en:"Vehicles & bikes"},["avto","avtopranje","kolo"]],
  ["pomoc","🤝",{sl:"Pomoč na domu",en:"Help at home"},["gospodinja","varstvo","starejsi","zivali","sivilja"]],
- ["stor","💻",{sl:"Druge storitve",en:"Other services"},["racunalnik","foto","catering","instrukcije","prevod","racunovodstvo"]]];
+ ["stor","💻",{sl:"Druge storitve",en:"Other services"},["racunalnik","foto","catering","glasba","instrukcije","prevod","racunovodstvo"]]];
 const CPK_KEYS={vodovod:"vodovod vodovodar inštalater pipa odtok wc straniščna školjka kopalnica bojler tuš kad umivalnik zamašen puščanje voda plumber",
  elektrika:"elektrika elektrikar vtičnica luč razsvetljava varovalke omarica napeljava stikalo polnilnica elektro electrician",
  ogrevanje:"ogrevanje klima klimatska naprava toplotna črpalka radiator kotel talno gretje centralna heating",
@@ -7354,7 +7355,7 @@ Object.assign(CPK_KEYS,{varjenje:"kovinar kovinarstvo varilec varjenje kovina in
  omrezje:"pametna hiša wifi omrežje internet mreža",aparati:"pralni stroj hladilnik pomivalni stroj štedilnik aparati popravilo",
  gospodinja:"gospodinjska pomoč likanje kuhanje pospravljanje",varstvo:"varstvo otrok varuška",starejsi:"pomoč starejšim nega spremstvo",
  zivali:"pes mačka sprehajanje varstvo živali",sivilja:"šivanje šivilja oblačila krojenje",kolo:"kolo kolesa skiro skiroji servis",
- foto:"fotograf fotografiranje video snemanje poroka",catering:"catering zabava dogodek pogostitev",instrukcije:"inštrukcije matematika učenje pomoč pri učenju",
+ foto:"fotograf fotografiranje video snemanje poroka",catering:"catering zabava dogodek pogostitev",glasba:"glasba zabava muzikant muzikanti glasbenik ansambel band bend dj didžej pevec pevka harmonikar animator animatorka otroci rojstni dan poroka povezovalec voditelj prireditev ozvočenje",instrukcije:"inštrukcije matematika učenje pomoč pri učenju",
  prevod:"prevajanje prevod prevajalec",avtopranje:"pranje avta poliranje čiščenje avta",dezinsekcija:"ščurki miši podgane mrčes stenice dezinsekcija",
  tapetnik:"tapetnik sedežna garnitura oblazinjenje",drva:"drva sekanje cepljenje",izolacija:"izolacija hidroizolacija vlaga klet plesen",
  kuhinje:"kuhinja kuhinje po meri",ciscenjeokna:"čiščenje oken steklo izložbe",stopnice:"stopnice kovinske ograja",
@@ -8249,7 +8250,7 @@ const FX_G=[["vodovod",3,/\b(vodovod|wc\b|kotlick|pip[aeio]\b|umivalnik|bojler|s
  ["avto",4,/\b(avto(mobil\w*|mehan\w*)?|avta|avtu|vozil[ao]|menjav\w* gum)\b/],["avtopranje",9,/\b(pranj|polir|cisc|opra)\w* (\w+ )?(avt|vozil)/],["kolo",5,/\b(kolesa|kolo|kolesom|skiro)/],
  ["gospodinja",4,/\b(gospodinj\w* pomoc|likanj)/],["varstvo",5,/\b(varstv\w* otrok|varusk)/],["starejsi",5,/\b(starejs|pomoc (mami|ocetu|babici|dedku))/],["zivali",7,/\b(psa|psov|pes|macke?|macko|zivali|sprehajanj)\b/],
  ["sivilja",5,/\b(sivilj|sivanj|zasit|krojenj)/],["racunalnik",5,/\b(racunalnik|prenosnik|tiskalnik)/],["omrezje",5,/\b(wifi|wi-fi|pametn\w* his|omrezj)/],["alarm",5,/\b(alarm|videonadzor|video nadzor)/],
- ["solar",6,/\b(soncn\w* elektrarn|solarn|fotovolt)/],["bazen",5,/\b(bazen|jacuzzi|masazn\w* bazen)/],["foto",5,/\b(fotograf|snemanj)/],["catering",5,/\b(catering|pogostit)/],
+ ["solar",6,/\b(soncn\w* elektrarn|solarn|fotovolt)/],["bazen",5,/\b(bazen|jacuzzi|masazn\w* bazen)/],["foto",5,/\b(fotograf|snemanj)/],["catering",5,/\b(catering|pogostit)/],["glasba",5,/\b(muzik|glasben|ansamb[el]|dj(ja|a|ju)?\b|di(dz|sk) ?(ej|dzokej)|pev(ec|c|k|sk)|harmonikar|kitarist|b[ae]nd(a|i)?\b|ozvocenj|animator|animacij\w* (za )?otro|(povezoval|voditelj|vodj)\w* (\w+ )?(porok|poroc|priredit|dogodk|zabav))/],
  ["instrukcije",5,/\b(instrukcij|ucenj\w* (matemat|anglesc))/],["prevod",5,/\b(prevajal|prevod\b|prevajanj)/],["racunovodstvo",5,/\b(racunovod|knjigovod|dohodnin)/]];
 function fxGuess(txt){const s=cpkNorm(txt),sc={};FX_G.forEach(([c,w,re])=>{if(CATS[c]&&re.test(s))sc[c]=Math.max(sc[c]||0,w)});
   const r=Object.entries(sc).sort((a,b)=>b[1]-a[1]);return r.length&&r[0][1]>1&&(!r[1]||r[1][1]<r[0][1])?r[0][0]:""}
