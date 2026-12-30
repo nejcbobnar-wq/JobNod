@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Vaš oglas – JobNod</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FF5E3A">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#F4F2F7;--surface:#fff;--soft:#ECE9F1;--ink:#16141C;--muted:#6B6675;--line:#E2DEE8;--accent:#FF5E3A;--err:#B91C1C;--grad:linear-gradient(135deg,#FF9A3C,#FF5E3A 55%,#E8335A);color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0F0E13;--surface:#1B1A21;--soft:#24222B;--ink:#F3F1F7;--muted:#A29DAC;--line:#2E2C36;--err:#FCA5A5;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:620px;margin:0 auto;padding:18px max(18px,env(safe-area-inset-right)) 48px max(18px,env(safe-area-inset-left))}
+.logo{display:inline-flex;align-items:center;gap:10px;font-weight:800;font-size:22px;color:var(--ink);text-decoration:none;letter-spacing:-.02em}
+.logo img{width:36px;height:36px;border-radius:10px}.logo em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+h1{font-size:28px;line-height:1.15;letter-spacing:-.03em;margin:26px 0 8px;text-wrap:balance}h2{font-size:22px;letter-spacing:-.02em;margin:0 0 4px;overflow-wrap:anywhere}h3{font-size:18px;margin:28px 0 10px}
+p{margin:0 0 12px}.lead,.hint{color:var(--muted)}.hint{font-size:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;margin:18px 0}
+.pay{font-size:20px;font-weight:800;margin:2px 0 12px}.desc{white-space:pre-line;overflow-wrap:anywhere}
+.kv div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-top:1px solid var(--line)}.kv span{color:var(--muted)}.kv b{text-align:right}
+button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:14px 22px;min-height:50px;width:100%;cursor:pointer;margin:0 0 10px}
+.p{background:var(--grad);color:#fff}.g{background:var(--soft);color:var(--ink)}button:disabled{opacity:.6;cursor:default}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.ok{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;line-height:1.45}.ok input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--accent)}a{color:var(--accent)}
+form label.f{display:block;font-weight:700;margin:0 0 14px}form label.f input,form label.f textarea,form label.f select{display:block;width:100%;font:inherit;font-weight:500;padding:12px 13px;margin-top:5px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+textarea{min-height:190px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{color:var(--err);font-weight:700;margin:0 0 10px}.err:empty{display:none}
+.ap{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 10px;overflow-wrap:anywhere}.ap small{display:block;color:var(--muted);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap"><a class="logo" href="./"><img src="icon-192.png" alt="" width="36" height="36"><span>Job<em>Nod</em></span></a>
+<main id="m" aria-live="polite"><p class="lead" style="margin-top:26px">Nalagam …</p></main></div>
+<noscript><div class="wrap">Za ogled oglasa vklopite JavaScript ali pišite na info@jobnodapp.com.</div></noscript>
+<script>
+/* The company's own page for an ad JobNod prepared for it. The key is after # so it never reaches a server log; data only through jn_co_* functions. */
+const SB="https://eivqantbqesybjhlrdpp.supabase.co/rest/v1/rpc/",KEY="sb_publishable_3tckIMPjhDhSoH8XEC_Yww_Z-aU9hGv";
+const TOWNS=["Bled","Celje","Domžale","Idrija","Jesenice","Kamnik","Koper","Kranj","Krško","Ljubljana","Maribor","Medvode","Murska Sobota","Nova Gorica","Novo mesto","Postojna","Ptuj","Slovenj Gradec","Škofja Loka","Trbovlje","Tržič","Velenje","Vrhnika"];
+const TYPE={full:"Redna zaposlitev",fixed:"Določen čas",student:"Študentsko delo",seasonal:"Sezonsko delo",part:"Krajši delovni čas"},SHIFT={morning:"Dopoldan",shifts:"Izmensko delo",weekend:"Tudi vikendi",flex:"Prilagodljiv urnik",night:"Nočno delo"},
+ BEN={meal:"Topel obrok",travel:"Povračilo prevoza",housing:"Nastanitev",bonus:"Delovna uspešnost",training:"Usposabljanje",tips:"Napitnine",car:"Službeno vozilo"};
+const $=id=>document.getElementById(id),M=$("m"),esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let TOK="",D=null;
+const rpc=(f,b)=>fetch(SB+f,{method:"POST",headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify(b)}).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+const num=n=>(+n).toLocaleString("sl-SI",{maximumFractionDigits:2}),NET="Ni uspelo. Preverite internet in poskusite znova.";
+const pay=d=>(+d.min===+d.max?num(d.min):num(d.min)+"–"+num(d.max))+(d.unit==="h"?" € bruto na uro":" € bruto na mesec");
+const list=(m,x)=>(Array.isArray(x)?x:[]).map(k=>m[k]).filter(Boolean).join(", ");
+function adHtml(){const d=D.data,kv=[["Delodajalec",D.co],["Kraj",d.loc],["Zaposlitev",TYPE[d.type]],["Urnik",list(SHIFT,d.shifts)],["Ugodnosti",list(BEN,d.bens)],["Ur na teden",d.hrs],["Prostih mest",d.open>1?d.open:""],["Primerno tudi za študente",d.stud?"da":""],["Primerno tudi za dijake",d.both?"da":""]].filter(x=>x[1]);
+  return `<section class="card" aria-label="Oglas"><h2>${esc(d.title)}</h2><div class="pay">${esc(pay(d))}</div><p class="desc">${esc(d.desc)}</p><div class="kv">${kv.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("")}</div></section>`}
+const msg=(h,p,btn)=>{M.innerHTML=`<h1 tabindex="-1">${h}</h1><p class="lead">${p}</p>${btn||""}`};
+const top0=()=>{scrollTo(0,0);const h=M.querySelector("h1");if(h){h.tabIndex=-1;h.style.outline="none";h.focus()}};
+function draft(agreed){M.innerHTML=`<h1>Vaš oglas je pripravljen</h1><p class="lead">Tako ga bodo videli kandidati. Objavi se šele, ko ga potrdite. Prijave dobite na e-pošto.</p>${adHtml()}
+  <label class="ok"><input type="checkbox" id="ag"${agreed?" checked":""}><span>Oglas potrjujem v imenu podjetja ${esc(D.co)} in sprejemam <a href="pogoji.html" target="_blank" rel="noopener">pogoje uporabe</a>. Prebral/a sem <a href="zasebnost.html" target="_blank" rel="noopener">izjavo o varstvu podatkov</a>.</span></label>
+  <p class="err" id="er" role="alert"></p><button class="p" id="go">Potrdi in objavi</button><button class="g" id="ed">Popravi</button>
+  <p class="hint">Ne želite oglasa? Ni treba storiti ničesar, brez potrditve se ne objavi.</p>`;
+  $("ed").onclick=()=>{edit($("ag").checked);top0()};
+  $("go").onclick=async()=>{const b=$("go"),E=$("er");E.textContent="";if(!$("ag").checked){E.textContent="Najprej označite, da oglas potrjujete in sprejemate pogoje.";$("ag").focus();return}
+    b.disabled=true;let r;try{const d=D.data;r=await rpc("jn_co_publish",{p_t:TOK,p_agree:true,p_data:{title:d.title,desc:d.desc,min:d.min,max:d.max,unit:d.unit,loc:d.loc}})}catch(_){b.disabled=false;E.textContent=NET;return}
+    if(!r.ok){b.disabled=false;if(r.err==="expired")return expired();E.textContent="Oglasa ni bilo mogoče objaviti. Preverite naziv in plačilo.";return}
+    msg("✅ Oglas je objavljen","Ko se kdo prijavi, vam pošljemo e-pošto s povezavo do prijave. Na e-pošto smo vam poslali tudi povezavo, s katero lahko oglas kadar koli odstranite. Gesla zdaj ne potrebujete.");top0()}}
+function edit(ag){const d=D.data,h=D.kind==="stud"||d.unit==="h",towns=TOWNS.includes(d.loc)?TOWNS:[d.loc,...TOWNS];
+  M.innerHTML=`<h1>Popravite oglas</h1><form class="card" id="f" novalidate><label class="f">Delovno mesto<input id="ti" maxlength="60" value="${esc(d.title)}"></label>
+   <label class="f">Opis<textarea id="ds" maxlength="600">${esc(d.desc)}</textarea></label>
+   ${D.kind==="stud"?"":`<label class="f">Plačilo je<select id="un"><option value="m"${h?"":" selected"}>na mesec</option><option value="h"${h?" selected":""}>na uro</option></select></label>`}
+   <div class="two"><label class="f">Bruto od (€)<input id="mn" inputmode="decimal" value="${esc(String(d.min).replace(".",","))}"></label><label class="f">Bruto do (€)<input id="mx" inputmode="decimal" value="${esc(String(d.max).replace(".",","))}"></label></div>
+   <label class="f">Najbližji kraj<select id="lo">${towns.map(x=>`<option${x===d.loc?" selected":""}>${esc(x)}</option>`).join("")}</select></label>
+   <p class="err" id="er" role="alert"></p><button class="p">Shrani in poglej oglas</button><button type="button" class="g" id="bk">Prekliči</button><p class="hint" style="margin:0">Želite spremeniti kaj drugega? Pišite na <a href="mailto:info@jobnodapp.com">info@jobnodapp.com</a>.</p></form>`;
+  $("bk").onclick=()=>{draft(ag);top0()};
+  $("f").onsubmit=e=>{e.preventDefault();const n=id=>{let v=$(id).value.replace(/[\s€]/g,"");v=v.includes(",")?v.replace(/\./g,"").replace(",","."):/^\d{1,3}(\.\d{3})+$/.test(v)?v.replace(/\./g,""):v;return /^\d{1,6}(\.\d{1,2})?$/.test(v)?+v:NaN},a=n("mn"),b=n("mx"),ti=$("ti").value.trim(),E=$("er");
+    if(!ti){E.textContent="Vpišite delovno mesto.";$("ti").focus();return}
+    if(!(a>0)||!(b>0)){E.textContent="Vpišite plačilo od in do, na primer 1600 in 1900.";$(a>0?"mx":"mn").focus();return}if(b<a){E.textContent="Znesek »do« mora biti višji od zneska »od«.";$("mx").focus();return}
+    D.data={...d,title:ti,desc:$("ds").value.trim()||ti,min:a,max:b,unit:$("un")?$("un").value:"h",loc:$("lo").value};draft(ag);top0()}}
+const expired=()=>msg("Povezava je potekla","Pišite na <a href=\"mailto:info@jobnodapp.com\">info@jobnodapp.com</a> in poslali vam bomo novo.");
+function live(){const A=D.apps||[],mg=D.link==="manage",day=s=>new Date(s).toLocaleDateString("sl-SI",{day:"numeric",month:"numeric"});
+  M.innerHTML=`<h1>${mg&&A.length?"Prijave na vaš oglas":"Vaš oglas je objavljen"}</h1>${!mg?`<p class="lead">Prijave dobite na e-pošto.</p>`:A.length?`<p class="lead">Za odgovor kandidatu ustvarite brezplačen račun. V njem vas čakajo oglas, vse prijave ter telefon in življenjepis, če ju je kandidat dodal.</p>
+   ${A.map(a=>`<div class="ap"><b>${esc(a.name||"Kandidat")}</b><small>${[a.town,a.last,"prijava "+day(a.at)].filter(Boolean).map(esc).join(" · ")}</small></div>`).join("")}<button class="p" id="re" style="margin-top:8px">Odgovori kandidatom</button>`:`<p class="lead">Prijav še ni. Ko se kdo prijavi, vam pošljemo e-pošto.</p>`}
+   <h3>Oglas</h3>${adHtml()}<p class="err" id="er" role="alert"></p><div id="rmB"><button class="g" id="rm">Odstrani oglas</button></div>`;
+  if($("re"))$("re").onclick=()=>{try{localStorage.setItem("jn-prevzem",JSON.stringify({t:TOK,m:D.mail||"",ti:D.data.title,at:Date.now()}))}catch(_){$("er").textContent="Brskalnik ne dovoli shranjevanja. Odprite povezavo v običajnem oknu.";return}location.href="./"};
+  $("rm").onclick=()=>{$("rmB").innerHTML=`<p><b>Res odstranim oglas?</b> Kandidati ga ne bodo več videli.</p><div class="two"><button class="g" id="no">Ne</button><button class="p" id="ye">Da, odstrani</button></div>`;$("no").focus();$("no").onclick=live;
+    $("ye").onclick=async()=>{$("ye").disabled=true;try{const r=await rpc("jn_co_remove",{p_t:TOK});if(r==="ok"){removed();top0()}else load()}catch(_){$("ye").disabled=false;$("er").textContent=NET}}}}
+const removed=()=>msg("Oglas je odstranjen","Kandidati ga ne vidijo več. Če ga želite znova objaviti, pišite na <a href=\"mailto:info@jobnodapp.com\">info@jobnodapp.com</a>.");
+async function load(){TOK=location.hash.slice(1);if(!/^[0-9a-f]{64}$/.test(TOK))return msg("Povezava ni popolna","Odprite jo še enkrat iz e-pošte, ki smo vam jo poslali.");
+  try{D=await rpc("jn_co_open",{p_t:TOK})}catch(_){msg("Oglasa ni bilo mogoče naložiti","Preverite internet in poskusite znova.",`<button class="p" id="ag2">Poskusi znova</button>`);$("ag2").onclick=load;return}
+  ({draft:()=>draft(),live,removed,expired,claimed:()=>msg("Oglas je v vašem računu",`Oglas »${esc(D.title)}« in prijave urejate v aplikaciji JobNod.`,`<button class="p" onclick="location.href='./'">Odpri JobNod</button>`)}[D.s]||(()=>msg("Povezava ne velja več","Oglas je bil odstranjen ali pa povezava ni prava. Pišite na <a href=\"mailto:info@jobnodapp.com\">info@jobnodapp.com</a>.")))()}
+addEventListener("hashchange",load);load();
+</script>
+</body>
+</html>
