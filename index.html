@@ -2568,7 +2568,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="192";
+const APP_VER="193";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -2990,7 +2990,7 @@ async function liveTick(){if(LIVE.busy||document.hidden||LIVE.ok===false&&!LIVE.
     const live=st.deals.filter(d=>d.live&&d.rid&&d.kind!=="app");
     if(live.length){const rows=await sb(`messages?offer_id=in.(${live.map(d=>d.rid).join(",")})&order=created_at.asc&select=*`);
       rows.forEach(m=>{if(m.from_id===st.liveId)return;const d=live.find(x=>x.rid===m.offer_id);if(!d)return;d.seenM=d.seenM||[];if(d.seenM.includes(m.id))return;d.seenM.push(m.id);
-        theirMsg(d,m.body);if(!LIVE.first&&!DL_RE.test(m.body)&&sheetOpts.chat!==d.id)notify("nLiveMsg",{x:m.from_name,y:m.body.slice(0,60)},{chat:d.id})})}
+        theirMsg(d,m.body);if(!LIVE.first&&!DL_RE.test(m.body)&&!m.body.startsWith("⟦VZ⟧")&&sheetOpts.chat!==d.id)notify("nLiveMsg",{x:m.from_name,y:m.body.slice(0,60)},{chat:d.id})})}
     save();if(LIVE.ok!==true){LIVE.ok=true}LIVE.first=false;
     if(changed){const top=$("stack")&&$("stack").querySelector(".card:not(.back)");if(!top||!top.classList.contains("dragging"))render();if(!$("v-mine").hidden){renderPosts();renderMine()}}updBell()}
   catch(e){console.warn("live",e);if(LIVE.ok===null){LIVE.ok=false;setTimeout(()=>{LIVE.retry=true},30000)}}
@@ -8629,6 +8629,57 @@ async function dlGone(){if(DLG||document.hidden||!jaIsIn())return;const on=st.de
 setTimeout(dlGone,3500);setInterval(dlGone,20000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)setTimeout(dlGone,1500)});
 {const k=new Set(st.deals.filter(d=>d.cancel&&d.role==="pro").map(d=>d.item));if(k.size)st.taken=st.taken.filter(id=>!k.has(id))}
 setTimeout(()=>{try{render();renderAgenda()}catch(_){}},0);
+/* ================= v193: FINISHED JOBS + CONTACT CARD (VIZITKA) =================
+   The card travels as a chat message ("⟦VZ⟧" + JSON), which the database shows only to the two people of that deal.
+   It is sent only after the client picked the offer. The number never goes into a notification. */
+Object.assign(LANGS.sl,{pjDone:"Delo zaključeno",vzC:"Vizitka stranke",vzP:"Vizitka mojstra",vzCall:"Pokliči",vzSms:"SMS",vzMap:"Pot",vzPhone:"Telefon",vzAddr:"Naslov dela",vzTown:"Kraj",vzField:"Področje",vzOnly:"🔒 Vidita samo vidva.",
+ vzAskC:"Kako naj te mojster pokliče?",vzAskP:"Kako naj te stranka pokliče?",vzAskD:"{x} vidi te podatke samo v tem pogovoru.",vzOpt:"(ni obvezno)",vzAddrPh:"Ulica in hišna številka, kraj",vzLater:"Pozneje",vzSendC:"Pošlji mojstru",vzSendP:"Pošlji stranki",
+ vzMineC:"📇 Pošlji mojstru svojo številko",vzMineP:"📇 Pošlji stranki svojo številko",vzEdit:"Uredi mojo vizitko",mVzSent:"Tvoja vizitka je poslana. Vidita jo samo vidva.",mVzGot:"Prejeta vizitka: {x}",nVz:"📇 {x} ti pošilja vizitko za »{y}«.",vzBad:"Vpiši veljavno telefonsko številko."});
+Object.assign(LANGS.en,{pjDone:"Job completed",vzC:"Client's contact card",vzP:"Pro's contact card",vzCall:"Call",vzSms:"SMS",vzMap:"Route",vzPhone:"Phone",vzAddr:"Job address",vzTown:"Town",vzField:"Field",vzOnly:"🔒 Only the two of you can see this.",
+ vzAskC:"How can the pro call you?",vzAskP:"How can the client call you?",vzAskD:"{x} sees this only in this chat.",vzOpt:"(optional)",vzAddrPh:"Street and number, town",vzLater:"Later",vzSendC:"Send to the pro",vzSendP:"Send to the client",
+ vzMineC:"📇 Send the pro your number",vzMineP:"📇 Send the client your number",vzEdit:"Edit my contact card",mVzSent:"Your contact card was sent. Only the two of you can see it.",mVzGot:"Contact card received: {x}",nVz:"📇 {x} sent you a contact card for “{y}”.",vzBad:"Enter a valid phone number."});
+CH_KEYS.add("nVz");
+{const css=document.createElement("style");css.textContent=`.vz{background:var(--surface);border-radius:18px;padding:12px 14px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.vz>small{color:var(--muted);font-weight:700}.vz .vzk{display:flex;justify-content:space-between;gap:12px}.vz .vzk span{color:var(--muted);flex:none}.vz .vzk b{text-align:right;overflow-wrap:anywhere}
+.vzb{display:flex;gap:8px}.vzb a{flex:1;text-align:center;text-decoration:none;border-radius:999px;padding:11px 8px;font-weight:800;background:var(--bg);color:var(--ink)}.vzb a.on{background:linear-gradient(135deg,#FF9F43,#FF5E3A 55%,#E5484D);color:#fff}
+.vz .vzl{align-self:center;border:0;background:none;color:var(--muted);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;padding:2px 8px}.vzask{width:100%;margin:0 0 10px}`;document.head.appendChild(css)}
+/* »Moje objave«: a confirmed job is finished, not assigned */
+{const _p=renderPosts;renderPosts=function(...r){const x=_p(...r);const P=$("posts");if(P)P.querySelectorAll(".post [data-del]").forEach(b=>{const id=b.dataset.del,s=b.closest(".post").querySelector(".top2 .status");
+   if(s&&st.chosen[id]&&st.deals.some(d=>d.kind==="job"&&d.role==="client"&&d.item===id&&d.other===st.chosen[id]&&["done","rated"].includes(d.status)))s.textContent="✓ "+t("pjDone")});return x}}
+const vzOn=d=>!!d&&d.kind==="job"&&d.live&&d.rid&&["agreed","progress","done","rated"].includes(d.status);
+const vzOpen=d=>vzOn(d)&&["agreed","progress"].includes(d.status);
+const vzTel=v=>{const x=String(v||"").trim();return isPhone(x)&&x.replace(/\D/g,"").length>=6?x:""};
+const vzHref=v=>v.replace(/(?!^\+)\D/g,"");
+function vzSend(d,p,a){const pr=st.profile||{},v={p:vzTel(p)};if(!v.p)return false;a=String(a||"").trim().slice(0,120);if(a&&d.role==="client")v.a=a;if(d.role==="pro"){if(pr.town)v.t=String(pr.town).slice(0,60);const c=(pr.cats||[]).filter(k=>CATS[k]).slice(0,3);if(c.length)v.c=c}
+  d.myVz=v;st.dlQ.push({app:false,rid:d.rid,body:"⟦VZ⟧"+JSON.stringify(v)});sysMsg(d,"mVzSent");dlFlush();if(sheetOpts.chat===d.id)drawChat(d.id);return true}
+function vzGot(d,text){let j;try{j=JSON.parse(String(text).slice(4))}catch(_){return}if(!j||typeof j!=="object"||d.kind!=="job")return;const p=vzTel(j.p);if(!p)return;
+  d.vz={p,a:d.role==="pro"&&typeof j.a==="string"?j.a.slice(0,120):"",t:d.role==="client"&&typeof j.t==="string"?j.t.slice(0,60):"",c:d.role==="client"&&Array.isArray(j.c)?j.c.filter(z=>typeof z==="string"&&Object.hasOwn(CATS,z)).slice(0,3):[]};sysMsg(d,"mVzGot",{x:dealOther(d).name});
+  if(sheetOpts.chat!==d.id)d.unread=(d.unread||0)+1;notify("nVz",{x:dealOther(d).name,y:dealTitle(d)},{chat:d.id});ivRefresh(d)}
+{const _tm=theirMsg;theirMsg=function(d,text,...r){return d&&String(text||"").startsWith("⟦VZ⟧")?vzGot(d,text):_tm(d,text,...r)}}
+function vzAsk(d){const cl=d.role==="client",m=d.myVz||{},pr=st.profile||{};sheetOpts={vz:d.id};
+  $("sheet").innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button><h2 class="section-title" style="margin:4px 40px 6px 0">${t(cl?"vzAskC":"vzAskP")}</h2><p class="hint" style="margin:0 0 12px">${esc(t("vzAskD",{x:dealOther(d).name}))}</p>
+  <form id="vzF" style="display:flex;flex-direction:column;gap:12px" novalidate><label><span>${t("vzPhone")}</span><input id="vzPh" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="+386 40 123 456" value="${esc(m.p||pr.phone||"")}"></label><div class="ferr" id="vzE" role="alert" hidden>${t("vzBad")}</div>
+  ${cl?`<label><span>${t("vzAddr")} ${t("vzOpt")}</span><input id="vzAd" autocomplete="street-address" maxlength="120" placeholder="${esc(t("vzAddrPh"))}" value="${esc(m.a||"")}"></label>`:""}
+  <div class="two"><button type="button" class="ghost" id="vzN">${t("vzLater")}</button><button class="primary">${t(cl?"vzSendC":"vzSendP")}</button></div></form>`;
+  $("cls").onclick=closeSheet;$("vzN").onclick=()=>openChat(d.id);
+  $("vzPh").oninput=()=>{$("vzE").hidden=true};$("vzF").onsubmit=e=>{e.preventDefault();const p=vzTel($("vzPh").value);if(!p){$("vzE").hidden=false;$("vzPh").focus();return}if(!pr.phone&&st.profile)st.profile.phone=p;const a=$("vzAd")?$("vzAd").value:"";openChat(d.id);vzSend(d,p,a)};
+  openSheet(t(cl?"vzAskC":"vzAskP"))}
+/* the client is asked right after picking an offer */
+{const _c=chooseProDeal;chooseProDeal=function(jobId,proId,...r){const had=dealFor("job",jobId,proId),x=_c(jobId,proId,...r),d=dealFor("job",jobId,proId);if(d&&d!==had&&d.role==="client"&&vzOpen(d)&&!d.myVz)setTimeout(()=>vzAsk(d),120);return x}}
+/* the pro's saved number goes to the client once the offer is picked (as the privacy page says) */
+function vzAuto(){if(!jaIsIn())return;const p=vzTel((st.profile||{}).phone);if(p)st.deals.filter(d=>d.role==="pro"&&vzOpen(d)&&!d.myVz).forEach(d=>vzSend(d,p))}
+setTimeout(vzAuto,5000);setInterval(vzAuto,5000);
+{const _dc=drawChat;drawChat=function(id,...r){const x=_dc(id,...r);const d=st.deals.find(z=>z.id===id),box=$("chatBox");if(!vzOn(d)||!box)return x;const pro=d.role==="pro",o=dealOther(d),v=d.vz;let h="";
+  if(v){const tel=esc(vzHref(v.p)),fld=(v.c||[]).map(catName).join(", "),k=(a,b)=>`<div class="vzk"><span>${t(a)}</span><b>${esc(b)}</b></div>`;
+    h=`<div class="vz" id="vzCard"><small>${t(pro?"vzC":"vzP")}</small><b style="font-size:16px">${esc(o.name)}</b>${fld?k("vzField",fld):""}${k("vzPhone",v.p)}${v.a?k("vzAddr",v.a):""}${v.t?k("vzTown",v.t):""}
+     <div class="vzb"><a class="on" href="tel:${tel}">📞 ${t("vzCall")}</a><a href="sms:${tel}">💬 ${t("vzSms")}</a>${v.a?`<a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(v.a)}" target="_blank" rel="noopener noreferrer">📍 ${t("vzMap")}</a>`:""}</div><small style="font-weight:500">${t("vzOnly")}</small></div>`}
+  if(vzOpen(d)&&!d.myVz)h+=`<button type="button" class="ghost vzask" data-vz>${t(pro?"vzMineP":"vzMineC")}</button>`;
+  if(h)box.insertAdjacentHTML("beforebegin",h);
+  const m=$("chMenu");if(m&&vzOpen(d)&&d.myVz){const b=document.createElement("button");b.dataset.vz="1";b.textContent=t("vzEdit");m.prepend(b)}
+  $("sheet").querySelectorAll("[data-vz]").forEach(b=>b.onclick=()=>vzAsk(d));box.scrollTop=box.scrollHeight;return x}}
+/* cards that arrived while an older version was open */
+st.deals.forEach(d=>{const g=d.msgs.filter(m=>m.from==="them"&&String(m.text||"").startsWith("⟦VZ⟧"));if(g.length){d.msgs=d.msgs.filter(m=>!g.includes(m));vzGot(d,g[g.length-1].text)}});
+setTimeout(()=>{try{renderPosts()}catch(_){}},0);
 /* ================= v189: remove made-up offers that older versions left on this phone (deals without a real offer, and their alerts) ================= */
 if(!st.fix189){const bad=st.deals.filter(d=>d.kind==="job"&&d.role==="client"&&!d.live),ids=new Set(bad.map(d=>d.id));st.deals=st.deals.filter(d=>!ids.has(d.id));
   bad.forEach(d=>{if(!st.deals.some(x=>x.kind==="job"&&x.role==="client"&&x.item===d.item))delete st.chosen[d.item]});
