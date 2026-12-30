@@ -1567,7 +1567,7 @@ function adDetail(a){const c=coOf(a),d=distT(a.loc);return `
    <div class="kv"><span>${t("aShift")}</span><b>${esc(a.shifts.map(x=>L(SHIFTS[x])).join(", "))}</b></div>
    <div class="kv"><span>${t("aBen")}</span><b>${esc(a.bens.map(x=>L(BENEFITS[x])).join(", "))||"–"}</b></div>
    <div class="kv"><span>${t("aSector")}</span><b>${esc(secName(a.sec))}</b></div>
-   ${a.dur?`<div class="kv"><span>${t("aDur")}</span><b>${esc(L(STUD_DUR[a.dur]))}${a.hrs?" · "+t("hrsWeek",{h:a.hrs}):""}</b></div><div class="kv"><span>${t("forWho")}</span><b>${a.both?t("studPupils"):t("studOnly")}</b></div>`:""}</div>`}
+   ${a.kind==="stud"?`<div class="kv"><span>${t("aDur")}</span><b>${esc(L(STUD_DUR[a.dur]))}${a.hrs?" · "+t("hrsWeek",{h:a.hrs}):""}</b></div><div class="kv"><span>${t("forWho")}</span><b>${a.both?t("studPupils"):t("studOnly")}</b></div>`:""}</div>`}
 function openAd(id){const a=adById(id);if(!a)return;sheetOpts={ad:id};const applied=st.applied.some(x=>x.id===id),mine=false;
   $("sheet").innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button>${adDetail(a)}
    ${mine?"":`<button class="primary" id="adApply"${applied?" disabled":""}>${applied?t("appSent")+" ✓":t("applyJob")}</button>`}`;
@@ -2492,8 +2492,8 @@ function renderCoAds(){const box=$("coads");if(!box)return;
      ${f.kind==="stud"?`<label><span>${t("aDur")}</span><select id="ca-dur">${opt(Object.keys(STUD_DUR).map(k=>[k,L(STUD_DUR[k])]),f.dur)}</select></label>`
       :`<label><span>${t("aType")}</span><select id="ca-type">${opt(Object.keys(ETYPES).filter(k=>k!=="student").map(k=>[k,L(ETYPES[k])]),f.type)}</select></label>`}</div>
     ${f.kind==="stud"?"":`<label><span>${t("aPayUnit")}</span><select id="ca-unit">${opt([["m",t("perMonthOpt")],["h",t("perHourOpt")]],f.unit)}</select></label>`}
-    <div class="two"><label><span>${f.unit==="h"?t("aHourMin"):t("aMin")} <i class="req">*</i></span><input id="ca-min" type="number" min="0" step="any" inputmode="decimal" value="${esc(f.min)}" placeholder="${f.unit==="h"?"8":"1400"}"></label>
-     <label><span>${f.unit==="h"?t("aHourMax"):t("aMax")} <i class="req">*</i></span><input id="ca-max" type="number" min="0" step="any" inputmode="decimal" value="${esc(f.max)}" placeholder="${f.unit==="h"?"10":"1800"}"></label></div>${e("pay")}
+    <div class="two"><label><span>${f.unit==="h"?t("aHourMin"):t("aMin")} <i class="req">*</i></span><input id="ca-min" type="number" min="0" step="any" inputmode="decimal" value="${esc(f.min)}" placeholder="${f.unit==="h"?"10":"1600"}"></label>
+     <label><span>${f.unit==="h"?t("aHourMax"):t("aMax")} <i class="req">*</i></span><input id="ca-max" type="number" min="0" step="any" inputmode="decimal" value="${esc(f.max)}" placeholder="${f.unit==="h"?"12":"2000"}"></label></div>${e("pay")}
     <div class="two"><label><span>${t("fTown")}</span><select id="ca-loc">${opt(townList().map(x=>[x,townLabel(x)]),f.loc)}</select></label>
      ${f.kind==="stud"?`<label><span>${t("aHrs")}</span><input id="ca-hrs" maxlength="10" value="${esc(f.hrs)}" placeholder="${esc(t("aHrsPh"))}"></label>`
       :`<label><span>${t("aOpen")}</span><input id="ca-open" type="number" min="1" max="50" inputmode="numeric" value="${esc(f.open)}"></label>`}</div>
@@ -2569,7 +2569,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="196";
+const APP_VER="197";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -3014,7 +3014,7 @@ function adFromRow(r){const d=r.data||{},tt=String(d.title||"").slice(0,80)||"�
     secCustom:d.secCustom||undefined,title:{sl:tt,en:tt},desc:{sl:ds,en:ds},unit:stud||d.unit==="h"?"h":"m",min:+d.min||0,max:+d.max||0,
     type:stud?"student":ETYPES[d.type]?d.type:"full",shifts:Array.isArray(d.shifts)&&d.shifts.filter(k=>SHIFTS[k]).length?d.shifts.filter(k=>SHIFTS[k]):["flex"],
     bens:Array.isArray(d.bens)?d.bens.filter(k=>BENEFITS[k]):[],open:+d.open||1,loc:TOWNS[d.loc]?d.loc:st.home,posted:String(r.created_at||"").slice(0,10),
-    urgent:!!d.urgent,dur:!stud&&d.stud?"zap":STUD_DUR[d.dur]?d.dur:Object.keys(STUD_DUR)[0],hrs:d.hrs||"",both:!!d.both,forStud:!stud&&!!d.stud,closed:r.status!=="open"}}
+    urgent:!!d.urgent,dur:stud?(STUD_DUR[d.dur]?d.dur:Object.keys(STUD_DUR)[0]):d.stud?"zap":null,hrs:d.hrs||"",both:!!d.both,forStud:!stud&&!!d.stud,closed:r.status!=="open"}}
 /* --- company: my ads go to the shared list --- */
 async function pushAd(a){if(a.rid||LA.pushing.has(a.id))return;LA.pushing.add(a.id);const c=myCo();
   try{const [row]=await sb("ads",{method:"POST",prefer:"return=representation",body:{author_id:st.liveId,author_name:c.name,kind:a.kind==="stud"?"stud":"zap",
@@ -7459,13 +7459,17 @@ Object.assign(LANGS.en,{svPick:"pick",svBoxT:"🎓 Student service",svNone:"The 
 function svBox(sv){return `<div class="napbox"><b>${t("svBoxT")}</b>${sv?`<span style="font-weight:700">${esc(sv)}</span><span class="hint">${t("svHint")}</span>`:`<span class="hint">${t("svNone")}</span>`}</div>`}
 function svOf(s){const a=st.myAds.find(z=>z.id===s.adId);if(!a)return "";const x=coApplicants(a).find(z=>z.k===s.k);return x&&x.servis||""}
 function svLine(s){const sv=svOf(s);return `<div class="sdn"><span>🎓 ${sv?esc(sv):`<span class="hint" style="margin:0">${t("svNone")}</span>`}</span></div>`}
-const svStudAd=a=>!!(a&&(a.kind==="stud"||a.type==="student"||a.dur));
+/* student work always; a regular ad that also suits students only for someone who is a student (v197: before, every ad counted) */
+const svIsStud=()=>{const p=st.profile||{};return p.isStud!==undefined?!!p.isStud:!!p.napServis};
+const svStudAd=a=>!!a&&(a.kind==="stud"||!!a.forStud&&svIsStud());
 /* the application carries the chosen service */
 {const _f=window.fetch;window.fetch=function(u,o){try{if(typeof u==="string"&&u.includes("/rest/v1/applications")&&o&&o.method==="POST"&&o.body){const b=JSON.parse(o.body),sv=(st.profile||{}).napServis;
-    if(b&&b.data&&sv&&!b.data.servis){b.data.servis=sv;o=Object.assign({},o,{body:JSON.stringify(b)})}}}catch(_){}return _f.call(this,u,o)}}
+    if(b&&b.data&&sv&&!b.data.servis&&svStudAd(adById("LA"+b.ad_id))){b.data.servis=sv;o=Object.assign({},o,{body:JSON.stringify(b)})}}}catch(_){}return _f.call(this,u,o)}}
 /* the company reads it from the application */
 {const _ca=coApplicants;coApplicants=function(a,...r){const list=_ca(a,...r);if(!a||!a.rid)return list;const rows=LA.apps[a.rid]||[];
-  list.forEach(x=>{if(!x.live)return;const q=rows.find(z=>"L"+z.id===x.k);x.servis=q&&q.data&&q.data.servis||""});return list}}
+  list.forEach(x=>{if(!x.live)return;const q=rows.find(z=>"L"+z.id===x.k);x.servis=(a.kind==="stud"||a.forStud)&&q&&q.data&&q.data.servis||""});return list}}
+/* a regular ad that also suits students: the employer sees the service in the candidate sheet */
+{const _co=cdOpen;cdOpen=function(adId,k,...r){const o=_co(adId,k,...r);const a=st.myAds.find(z=>z.id===adId);if(!a||a.kind==="stud"||!a.forStud)return o;const x=coApplicants(a).find(z=>z.k===k),b=$("sheet").querySelector(".jdbtns");if(x&&x.servis&&b&&!$("sheet").querySelector(".napbox"))b.insertAdjacentHTML("beforebegin",svBox(x.servis));return o}}
 /* when the service changes, my applications already sent get it too */
 async function svSync(){const sv=(st.profile||{}).napServis||"";if(!sv||st.svSynced===sv||!st.liveId)return;
   const mine=st.applied.filter(x=>x.rid&&svStudAd(adById(x.id)));
