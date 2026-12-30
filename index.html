@@ -2232,7 +2232,7 @@ function tickApps(){let ch=false;const n=now();
         const d=newDeal({kind:"app",item:x.id,other:a.co,role:"seeker",status:"interview",offer:{date:dt,time:hr}});
         sysMsg(d,"mInterview",{d:fmtDay(dt),h:hr});theirMsg(d,t("rInterview",{d:fmtDay(dt),h:hr}));notify("nInterview",{x:coOf(a).name,d:fmtDay(dt),h:hr},{chat:d.id})}}});
   if(ch){save();if(!$("v-apps").hidden)renderApps();renderAgenda();updBell()}}
-const appStatusTxt=x=>t({sent:"stSent",seen:"stSeen",review:"stReview",interview:"stInterview",rejected:"stRejected"}[x.status||"sent"]);
+const appStatusTxt=x=>x.id&&st.deals.some(d=>d.kind==="app"&&d.role!=="company"&&d.item===x.id&&d.cancel)?t("stCanceled"):t({sent:"stSent",seen:"stSeen",review:"stReview",interview:"stInterview",rejected:"stRejected"}[x.status||"sent"]);
 
 /* ---------- deals & chat ---------- */
 function newDeal(o){const d=Object.assign({id:"d"+now()+Math.random().toString(36).slice(2,5),msgs:[],unread:0,pay:"none",created:now()},o);st.deals.unshift(d);save();return d}
@@ -2243,7 +2243,7 @@ function later(ms,fn){setTimeout(fn,ms)}
 function dealOther(d){if(d.kind==="app"){const c=CO_MAP.get(d.other);return {id:d.other,name:c?c.name:"?",av:c?coAv(c,"md"):"",co:true}}
   const p=person(d.other);return {id:p.id,name:pName(p),av:av(p,"md"),co:false}}
 function dealItem(d){if(d.kind==="app")return adById(d.item);return jobById(d.item)}
-function dealTitle(d){const it=dealItem(d);return it?L(it.title):"—"}
+function dealTitle(d){const it=dealItem(d);return it?L(it.title):d.ttl||"—"}
 const STEPS=["offer","agreed","progress","done","rated"];
 function openOffer(jobId){const j=jobById(jobId);if(!j)return;sheetOpts={offer:jobId};const ex=dealFor("job",jobId);
   if(ex){openChat(ex.id);return}
@@ -2288,13 +2288,13 @@ function drawChat(id){const d=st.deals.find(x=>x.id===id);if(!d)return;const o=d
   const msgs=d.msgs.map(m=>m.from==="sys"?`<div class="msys">${esc(t(m.k,m.p))}</div>`:`<div class="mb ${m.from==="me"?"me":"them"}"><p>${esc(m.text)}</p><small>${hhmm(m.ts)}</small></div>`).join("");
   const actions=[];
   if(job&&d.status==="agreed"){if(d.role==="client"&&d.pay==="none")actions.push(`<button class="primary" data-act="pay">${t("payEscrow",{p:money(d.offer.price)})}</button>`);
-    if(d.role==="pro")actions.push(`<button class="primary" data-act="start">${t("startWork")}</button>`);else if(d.pay!=="none")actions.push(`<button class="ghost" data-act="nudge">${t("waitStart")}</button>`)}
+    if(d.role==="pro")actions.push(`<button class="primary" data-act="start">${t("startWork")}</button>`);}
   if(job&&d.status==="progress"){if(d.role==="pro")actions.push(`<button class="primary" data-act="finish">${t("finishWork")}</button>`);else actions.push(`<button class="primary" data-act="confirm">${t("confirmDone")}</button>`)}
   if(job&&d.status==="done")actions.push(`<button class="primary" data-act="rate">${d.role==="pro"?t("rateClient"):t("ratePro")}</button>`);
   if(d.kind==="app"&&d.status==="interview")actions.push(`<button class="primary" data-act="ivok">${t("ivConfirm")}</button>`);
   if(job&&d.status==="declined")actions.push(`<button class="ghost" data-act="close">${t("backToJobs")}</button>`);
   $("sheet").innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button>
-  <div class="chathead">${o.av}<div><b>${esc(o.name)}${vBadge(o.id)}</b><small>${esc(it?L(it.title):"")}${job&&d.offer?` · ${money(d.offer.price)}`:""}</small></div>
+  <div class="chathead">${o.av}<div><b>${esc(o.name)}${vBadge(o.id)}</b><small>${esc(it?L(it.title):d.ttl||"")}${job&&d.offer?` · ${money(d.offer.price)}`:""}</small></div>
    <button class="kebab" id="chMore" aria-label="${t("more")}" aria-expanded="false">⋯</button></div>
   <div class="chmenu" id="chMenu" hidden>${o.co?"":`<button data-act="profile">${t("viewProfile")}</button>`}<button data-act="report">${t("report")}</button><button data-act="block" class="bad">${t("block")}</button></div>
   ${job?`<ol class="steps">${["stOffer","stAgreed","stProgress","stDone","stRated"].map((k,i)=>`<li class="${i<si?"ok":i===si?"cur":""}${d.status==="declined"?" off":""}">${t(k)}</li>`).join("")}</ol>`:""}
@@ -2321,10 +2321,8 @@ function dealAct(id,a){const d=st.deals.find(x=>x.id===id);if(!d)return;const o=
   if(a==="block"){blockTarget(o.id,o.name);return}
   if(a==="close"){closeSheet();show("swipe");return}
   if(a==="pay"){openPay(id);return}
-  if(a==="nudge"){d.msgs.push({from:"me",text:t("qr2"),ts:now()});save();later(1500,()=>{const e=st.deals.find(x=>x.id===id);e.status="progress";sysMsg(e,"mStarted");theirMsg(e,t("rStarted"));renderAgenda();renderMine()});drawChat(id);return}
   if(a==="start"){d.status="progress";sysMsg(d,"mStarted");save();drawChat(id);renderMine();renderAgenda();return}
-  if(a==="finish"){d.status="done";sysMsg(d,"mDone");save();drawChat(id);renderMine();
-    later(2200,()=>{const e=st.deals.find(x=>x.id===id);if(!e)return;if(e.pay==="held"){e.pay="released";sysMsg(e,"mReleased",{p:money(e.offer.price)})}theirMsg(e,t("rThanksDone"));notify("nPaid",{p:money(e.offer.price)},{chat:id})});return}
+  if(a==="finish"){d.status="done";sysMsg(d,"mDone");save();drawChat(id);renderMine();return}
   if(a==="confirm"){d.status="done";if(d.pay==="held"){d.pay="released";sysMsg(d,"mReleased",{p:money(d.offer.price)})}sysMsg(d,"mDone");save();drawChat(id);renderMine();return}
   if(a==="rate"){const jobKey=d.role==="pro"?d.item:"c:"+d.item;closeSheet();openProfile(d.other,{jobId:jobKey,focus:true,dealId:id});return}
   if(a==="ivok"){d.status="ivok";sysMsg(d,"mIvConfirmed",{d:fmtDay(d.offer.date),h:d.offer.time});save();later(1400,()=>theirMsg(st.deals.find(x=>x.id===id),t("rIvThanks")));drawChat(id);renderAgenda();return}}
@@ -2336,8 +2334,7 @@ function openPay(id){const d=st.deals.find(x=>x.id===id);if(!d)return;sheetOpts=
   <p class="hint">${t("payDemo")}</p>
   <div class="two"><button class="ghost" id="pNo">${t("cancel")}</button><button class="primary" id="pYes">${t("payDemoBtn")}</button></div>`;
   $("cls").onclick=()=>openChat(id);$("pNo").onclick=()=>openChat(id);
-  $("pYes").onclick=()=>{d.pay="held";sysMsg(d,"mPaidHeld",{p:money(d.offer.price)});save();toast(t("payHeldT"));openChat(id);
-    later(2000,()=>{const e=st.deals.find(x=>x.id===id);if(e&&e.status==="agreed"){e.status="progress";sysMsg(e,"mStarted");theirMsg(e,t("rStarted"));renderAgenda()}})};
+  $("pYes").onclick=()=>{d.pay="held";sysMsg(d,"mPaidHeld",{p:money(d.offer.price)});save();toast(t("payHeldT"));openChat(id)};
   openSheet(t("escrowTitle"))}
 
 /* ---------- messages view ---------- */
@@ -2571,7 +2568,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="190";
+const APP_VER="191";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -2909,6 +2906,7 @@ const SB_URL="https://eivqantbqesybjhlrdpp.supabase.co",SB_KEY="sb_publishable_3
 Object.assign(LANGS.sl,{liveBadge:"● V živo",liveOn:"Povezano",liveOff:"",nLiveOffer:"Prava ponudba za »{y}«: {x}, {p}",nLiveMsg:"{x}: {y}",nLiveAcc:"{x} je sprejel/a vašo ponudbo za »{y}«",nLiveDec:"{x} je izbral/a drugega izvajalca za »{y}«",nLiveJob:"Nova prava objava v bližini: {y}",liveHint:""});
 Object.assign(LANGS.en,{liveBadge:"● Live",liveOn:"Connected",liveOff:"",nLiveOffer:"Real offer for “{y}”: {x}, {p}",nLiveMsg:"{x}: {y}",nLiveAcc:"{x} accepted your offer for “{y}”",nLiveDec:"{x} chose another pro for “{y}”",nLiveJob:"New real post nearby: {y}",liveHint:""});
 if(!st.liveId){st.liveId=(crypto.randomUUID?crypto.randomUUID():"t"+Date.now().toString(36)+Math.random().toString(36).slice(2,10));save()}
+const DL_RE=/\s*⟦DL:(start|finish|ok|no|cancel)⟧$/; /* v191: work progress, see DL at the end */
 const LIVE={ok:null,offers:{},seen:new Set(),busy:false,first:true};
 const liveName=()=>meName()||(st.profile&&st.profile.co&&st.profile.co.name)||(lang==="en"?"User":"Uporabnik");
 async function sb(path,opt={}){const r=await fetch(`${SB_URL}/rest/v1/${path}`,{method:opt.method||"GET",headers:Object.assign({apikey:SB_KEY,"Content-Type":"application/json"},opt.prefer?{Prefer:opt.prefer}:{}),body:opt.body?JSON.stringify(opt.body):undefined});
@@ -2992,7 +2990,7 @@ async function liveTick(){if(LIVE.busy||document.hidden||LIVE.ok===false&&!LIVE.
     const live=st.deals.filter(d=>d.live&&d.rid&&d.kind!=="app");
     if(live.length){const rows=await sb(`messages?offer_id=in.(${live.map(d=>d.rid).join(",")})&order=created_at.asc&select=*`);
       rows.forEach(m=>{if(m.from_id===st.liveId)return;const d=live.find(x=>x.rid===m.offer_id);if(!d)return;d.seenM=d.seenM||[];if(d.seenM.includes(m.id))return;d.seenM.push(m.id);
-        theirMsg(d,m.body);if(!LIVE.first&&sheetOpts.chat!==d.id)notify("nLiveMsg",{x:m.from_name,y:m.body.slice(0,60)},{chat:d.id})})}
+        theirMsg(d,m.body);if(!LIVE.first&&!DL_RE.test(m.body)&&sheetOpts.chat!==d.id)notify("nLiveMsg",{x:m.from_name,y:m.body.slice(0,60)},{chat:d.id})})}
     save();if(LIVE.ok!==true){LIVE.ok=true}LIVE.first=false;
     if(changed){const top=$("stack")&&$("stack").querySelector(".card:not(.back)");if(!top||!top.classList.contains("dragging"))render();if(!$("v-mine").hidden){renderPosts();renderMine()}}updBell()}
   catch(e){console.warn("live",e);if(LIVE.ok===null){LIVE.ok=false;setTimeout(()=>{LIVE.retry=true},30000)}}
@@ -3088,7 +3086,7 @@ async function adTick(){if(LA.busy||document.hidden)return;LA.busy=true;let chan
     const ch=st.deals.filter(d=>d.live&&d.kind==="app"&&d.rid);
     if(ch.length){const rows=await sb(`app_messages?app_id=in.(${ch.map(d=>d.rid).join(",")})&order=created_at.asc&select=*`);
       rows.forEach(m=>{if(m.from_id===st.liveId)return;const d=ch.find(x=>x.rid===m.app_id);if(!d)return;d.seenM=d.seenM||[];if(d.seenM.includes(m.id))return;d.seenM.push(m.id);
-        theirMsg(d,m.body);if(!LA.first&&sheetOpts.chat!==d.id)notify("nLiveMsg",{x:m.from_name,y:m.body.slice(0,60)},{chat:d.id})})}
+        theirMsg(d,m.body);if(!LA.first&&!DL_RE.test(m.body)&&sheetOpts.chat!==d.id)notify("nLiveMsg",{x:m.from_name,y:m.body.slice(0,60)},{chat:d.id})})}
     save();LA.first=false;
     if(changed){const drag=["stackA","stackS"].some(k=>{const s=$(k),c=s&&s.querySelector(".card:not(.back)");return c&&c.classList.contains("dragging")});
       if(!drag){renderHire();renderStud()}if(!$("v-apps").hidden)renderApps();if(!$("v-coads").hidden)renderCoAds();if(!$("v-msgs").hidden)renderMsgs()}updBell()}
@@ -8507,6 +8505,90 @@ async function gdAsk(){const d=gdGet();if(!d)return;await Promise.race([oaLoad()
       setTimeout(()=>{setMode("mojster");mpShow(j.id)},0)}
     else if(at&&now-at<36e5&&!st.locked)setTimeout(()=>{setMode("mojster");show("post")},0)}
   else if(at===now||OA_RET&&gdGet())gdOpen()}
+/* ================= v191: WORK PROGRESS REACHES THE OTHER SIDE =================
+   Start, finish, confirmation and cancellation travel as a chat message: readable text + a marker (DL_RE).
+   finish only asks; the job is done when the client confirms it. Unsent steps wait in st.dlQ. */
+Object.assign(LANGS.sl,{dlStart:"Delo se je začelo.",dlFinish:"Delo je opravljeno. Potrdi v JobNodu.",dlOk:"Potrjujem, delo je opravljeno.",dlNo:"Delo še ni opravljeno.",dlCancelJ:"Dogovor je odpovedan.",dlCancelA:"Razgovor je odpovedan.",
+ mDlFin:"Mojster je delo označil kot opravljeno. Čaka na potrditev stranke.",mDlOk:"Stranka je potrdila, da je delo opravljeno.",mDlNo:"Stranka je sporočila, da delo še ni opravljeno.",
+ mDlCanJ:"Dogovor je odpovedan. Če je termin v koledarju telefona, ga izbriši tudi tam.",mDlCanA:"Razgovor je odpovedan. Če je termin v koledarju telefona, ga izbriši tudi tam.",
+ nDlStart:"🔧 Delo se je začelo: {y} ({x})",nDlFin:"✅ {x}: delo »{y}« je opravljeno. Potrdi v pogovoru.",nDlOk:"✅ {x}: delo »{y}« je potrjeno. Zdaj lahko oddaš oceno.",nDlNo:"↩️ {x}: delo »{y}« še ni opravljeno.",nDlCanJ:"❌ {x}: dogovor za »{y}« je odpovedan.",nDlCanA:"❌ {x}: razgovor za »{y}« je odpovedan.",
+ dlAsk:"Je delo opravljeno?",dlAskD:"{x} sporoča, da je delo končano. Ko potrdiš, lahko oba oddata oceno.",dlYes:"✓ Potrjujem, opravljeno",dlNot:"Ni še opravljeno",dlTell:"Napiši mojstru, kaj še manjka.",dlWait:"⏳ Čaka na potrditev stranke",dlStWait:"Čaka na potrditev",dlStAsk:"Potrdi zaključek",stCanceled:"Odpovedano",
+ dlRmT:"Odstranim objavo?",dlRmJ:"S tem odpoveš tudi dogovor. Mojster dobi sporočilo:",dlRmA:"S tem odpoveš tudi razgovor. Kandidat dobi sporočilo:",dlRmYes:"Odstrani in odpovej",dlOff:"Odpovej termin",dlOffD:"Objava je že odstranjena, termin pa še velja."});
+Object.assign(LANGS.en,{dlStart:"The job has started.",dlFinish:"The job is done. Please confirm in JobNod.",dlOk:"Confirmed, the job is done.",dlNo:"The job isn't done yet.",dlCancelJ:"The agreement is cancelled.",dlCancelA:"The interview is cancelled.",
+ mDlFin:"The pro marked the job as done. Waiting for the client to confirm.",mDlOk:"The client confirmed the job is done.",mDlNo:"The client said the job isn't done yet.",
+ mDlCanJ:"The agreement is cancelled. If it's in your phone calendar, delete it there too.",mDlCanA:"The interview is cancelled. If it's in your phone calendar, delete it there too.",
+ nDlStart:"🔧 The job has started: {y} ({x})",nDlFin:"✅ {x}: “{y}” is done. Confirm in the chat.",nDlOk:"✅ {x}: “{y}” is confirmed. You can now leave a rating.",nDlNo:"↩️ {x}: “{y}” isn't done yet.",nDlCanJ:"❌ {x}: the agreement for “{y}” is cancelled.",nDlCanA:"❌ {x}: the interview for “{y}” is cancelled.",
+ dlAsk:"Is the job done?",dlAskD:"{x} says the job is finished. Once you confirm, you can both leave a rating.",dlYes:"✓ Yes, it's done",dlNot:"Not done yet",dlTell:"Tell the pro what's still missing.",dlWait:"⏳ Waiting for the client to confirm",dlStWait:"Awaiting confirmation",dlStAsk:"Confirm completion",stCanceled:"Cancelled",
+ dlRmT:"Remove this post?",dlRmJ:"This also cancels the agreement. The pro gets a message:",dlRmA:"This also cancels the interview. The candidate gets a message:",dlRmYes:"Remove and cancel",dlOff:"Cancel the appointment",dlOffD:"The post is already removed, but the appointment still stands."});
+["nDlStart","nDlFin","nDlOk","nDlNo","nDlCanJ","nDlCanA"].forEach(k=>CH_KEYS.add(k));
+{const css=document.createElement("style");css.textContent=`.dlwait{margin:0;padding:12px 14px;border-radius:14px;background:var(--bg);text-align:center;font-weight:700;font-size:14.5px}.dlrm{margin:8px 0 14px;padding-left:18px;font-weight:700;line-height:1.5}
+.ivcard.dlask{align-self:stretch;max-width:none;box-sizing:border-box}.dlwarn{margin:0;font-size:14px;line-height:1.45}`;document.head.appendChild(css)}
+if(!Array.isArray(st.dlQ))st.dlQ=[];
+const DL={busy:false,pass:false};
+function dlSend(d,k){if(!d.live||!d.rid)return;const app=d.kind==="app";
+  st.dlQ.push({app,rid:d.rid,body:LANGS.sl[k==="cancel"?(app?"dlCancelA":"dlCancelJ"):{start:"dlStart",finish:"dlFinish",ok:"dlOk",no:"dlNo"}[k]]+" ⟦DL:"+k+"⟧"});save();dlFlush()}
+async function dlFlush(){if(DL.busy||!st.dlQ.length||!jaIsIn())return;DL.busy=true;
+  try{while(st.dlQ.length){const m=st.dlQ[0];
+    try{await sb(m.app?"app_messages":"messages",{method:"POST",body:Object.assign(m.app?{app_id:m.rid}:{offer_id:m.rid},{from_id:st.liveId,from_name:liveName(),body:m.body})})}
+    catch(e){const x=String(e);console.warn("progress",e);if(!/^(Error: )?40[0349] /.test(x)||x.includes("jn_limit"))break} /* no connection: try again later */
+    st.dlQ.shift();save()}}finally{DL.busy=false}}
+setTimeout(dlFlush,3000);setInterval(dlFlush,8000);window.addEventListener("online",dlFlush);
+function dlDraw(d){ivRefresh(d);renderMine();renderPosts()}
+const dlOn=d=>d.live&&(d.kind==="job"?["agreed","progress"]:["interview","ivok"]).includes(d.status);
+/* my own post behind this deal is gone */
+const dlOrphan=d=>dlOn(d)&&(d.kind==="job"?d.role==="client"&&!st.userJobs.some(j=>j.id===d.item):d.role==="company"&&!st.myAds.some(a=>a.id===d.item));
+function dlCancel(d,mine){const ttl=dealTitle(d);if(ttl!=="—")d.ttl=ttl;d.status="declined";d.cancel=true;d.fin=0;d.reminder=false;d.og=null;if(d.kind==="app")d.iv={state:"none"};
+  sysMsg(d,d.kind==="app"?"mDlCanA":"mDlCanJ");if(mine)dlSend(d,"cancel");dlDraw(d)}
+{const _da=dealAct;dealAct=function(id,a){const d=st.deals.find(x=>x.id===id);if(!d||!d.live||d.kind!=="job")return _da(id,a);const pro=d.role==="pro";
+  if(a==="start"&&pro){if(d.status!=="agreed")return;d.status="progress";sysMsg(d,"mStarted");dlSend(d,"start");dlDraw(d);return}
+  if(a==="finish"&&pro){if(d.status!=="progress"||d.fin)return;d.fin=now();sysMsg(d,"mDlFin");dlSend(d,"finish");dlDraw(d);return}
+  if(a==="confirm"&&!pro){if(d.status!=="progress")return;d.status="done";d.fin=0;sysMsg(d,"mDlOk");dlSend(d,"ok");const j=jobById(d.item);if(j&&j.rid)sb(`jobs?id=eq.${j.rid}`,{method:"PATCH",body:{status:"done"}}).catch(e=>console.warn("job done",e));dlDraw(d);return}
+  if(a==="dlno"&&!pro){if(!d.fin)return;d.fin=0;sysMsg(d,"mDlNo");dlSend(d,"no");dlDraw(d);toast(t("dlTell"));const x=$("chatTxt");if(x)x.focus();return}
+  return _da(id,a)}}
+/* a step from the other side; each side may send only its own steps */
+function dlGot(d,k){const n=(key)=>{if(sheetOpts.chat!==d.id)d.unread=(d.unread||0)+1;notify(key,{x:dealOther(d).name,y:dealTitle(d)},{chat:d.id})},app=d.kind==="app",cl=d.role==="client";
+  if(k==="cancel"){if((app?d.role==="company":cl)||!dlOn(d))return;dlCancel(d,false);n(app?"nDlCanA":"nDlCanJ");dlDraw(d);return}
+  if(app)return;
+  if(cl&&k==="start"&&d.status==="agreed"){d.status="progress";sysMsg(d,"mStarted");n("nDlStart")}
+  else if(cl&&k==="finish"&&["agreed","progress"].includes(d.status)&&!d.fin){d.status="progress";d.fin=now();sysMsg(d,"mDlFin");n("nDlFin")}
+  else if(!cl&&k==="ok"&&["agreed","progress"].includes(d.status)){d.status="done";d.fin=0;sysMsg(d,"mDlOk");n("nDlOk")}
+  else if(!cl&&k==="no"&&d.fin){d.fin=0;sysMsg(d,"mDlNo");n("nDlNo")}
+  else return;dlDraw(d)}
+{const _tm=theirMsg;theirMsg=function(d,text,...r){const m=d&&DL_RE.exec(String(text||""));if(m)return dlGot(d,m[1]);return _tm(d,text,...r)}}
+{const _s=dealStatusTxt;dealStatusTxt=function(d){return d.cancel?t("stCanceled"):d.kind==="job"&&d.status==="progress"&&d.fin?t(d.role==="client"?"dlStAsk":"dlStWait"):_s(d)}}
+{const _a=agendaItems;agendaItems=function(){return _a().filter(x=>!dlOrphan(x.d))}}
+{const _dc=drawChat;drawChat=function(id,...r){const x=_dc(id,...r);const d=st.deals.find(z=>z.id===id),sh=$("sheet"),box=$("chatBox");if(!d||!box)return x;
+  if(d.cancel){sh.querySelectorAll(".ivtop,.ogtop,.ivacts,.ogacts,.chatacts,.ivbtns,.ivst").forEach(e=>e.remove());return x}
+  const rm=a=>sh.querySelectorAll(`[data-act="${a}"]`).forEach(b=>{const w=b.parentElement;b.remove();if(w&&w.classList.contains("chatacts")&&!w.children.length)w.remove()});
+  if(d.kind==="job"&&d.live&&d.status==="progress"&&d.fin){
+    if(d.role==="pro"){rm("finish");box.insertAdjacentHTML("afterend",`<p class="dlwait" role="status">${t("dlWait")}</p>`)}
+    else{rm("confirm");box.insertAdjacentHTML("beforeend",`<div class="ivcard them dlask"><span class="ivw">${t("dlAsk")}</span><span class="ivl">${esc(t("dlAskD",{x:dealOther(d).name}))}</span><div class="ivbtns"><button class="primary sm" data-dl="confirm">${t("dlYes")}</button><button class="ghost sm" data-dl="dlno">${t("dlNot")}</button></div></div>`);
+      box.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>dealAct(id,b.dataset.dl))}}
+  if(dlOrphan(d)){sh.querySelectorAll(".ivacts,.ogacts").forEach(e=>e.remove());box.insertAdjacentHTML("afterend",`<div class="chatacts"><p class="hint" style="margin:0">${t("dlOffD")}</p><button class="ghost" id="dlOff">${t("dlOff")}</button></div>`);$("dlOff").onclick=()=>dlCancel(d,true)}
+  box.scrollTop=box.scrollHeight;return x}}
+/* rating opens only when the job is done */
+{const fix=(root,sel,role,get)=>{if(!root)return;root.querySelectorAll(sel).forEach(b=>{const id=get(b),d=st.deals.find(x=>x.kind==="job"&&x.item===id&&x.role===role&&x.live);if(!d)return;
+   if(["done","rated"].includes(d.status)){if(d.status==="done"){b.textContent=t(role==="pro"?"rateClient":"ratePro");b.onclick=()=>dealAct(d.id,"rate")}}else b.hidden=true})};
+ const _m=renderMine;renderMine=function(...r){const x=_m(...r);fix($("mine"),"[data-rate]","pro",b=>b.dataset.rate);return x};
+ const _p=renderPosts;renderPosts=function(...r){const x=_p(...r);fix($("posts"),"[data-rate]","client",b=>b.dataset.rate);return x}}
+/* removing a post with an agreed time: say what gets cancelled, then tell the other side */
+const dlLines=ds=>`<ul class="dlrm">${ds.map(d=>{const p=d.kind==="app"?d.iv&&d.iv.date?d.iv:d.offer:d.offer;return `<li>${esc(dealOther(d).name)}${p&&p.date?", "+esc(ivWhen(p)):""}</li>`}).join("")}</ul>`;
+const dlJobDeals=id=>st.deals.filter(d=>d.kind==="job"&&d.role==="client"&&d.item===id&&dlOn(d)),dlAdDeals=id=>st.deals.filter(d=>d.kind==="app"&&d.role==="company"&&d.item===id&&dlOn(d));
+window.addEventListener("click",e=>{const q=s=>e.target.closest&&e.target.closest(s);
+  const y=q("[data-cayes]");if(y){dlAdDeals(y.dataset.cayes).forEach(d=>dlCancel(d,true));return}
+  const b=q("#posts [data-del]");if(!b||DL.pass)return;const id=b.dataset.del,ds=dlJobDeals(id);if(!ds.length)return;e.stopImmediatePropagation();e.preventDefault();
+  sheetOpts={dlrm:1};$("sheet").innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button><h2 class="section-title" style="margin-top:4px">${t("dlRmT")}</h2><p style="margin:0">${t("dlRmJ")}</p>${dlLines(ds)}
+   <div class="two"><button class="ghost" id="dlN">${t("cancel")}</button><button class="primary" id="dlY">${t("dlRmYes")}</button></div>`;
+  $("cls").onclick=$("dlN").onclick=closeSheet;$("dlY").onclick=()=>{closeSheet();ds.forEach(d=>dlCancel(d,true));const n=[...document.querySelectorAll("#posts [data-del]")].find(z=>z.dataset.del===id);DL.pass=true;try{if(n)n.click()}finally{DL.pass=false}renderAgenda()};
+  openSheet(t("dlRmT"))},true);
+{const _rc=renderCoAds;renderCoAds=function(...r){const x=_rc(...r);document.querySelectorAll("#coads [data-cayes]").forEach(b=>{const ds=dlAdDeals(b.dataset.cayes);if(!ds.length)return;b.textContent=t("dlRmYes");b.closest(".two").insertAdjacentHTML("beforebegin",`<div class="dlwarn">${t("dlRmA")}${dlLines(ds)}</div>`)});return x}}
+/* steps that arrived while an older version was open */
+st.deals.forEach(d=>{const got=d.msgs.filter(m=>m.from==="them"&&DL_RE.test(m.text||""));if(got.length){d.msgs=d.msgs.filter(m=>!got.includes(m));got.forEach(m=>dlGot(d,DL_RE.exec(m.text)[1]))}});
+/* once: jobs started or finished before v191 are passed on to the client; the made-up thank-you and payment alerts go */
+if(!st.fix191){st.fix191=true;mdNotesGone(n=>n.k==="nPaid");st.deals.filter(d=>d.live&&d.rid&&d.kind==="job"&&d.role==="pro").forEach(d=>{
+    d.msgs=d.msgs.filter(m=>!(m.from==="them"&&[LANGS.sl.rThanksDone,LANGS.en.rThanksDone].includes(m.text)));
+    if(d.status==="done"){d.status="progress";d.fin=now();d.msgs=d.msgs.filter(m=>m.k!=="mDone");sysMsg(d,"mDlFin");dlSend(d,"finish")}else if(d.status==="progress")dlSend(d,"start")});
+  save();setTimeout(()=>{try{renderAll();updBell()}catch(_){}},0)}
 /* ================= v189: remove made-up offers that older versions left on this phone (deals without a real offer, and their alerts) ================= */
 if(!st.fix189){const bad=st.deals.filter(d=>d.kind==="job"&&d.role==="client"&&!d.live),ids=new Set(bad.map(d=>d.id));st.deals=st.deals.filter(d=>!ids.has(d.id));
   bad.forEach(d=>{if(!st.deals.some(x=>x.kind==="job"&&x.role==="client"&&x.item===d.item))delete st.chosen[d.item]});
