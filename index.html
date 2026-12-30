@@ -1195,10 +1195,8 @@ $("m-undo").onclick=()=>{if(!st.lastM)return toast(t("tNothing"));
   st.lastM=null;save();renderPros();renderPosts()};
 
 /* ================= MY POSTS ================= */
-function applicants(j){const ll=coords(j)||TOWNS[st.home];
-  return PEOPLE.filter(p=>p.role==="mojster"&&p.cats.includes(j.cat)&&TOWNS[p.loc])
-    .map(p=>({p,d:km(ll,TOWNS[p.loc]),inv:st.invited.includes(p.id)})).filter(a=>a.inv||a.d<=Math.max(st.radius,40))
-    .sort((a,b)=>b.inv-a.inv||a.d-b.d).slice(0,3)}
+/* v189: nobody is shown as interested unless they really sent an offer */
+function applicants(){return []}
 function renderPosts(){const mine=allJobs().filter(j=>j.client==="me"),inv=st.invited.map(id=>PMAP.get(id)).filter(p=>p&&p.id!=="me"); /* invited pros load from the server a moment after start */
   $("posts").innerHTML=`<h2 class="section-title">${t("myPosts")}</h2>
   ${inv.length?`<div class="h3" style="margin-top:0">${t("invitedPros")} <small>${inv.length}</small></div><div class="list" style="margin-bottom:6px">${inv.map(p=>{const rt=rating(p.id);
@@ -2276,10 +2274,7 @@ function simulateClient(id){const d0=st.deals.find(x=>x.id===id);if(!d0)return;c
     else{d.status="declined";theirMsg(d,t("rDecline"));notify("nDeclined",{x:dealOther(d).name},{chat:d.id})}
     renderMine();renderAgenda()})}
 function chooseProDeal(jobId,proId){const j=jobById(jobId);if(!j)return;let d=dealFor("job",jobId,proId);
-  if(!d){const price=Math.round((j.min+j.max)/2/5)*5,dt=dateOpts()[1+hashN(proId)%4][0];
-    d=newDeal({kind:"job",item:jobId,other:proId,role:"client",status:"agreed",offer:{price,date:dt,time:"10:00",note:""}});
-    sysMsg(d,"mAgreed",{p:money(price),d:fmtDay(dt),h:"10:00"});
-    later(1500,()=>theirMsg(st.deals.find(x=>x.id===d.id),t("rProThanks",{d:fmtDay(dt)})));notify("nMatch",{x:dealOther(d).name,y:L(j.title)},{chat:d.id})}
+  if(!d)return; /* v189: a deal starts only from a real offer */
   setTimeout(()=>openChat(d.id),50)}
 function showMatch(d){const o=dealOther(d);const el=document.createElement("div");el.className="matchov";el.setAttribute("role","dialog");el.setAttribute("aria-label",t("matchTitle"));
   el.innerHTML=`<div class="matchin"><div class="mlogo">${document.querySelector(".logo").outerHTML}</div><h2>${t("matchTitle")}</h2><p>${esc(t("matchText",{x:o.name,y:dealTitle(d)}))}</p>
@@ -2576,7 +2571,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="188";
+const APP_VER="189";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -2660,21 +2655,8 @@ DEMO_JOBS.forEach(j=>{if(["m2","m","m3","km"].includes(unitKey(j.unit))&&Number(
 const jobTs=j=>j.ts||(/^u\d+$/.test(j.id)?+j.id.slice(1):0);
 function priceTxt(o){if(!o)return "";if(o.ptype==="unit")return `${money(o.uprice)}/${uSh(o.unit)} · ${num(o.qty)} ${uSh(o.unit)} (${money(o.price)})`;if(o.ptype==="hour")return `${t("perHourShort",{p:money(o.rate)})} · ~${num(o.hours)} h (${money(o.price)})`;
   if(o.ptype==="inspect")return `${t("afterInspect")}${o.price?` · ${t("approx")} ${money(o.price)}`:""}`;return money(o.price)}
-/* offers on the user's own "collect offers" posts */
-const U_DEF={km:[.8,2.2],m2:[4,12],m:[8,25],m3:[25,60],kg:[1,3],t:[40,120]};
-function unitMid(j){const k=unitKey(j.unit),xs=DEMO_JOBS.filter(x=>x.cat===j.cat&&unitKey(x.unit)===k&&x.umin>0);if(xs.length)return xs.reduce((s,x)=>s+(x.umin+x.umax)/2,0)/xs.length;
-  if(j.umin>0)return (j.umin+j.umax)/2;const d=U_DEF[k];return d?(d[0]+d[1])/2:null}
-function quotesFor(j){const ll=coords(j)||TOWNS[st.home],est=catRange(j.cat)||[j.min||40,j.max||90],um=j.per&&canPer(j)?unitMid(j):null,mid=um?um*Number(j.qty):(est[0]+est[1])/2;
-  const pros=PEOPLE.filter(p=>p.role==="mojster"&&p.cats.includes(j.cat)&&TOWNS[p.loc]).map(p=>({p,d:km(ll,TOWNS[p.loc])})).filter(x=>x.d<=Math.max(st.radius,40)).sort((a,b)=>a.d-b.d).slice(0,5);
-  const ts=jobTs(j),age=ts?Date.now()-ts:1e9,shown=ts?Math.min(pros.length,age<6000?0:1+Math.floor((age-6000)/25000)):pros.length,dates=dateOpts();
-  return pros.slice(0,shown).map(({p,d},i)=>{const R=rng(hashN(j.id+"|"+p.id)),r=R(),pt=r<.6?"fixed":r<.85?"hour":"inspect";
-    const price=Math.max(15,Math.round(mid*(.72+R()*.6)/5)*5),rate=[20,22,25,28,30,35,40][Math.floor(R()*7)],hours=Math.max(1,Math.round(price/rate*2)/2);
-    const o={pro:p.id,d,ptype:pt,price:pt==="hour"?Math.round(rate*hours):price,rate,hours,date:dates[1+Math.floor(R()*5)][0],time:["08:00","09:00","10:00","14:00","16:00"][Math.floor(R()*5)]};
-    if(j.cat==="selitev"&&!(j.per&&canPer(j))&&R()<.45){o.ptype="unit";o.unit="km";o.qty=10+Math.floor(R()*50);o.uprice=r1(.8+R()*1.4);o.price=Math.round(o.uprice*o.qty)}
-    else if(canPer(j)&&(j.per?R()<.75:R()<.2)){o.ptype="unit";o.unit=unitKey(j.unit);o.qty=Number(j.qty);o.uprice=Math.max(.5,r1(price/o.qty));o.price=Math.round(o.uprice*o.qty)}
-    o.note=[ {sl:"Imam vse orodje s sabo, delo opravim v enem obisku.",en:"I bring all the tools and finish in one visit."},{sl:"Material lahko priskrbim po nabavni ceni.",en:"I can supply materials at cost."},
-      {sl:"Pred začetkom pridem na kratek ogled, brez stroškov.",en:"I'll pop by for a quick look first, free of charge."},{sl:"Garancija na opravljeno delo 12 mesecev.",en:"12-month guarantee on the work."},{sl:"",en:""}][Math.floor(R()*5)];
-    return o})}
+/* offers on the user's own posts: only real ones from the database, see LIVE.offers below (v189) */
+function quotesFor(){return []}
 let qSort={};
 /* --- post form: price mode --- */
 (function(){const f=$("f");if(!f)return;const row=$("f-min").closest(".two");if(!row)return;
@@ -2688,7 +2670,7 @@ let qSort={};
   const _as=applyStatic;applyStatic=function(){_as();upd()};upd();
   f.addEventListener("submit",()=>{if(!$("f-err").textContent)setTimeout(()=>{pm="quotes";upd()},0)})})();
 /* --- swipe card + offer sheet --- */
-{const _jc=jobCard;jobCard=function(j){const h=_jc(j);if(!j.quotes)return h;const n=j.client==="me"?quotesFor(j).length:j.live?0:hashN(j.id)%6;
+{const _jc=jobCard;jobCard=function(j){const h=_jc(j);if(!j.quotes)return h;const n=j.client==="me"?quotesFor(j).length:0;
   return h.replace(/<div class="price">[\s\S]*?<\/div>/,`<div class="price qprice">${t("collectingQ")} <small>· ${n?nOffersT(n):t("firstOffer")}</small></div>`)}}
 {const _oo=openOffer;openOffer=function(jobId){_oo(jobId);const j=jobById(jobId),S=$("sheet");if(!j||!sheetOpts||sheetOpts.offer!==jobId||!$("of-price"))return;
   if(j.quotes){const sm=S.querySelector(".offerjob small");if(sm)sm.textContent=`${pName(person(j.client))} · ${j.loc} · ${t("collectingQ")}`;const q=S.querySelector(".quick");if(q)q.remove();$("of-price").value=""}
@@ -2717,12 +2699,6 @@ let qSort={};
 {const _dc=drawChat;drawChat=function(id){_dc(id);const d=st.deals.find(x=>x.id===id);if(!d||!d.offer||!d.offer.ptype||d.offer.ptype==="fixed")return;
   const txt=d.offer.noPrice?t("afterInspect"):priceTxt(d.offer),S=$("sheet");S.querySelectorAll(".dealcard b").forEach(b=>{if(b.textContent===money(d.offer.price))b.textContent=txt});
   const sm=S.querySelector(".chathead small");if(sm)sm.textContent=sm.textContent.replace(money(d.offer.price),txt)}}
-/* client picks an offer: the deal takes that offer's price and terms */
-{const _cp=chooseProDeal;chooseProDeal=function(jobId,proId){const j=jobById(jobId);
-  if(j&&j.quotes&&!dealFor("job",jobId,proId)){const q=quotesFor(j).find(x=>x.pro===proId);
-    if(q){const d=newDeal({kind:"job",item:jobId,other:proId,role:"client",status:"agreed",offer:{ptype:q.ptype,price:q.price,rate:q.rate,hours:q.hours,uprice:q.uprice,qty:q.qty,unit:q.unit,date:q.date,time:q.time,note:L(q.note)}});
-      sysMsg(d,"mAgreed",{p:priceTxt(q),d:fmtDay(q.date),h:q.time});later(1500,()=>theirMsg(st.deals.find(x=>x.id===d.id),t("rProThanks",{d:fmtDay(q.date)})));notify("nMatch",{x:dealOther(d).name,y:L(j.title)},{chat:d.id})}}
-  _cp(jobId,proId)}}
 /* "My posts": offers list for posts that collect offers */
 {const _rp=renderPosts;renderPosts=function(){_rp();const P=$("posts");if(!P)return;
   P.querySelectorAll(".post").forEach(pc=>{const del=pc.querySelector("[data-del]");if(!del)return;const j=jobById(del.dataset.del);if(!j||!(j.quotes||j.rid))return;
@@ -2740,7 +2716,7 @@ let qSort={};
         ${q.price===minP||rt.avg===maxR&&rt.n?`<div class="qtags">${q.price===minP&&qs.length>1?`<span class="status ok">${t("cheapest")}</span>`:""}${rt.avg===maxR&&rt.n&&qs.length>1?`<span class="status">${t("topRated")} ★</span>`:""}</div>`:""}
         ${L(q.note)?`<p class="qnote">„${esc(L(q.note))}“</p>`:""}
         <button class="pick-btn" data-qpick="${j.id}" data-m="${p.id}">${t("pickOffer")} · ${esc(q.ptype==="unit"?money(q.uprice)+"/"+uSh(q.unit):q.ptype==="hour"?t("perHourShort",{p:money(q.rate)}):money(q.price))}</button></div>`).join("")}</div>`
-      :`<p class="hint">${t("noOffersYet")}</p>`}`)});
+      :`<p class="hint">${t(j.rid?"noOffersYet":"mpNoYet")}</p>`}`)});
   P.querySelectorAll("[data-qs]").forEach(b=>b.onclick=()=>{const [id,s]=b.dataset.qs.split("|");qSort[id]=s;renderPosts()});
   P.querySelectorAll(".qlist [data-person]").forEach(b=>b.onclick=()=>openProfile(b.dataset.person));
   P.querySelectorAll("[data-qpick]").forEach(b=>b.onclick=()=>{const id=b.dataset.qpick,m=b.dataset.m;st.chosen[id]=m;save();renderPosts();toast(t("tChosen",{x:person(m).name}));chooseProDeal(id,m)})}}
@@ -2944,12 +2920,18 @@ async function sbJobNoSize(j,ph){return sb("jobs",{method:"POST",prefer:"return=
       descr:typeof j.desc==="string"?j.desc.slice(0,1000):null,qty:Number(j.qty)||null,unit:j.unit||null,per:!!j.per,umin:j.umin||null,umax:j.umax||null,min:j.min||null,max:j.max||null,quotes:!!j.quotes,
       loc:j.loc||null,from_town:j.from||null,to_town:j.to||null,when_:j.when||null,photo:ph}})}
 const PJ=new Set(); /* being sent right now: never twice */
-async function pushJob(j){if(j.rid||j.example||!jaIsIn()||PJ.has(j.id))return;PJ.add(j.id);try{await pushJob1(j)}finally{PJ.delete(j.id)}}
-async function pushJob1(j){const ph=j.photo&&j.photo.length<400000?j.photo:null;
+/* v189: after a failed try wait 5 s, 10 s, 20 s … up to 5 min; "srv" = the database refused it, "net" = no connection */
+const PJF=new Map();
+async function pushJob(j,now){if(j.rid||j.example||!jaIsIn()||PJ.has(j.id))return;const f=PJF.get(j.id);if(f&&!now&&Date.now()<f.next)return;
+  PJ.add(j.id);try{await pushJob1(j)}finally{PJ.delete(j.id)}}
+async function pushJob1(j){const had=!!j.photo,ph=await phFit(j.photo).catch(()=>null);if(ph!==j.photo&&ph){j.photo=ph;save()}
+  const noPh=()=>{j.photo=null;toast(t("mpNoPh"))};
   try{const [row]=await sb("jobs",{method:"POST",prefer:"return=representation",body:{author_id:st.liveId,author_name:liveName(),cat:j.cat,cat_custom:j.catCustom||null,title:String(L(j.title)).slice(0,80),
       descr:typeof j.desc==="string"?j.desc.slice(0,1000):null,qty:Number(j.qty)||null,unit:j.unit||null,per:!!j.per,umin:j.umin||null,umax:j.umax||null,min:j.min||null,max:j.max||null,quotes:!!j.quotes,
       loc:j.loc||null,from_town:j.from||null,to_town:j.to||null,when_:j.when||null,photo:ph,size:j.size==="big"?"big":"small"}}).catch(e=>{if(/size/.test(String(e)))return sbJobNoSize(j,ph);throw e});
-    j.rid=row.id;save();renderPosts()}catch(e){console.warn("live push",e)}}
+    j.rid=row.id;PJF.delete(j.id);if(had&&!ph)noPh();save();renderPosts()}
+  catch(e){console.warn("live push",e);const n=((PJF.get(j.id)||{}).n||0)+1;PJF.set(j.id,{n,k:/^(Error: )?4(?!01|08|29)\d\d /.test(String(e))?"srv":"net",next:Date.now()+Math.min(3e5,5000*2**(n-1))});if(typeof mpDraw==="function")mpDraw()}}
+window.addEventListener("online",()=>{PJF.clear();liveTick()});
 {const f=$("f");if(f)f.addEventListener("submit",()=>setTimeout(()=>{const j=st.userJobs[0];if(j&&!j.rid&&Date.now()-(+String(j.id).slice(1)||0)<4000)pushJob(j)},60))}
 /* removing my post closes it for everyone */
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#posts [data-del]");if(!b)return;const j=st.userJobs.find(x=>x.id===b.dataset.del);
@@ -2978,7 +2960,7 @@ async function pullJobs(){const rows=await sb("jobs?status=eq.open&order=created
   return d}}
 {const _sc=simulateClient;simulateClient=function(id){const d=st.deals.find(x=>x.id===id);if(d&&d.live)return;_sc(id)}}
  
-{const _q=quotesFor;quotesFor=function(j){if(!j.rid)return _q(j);return (LIVE.offers[j.rid]||[]).map(o=>({pro:livePerson(o.pro_id,o.pro_name,"mojster"),d:0,ptype:o.ptype,price:Number(o.price)||0,
+{quotesFor=function(j){if(!j||!j.rid)return [];return (LIVE.offers[j.rid]||[]).map(o=>({pro:livePerson(o.pro_id,o.pro_name,"mojster"),d:0,ptype:o.ptype,price:Number(o.price)||0,
   uprice:o.uprice!=null?Number(o.uprice):undefined,qty:o.qty!=null?Number(o.qty):undefined,unit:o.unit||undefined,rate:o.rate!=null?Number(o.rate):undefined,hours:o.hours!=null?Number(o.hours):undefined,
   date:o.day||dateOpts()[1][0],time:o.at_time||"10:00",note:{sl:o.note||"",en:o.note||""},rid:o.id,live:true}))}}
 {const _cp=chooseProDeal;chooseProDeal=function(jobId,proId){const j=jobById(jobId);
@@ -4316,11 +4298,6 @@ document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest
   return _nf(k,p,l)}}
 
  
-{const _q=quotesFor;quotesFor=function(j){const real=_q(j);if(!j||!j.rid)return real;const fake=_q(Object.assign({},j,{rid:null}));return [...real,...fake]}}
-{const _cp=chooseProDeal;chooseProDeal=function(jobId,proId){const j=jobById(jobId);
-  if(j&&j.rid){const q=quotesFor(j).find(x=>x.pro===proId);if(q&&!q.live)sb(`jobs?id=eq.${j.rid}`,{method:"PATCH",body:{status:"assigned"}}).catch(e=>console.warn("assign",e))}
-  return _cp(jobId,proId)}}
-
 /* ================= BELL LIST: ONE RELIABLE TAP HANDLER; A JOB ALERT SWITCHES TO "DELA" AND OPENS THE FULL JOB CARD ================= */
 window.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("#sheet [data-n]");if(!b)return;e.stopImmediatePropagation();e.preventDefault();
   const n=st.notes.find(x=>x.id===b.dataset.n);if(!n){dgSend({what:"no-note",id:b.dataset.n,ids:st.notes.slice(0,5).map(x=>x.id)});return}
@@ -4423,8 +4400,11 @@ function dateEnhance(root){const s=root.querySelector("select#of-date");if(!s||s
 .jcphoto img{display:block;width:100%;max-height:320px;object-fit:cover}.jcphoto:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .phbig{position:fixed;inset:0;z-index:1300;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom));cursor:zoom-out}
 .phbig img{max-width:100%;max-height:100%;border-radius:10px}`;document.head.appendChild(css)}
-function phShrink(img){let best=null;for(const [m,q] of [[1000,.72],[900,.66],[800,.6],[640,.55],[520,.5]]){const c=document.createElement("canvas"),s=Math.min(1,m/Math.max(img.width,img.height));
-  c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);best=c.toDataURL("image/jpeg",q);if(best.length<=380000)break}return best}
+const PH_MAX=145000; /* jobs.photo takes at most 150000 characters */
+function phShrink(img){let best=null;for(const [m,q] of [[1000,.72],[1000,.6],[900,.55],[800,.5],[640,.5],[520,.45],[400,.4],[280,.35]]){const c=document.createElement("canvas"),s=Math.min(1,m/Math.max(img.width,img.height));
+  c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);best=c.toDataURL("image/jpeg",q);if(best.length<=PH_MAX)break}return best}
+/* a photo saved before v189 may be too big for the database: make it smaller; null when it can't be read */
+function phFit(d){if(!d||d.length<=PH_MAX)return Promise.resolve(d||null);return new Promise(res=>{const i=new Image();i.onload=()=>{let o=null;try{o=phShrink(i)}catch(_){}res(o&&o.length<=PH_MAX?o:null)};i.onerror=()=>res(null);i.src=d})}
 processFile=function(f){if(!f.type.startsWith("image/")){toast(t("tImg"));return}const r=new FileReader();
   r.onload=()=>{const img=new Image();img.onload=()=>setPhoto(phShrink(img));img.onerror=()=>toast(t("tImgErr"));img.src=r.result};r.readAsDataURL(f)};
 function phBig(src){const o=document.createElement("div");o.className="phbig";o.setAttribute("role","dialog");o.innerHTML=`<img src="${src}" alt="">`;o.onclick=()=>o.remove();document.body.appendChild(o)}
@@ -4690,9 +4670,6 @@ function plInvite(pid){const jobs=plMyJobs(),p=person(pid);
    <p class="hint" style="margin:0">${esc(p.name)}</p><div class="pljobs">${jobs.map(j=>`<button class="ghost" data-pj="${esc(j.id)}">${esc(L(j.title))} · ${esc(j.loc||"")}</button>`).join("")}</div>`;
   $("cls").onclick=closeSheet;$("sheet").querySelectorAll("[data-pj]").forEach(b=>b.onclick=()=>go(b.dataset.pj));openSheet(t("plPick"))}
  
-{const _q=quotesFor;quotesFor=function(j){const list=_q(j);const inv=(st.jinv&&st.jinv[j&&j.id])||[];if(!inv.length)return list;const est=catRange(j.cat)||[j.min||40,j.max||90],mid=(est[0]+est[1])/2,dates=dateOpts(),ll=coords(j)||TOWNS[st.home];
-  inv.forEach(x=>{if(Date.now()-x.ts<8000||list.some(q=>q.pro===x.pro))return;const p=person(x.pro);if(!p||p.live)return;const R=rng(hashN(j.id+"|inv|"+p.id));
-    list.push({pro:p.id,d:TOWNS[p.loc]?km(ll,TOWNS[p.loc]):0,ptype:"fixed",price:Math.max(15,Math.round(mid*(.8+R()*.45)/5)*5),rate:p.rate||25,hours:2,date:dates[1+Math.floor(R()*5)][0],time:["08:00","09:00","10:00","14:00"][Math.floor(R()*4)],note:{sl:"Hvala za povabilo! Z veseljem opravim to delo.",en:"Thanks for the invite! Happy to do this job."}})});return list}}
 renderPeople=function(){const el=$("people");if(!el)return;const V=$("v-people"),seg=V&&V.querySelector(".seg");if(seg)seg.hidden=true;const h=V&&V.querySelector(".section-title");if(h)h.textContent=t("plTitle");
   if(!$("plCtl"))el.insertAdjacentHTML("beforebegin",`<div id="plCtl"><input type="search" id="plQ" placeholder="${esc(t("plSearch"))}" aria-label="${esc(t("plSearch"))}">
    <div class="two"><select id="plCat" aria-label="${esc(t("plAllCats"))}"><option value="">${t("plAllCats")}</option>${[...(PK_RANK.cats||[]),...Object.keys(CATS)].filter((k,i,a)=>CATS[k]&&a.indexOf(k)===i&&k!=="drugo").map(k=>`<option value="${k}">${esc(catName(k))}</option>`).join("")}</select>
@@ -8460,8 +8437,8 @@ function flDraw(){const c=document.querySelector("#jaGate .jcta"),d=FL.d;if(!c||
 if($("jaGate")&&!inStore)fetch(`${SB_URL}/rest/v1/rpc/jn_free_left`,{method:"POST",headers:{apikey:SB_KEY,"Content-Type":"application/json"},body:"{}"}).then(r=>r.ok?r.json():null).then(d=>{if(d&&d.n1){FL.d=d;flDraw()}}).catch(()=>{});
 /* ================= v188: AFTER POSTING, SHOW WHERE THE JOB IS – "Moja" opens at the client's own post with a clear message =================
    "Dela" lists only other people's jobs, so it says where one's own posts are. */
-Object.assign(LANGS.sl,{mpSend:"Objavljam delo …",mpOk:"✅ Tvoje delo je objavljeno",mpOkD:"Tukaj se pokažejo ponudbe mojstrov. Najdeš jih kadar koli v zavihku Moja.",mpWait:"⏳ Delo še ni objavljeno",mpWaitD:"Shranjeno je na tej napravi. Poslali ga bomo sami, ko bo povezava.",mpOwn:"📝 Tvoja objavljena dela so v zavihku Moja",mpOpen:"Odpri"});
-Object.assign(LANGS.en,{mpSend:"Posting your job …",mpOk:"✅ Your job is posted",mpOkD:"Offers from pros show up here. You can always find them in the Mine tab.",mpWait:"⏳ Your job isn't posted yet",mpWaitD:"It's saved on this device. We'll send it as soon as you're online.",mpOwn:"📝 Your posted jobs are in the Mine tab",mpOpen:"Open"});
+Object.assign(LANGS.sl,{mpSend:"Objavljam delo …",mpOk:"✅ Tvoje delo je objavljeno",mpOkD:"Tukaj se pokažejo ponudbe mojstrov. Najdeš jih kadar koli v zavihku Moja.",mpWait:"⏳ Delo še ni objavljeno",mpWaitD:"Shranjeno je na tej napravi. Poslali ga bomo sami, ko bo povezava.",mpErr:"⚠️ Delo še ni objavljeno",mpErrD:"Pri objavi je prišlo do napake na naši strani, tvoja povezava je v redu. Delo je shranjeno na tej napravi in poskusili bomo znova.",mpTry:"Poskusi zdaj",mpNoPh:"Delo je objavljeno, a brez slike, ker je ni bilo mogoče prebrati.",mpNoYet:"Ponudbe se pokažejo tukaj, ko bo delo objavljeno.",mpOwn:"📝 Tvoja objavljena dela so v zavihku Moja",mpOpen:"Odpri"});
+Object.assign(LANGS.en,{mpSend:"Posting your job …",mpOk:"✅ Your job is posted",mpOkD:"Offers from pros show up here. You can always find them in the Mine tab.",mpWait:"⏳ Your job isn't posted yet",mpWaitD:"It's saved on this device. We'll send it as soon as you're online.",mpErr:"⚠️ Your job isn't posted yet",mpErrD:"Something went wrong on our side, your connection is fine. The job is saved on this device and we'll try again.",mpTry:"Try now",mpNoPh:"Your job is posted, but without the photo, because it couldn't be read.",mpNoYet:"Offers show up here once your job is posted.",mpOwn:"📝 Your posted jobs are in the Mine tab",mpOpen:"Open"});
 {const css=document.createElement("style");css.textContent=`#mpMsg{margin:0 0 14px;padding:14px 16px;border-radius:18px;background:color-mix(in srgb,#16B07A 14%,var(--surface));border:1.5px solid #16B07A;scroll-margin-top:8px}#mpMsg.wait{background:var(--surface);border-color:var(--line)}
 #mpMsg b{display:block;font-size:17px}#mpMsg p{margin:3px 0 0;font-size:14px;line-height:1.4}#mpMsg p:empty{display:none}#posts .post.mpnew{outline:2px solid #16B07A;outline-offset:4px;border-radius:14px}
 #mpOwn{flex:none;display:flex;align-items:center;gap:10px;width:100%;margin:0 0 8px;padding:10px 14px;border:0;border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;font-weight:600;text-align:left;cursor:pointer}#mpOwn[hidden]{display:none}#mpOwn span{flex:1}#mpOwn b{color:var(--accent)}`;document.head.appendChild(css)}
@@ -8470,7 +8447,8 @@ const mpMine=()=>st.userJobs.filter(j=>!j.example);
 function mpGo(el){setTimeout(()=>{if(el&&el.isConnected)el.scrollIntoView({block:"start",behavior:"smooth"})},80)}
 function mpDraw(){let m=$("mpMsg");const j=MP.id&&st.userJobs.find(x=>x.id===MP.id),po=$("poFold");if(!j||!po){if(m)m.remove();return}
   if(!m){m=document.createElement("div");m.id="mpMsg";m.setAttribute("role","status");po.querySelector(".mfin").prepend(m)}
-  const k=j.rid?"mpOk":Date.now()-MP.at<8000?"mpSend":"mpWait";if(m.dataset.k!==k){m.dataset.k=k;m.className=k==="mpOk"?"":"wait";m.innerHTML=`<b>${t(k)}</b><p>${k==="mpSend"?"":t(k+"D")}</p>`}
+  const f=PJF.get(j.id),k=j.rid?"mpOk":f&&!PJ.has(j.id)?(f.k==="srv"?"mpErr":"mpWait"):Date.now()-MP.at<8000?"mpSend":f&&f.k==="srv"?"mpErr":"mpWait";if(m.dataset.k!==k){m.dataset.k=k;m.className=k==="mpOk"?"":"wait";m.innerHTML=`<b>${t(k)}</b><p>${k==="mpSend"?"":t(k+"D")}</p>${k==="mpErr"||k==="mpWait"?`<button type="button" class="ghost sm" style="margin:10px 0 0">${t("mpTry")}</button>`:""}`;
+    const b=m.querySelector("button");if(b)b.onclick=()=>{MP.at=Date.now();pushJob(j,true);mpDraw()}}
   const d=$("posts").querySelector(`[data-del="${j.id}"]`),c=d&&d.closest(".post");if(c)c.classList.add("mpnew")}
 function mpShow(id){show("mine");MP.id=id;MP.at=Date.now();renderPosts();if($("poFold"))$("poFold").open=true;mpDraw();mpGo($("poFold"));
   const tick=()=>{if(MP.id!==id)return;mpDraw();const j=st.userJobs.find(x=>x.id===id);if(j&&!j.rid){if(Date.now()-MP.at>3000)pushJob(j);setTimeout(tick,500)}};setTimeout(tick,300)}
@@ -8525,6 +8503,11 @@ async function gdAsk(){const d=gdGet();if(!d)return;await Promise.race([oaLoad()
       setTimeout(()=>{setMode("mojster");mpShow(j.id)},0)}
     else if(at&&now-at<36e5&&!st.locked)setTimeout(()=>{setMode("mojster");show("post")},0)}
   else if(at===now||OA_RET&&gdGet())gdOpen()}
+/* ================= v189: remove made-up offers that older versions left on this phone (deals without a real offer, and their alerts) ================= */
+if(!st.fix189){const bad=st.deals.filter(d=>d.kind==="job"&&d.role==="client"&&!d.live),ids=new Set(bad.map(d=>d.id));st.deals=st.deals.filter(d=>!ids.has(d.id));
+  bad.forEach(d=>{if(!st.deals.some(x=>x.kind==="job"&&x.role==="client"&&x.item===d.item))delete st.chosen[d.item]});
+  mdNotesGone(n=>n.k==="nNewOffer"||n.link&&ids.has(n.link.chat));st.userJobs.forEach(j=>{delete j.seenQ});
+  st.fix189=true;save();setTimeout(()=>{try{renderAll();updBell()}catch(_){}},0)}
 </script>
 </body>
 </html>
