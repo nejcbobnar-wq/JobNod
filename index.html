@@ -284,7 +284,7 @@ input[type=range]{padding:0;height:28px;background:none;border:0;accent-color:va
 .camhint strong{font-size:14.5px}.camhint p{margin:0;color:var(--muted)}
 .camhint .x{align-self:flex-start;background:none;border:0;color:var(--accent);font:700 13px var(--font);padding:2px 0;cursor:pointer}
 .upload.drag{border-color:var(--accent);background:var(--soft)}
-.seg.mode button{min-width:0}.seg.mode button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg.mode button{min-width:0;flex:1 1 auto;padding-inline:6px}.seg.mode button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 @media (max-width:430px){.seg.mode svg{display:none}.seg.mode button{font-size:12.5px;padding:9px 4px}}
 .demo-note{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--muted);margin-bottom:8px;flex:none}
 .demo-note>span{min-width:0;line-height:1.35}
@@ -2569,7 +2569,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="200";
+const APP_VER="201";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -7414,7 +7414,8 @@ cpkEnhance($("f-cat"),()=>t("fCat"));
 {const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{const P=$("profile");if(P){
   const act=P.querySelector('select[data-k="co.act"]');if(act)cpkEnhance(act,t("fCoAct"));
   const cb=P.querySelector('input[data-arr="cats"]'),fs=cb&&cb.closest("fieldset"),list=fs&&fs.querySelector(".pklist");
-  if(list&&!list.dataset.grouped){list.dataset.grouped="1";const labs=[...list.querySelectorAll("label.benchip")],byG={};
+  if(list&&!list.dataset.grouped){list.dataset.grouped="1";list.querySelectorAll(".pkgrp").forEach(h=>h.remove()); /* plain headings of the general picker; the groups below are buttons */
+    const labs=[...list.querySelectorAll("label.benchip")],byG={};
     labs.forEach(l=>{const v=l.querySelector("input").value,[g]=cpkGroupOf(v);l.dataset.kw=cpkNorm(l.textContent+" "+(CPK_KEYS[v]||""));l.dataset.g=g;(byG[g]=byG[g]||[]).push(l)});
     const heads=[];[...CPK_GROUPS.map(g=>[g[0],g[1]+" "+L(g[2])]),["zz","✏️ "+t("cpkOther")]].forEach(([g,h])=>{const ls=byG[g];if(!ls||!ls.length)return;
       const d=document.createElement("button");d.type="button";d.className="cgh tg";d.dataset.g=g;d.innerHTML=`<span>${esc(h)}</span><small></small>`;list.appendChild(d);heads.push(d);
