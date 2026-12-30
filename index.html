@@ -2569,7 +2569,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="198";
+const APP_VER="199";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -8670,6 +8670,9 @@ CH_KEYS.add("nVz");
    if(s&&st.chosen[id]&&st.deals.some(d=>d.kind==="job"&&d.role==="client"&&d.item===id&&d.other===st.chosen[id]&&["done","rated"].includes(d.status)))s.textContent="✓ "+t("pjDone")});return x}}
 /* v194: also between an employer and an invited candidate; there each side sends its card only with its own tap */
 const vzOn=d=>!!d&&d.live&&!!d.rid&&!d.cancel&&(d.kind==="app"?["interview","ivok"]:["agreed","progress","done","rated"]).includes(d.status);
+/* a chat ended after the interview keeps the cards (they may be hiring); ended before it, or withdrawn, hides them. Chats ended before v199 have no mark, so it is worked out */
+const vzKept=d=>{if(!d||!d.live||!d.rid||d.kind!=="app"||!d.ended)return false;if(d.endHeld!==undefined)return d.endHeld;if(d.held)return true;
+  const e=(d.msgs||[]).find(m=>m.k==="mEndMe"||m.k==="mEndThem");return !!(e&&d.offer&&d.offer.date&&!(d.msgs||[]).some(m=>m.k==="mDlCanA")&&e.ts-ivAt(d.offer)>=3600e3)};
 const vzOpen=d=>vzOn(d)&&["agreed","progress","interview","ivok"].includes(d.status);
 const vzTel=v=>{const x=String(v||"").trim();return isPhone(x)&&x.replace(/\D/g,"").length>=6?x:""};
 const vzHref=v=>v.replace(/(?!^\+)\D/g,"");
@@ -8693,7 +8696,7 @@ function vzAsk(d){const cl=d.role==="client",ap=d.kind==="app",m=d.myVz||{},pr=s
 /* the pro's saved number goes to the client once the offer is picked (as the privacy page says) */
 function vzAuto(){if(!jaIsIn())return;const p=vzTel((st.profile||{}).phone);if(p)st.deals.filter(d=>d.role==="pro"&&vzOpen(d)&&!d.myVz).forEach(d=>vzSend(d,p))}
 setTimeout(vzAuto,5000);setInterval(vzAuto,5000);
-{const _dc=drawChat;drawChat=function(id,...r){const x=_dc(id,...r);const d=st.deals.find(z=>z.id===id),box=$("chatBox");if(!vzOn(d)||!box)return x;const pro=d.role==="pro",ap=d.kind==="app",at=ap&&d.role==="seeker"&&d.iv&&d.iv.mode==="place"&&d.iv.state==="ok"?String(d.iv.place||""):"",o=dealOther(d),v=d.vz;let h="";
+{const _dc=drawChat;drawChat=function(id,...r){const x=_dc(id,...r);const d=st.deals.find(z=>z.id===id),box=$("chatBox");if(!vzOn(d)&&!vzKept(d)||!box)return x;const pro=d.role==="pro",ap=d.kind==="app",at=ap&&d.role==="seeker"&&d.iv&&d.iv.mode==="place"&&d.iv.state==="ok"?String(d.iv.place||""):"",o=dealOther(d),v=d.vz;let h="";
   if(v){const tel=esc(vzHref(v.p)),fld=(v.c||[]).map(catName).join(", "),k=(a,b)=>`<div class="vzk"><span>${t(a)}</span><b>${esc(b)}</b></div>`;
     h=`<div class="vz" id="vzCard"><small>${t(ap?(d.role==="company"?"vzCa":"vzCo"):pro?"vzC":"vzP")}</small><b style="font-size:16px">${esc(o.name)}</b>${fld?k("vzField",fld):""}${v.n?k("vzPers",v.n):""}${k("vzPhone",v.p)}${v.a?k("vzAddr",v.a):""}${at?k("vzPlace",at):v.t?k("vzTown",v.t):""}
      <div class="vzb"><a class="on" href="tel:${tel}">📞 ${t("vzCall")}</a><a href="sms:${tel}">💬 ${t("vzSms")}</a>${v.a||at?`<a href="https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(v.a||at)}" target="_blank" rel="noopener noreferrer">📍 ${t("vzMap")}</a>`:""}</div><small style="font-weight:500">${t("vzOnly")}</small></div>`}
@@ -8746,7 +8749,7 @@ function enKey(p){return p.date+"T"+p.time}
 function enPh(d){const p=enP(d);if(!p){const q=d.kind==="app"&&(d.iv&&d.iv.date?d.iv:d.offer);return q&&q.date&&ivAt(q)>now()?"before":""}
   if(d.held===enKey(p))return "after";const l=now()-ivAt(p);return l<0?"before":l<3600e3?"now":"after"}
 function enHeld(d,mine){const p=enP(d);if(!p||d.held===enKey(p))return;d.held=enKey(p);d.reminder=false;sysMsg(d,"mHeld");if(mine)dlSend(d,"held");dlDraw(d)}
-function dlEnd(d,mine){const ttl=dealTitle(d),iv=enPh(d)==="before";if(ttl!=="—")d.ttl=ttl;d.status="declined";d.cancel=d.ended=true;d.reminder=false;d.iv={state:"none"};
+function dlEnd(d,mine){const ttl=dealTitle(d),iv=enPh(d)==="before";if(ttl!=="—")d.ttl=ttl;d.endHeld=enPh(d)==="after";d.status="declined";d.cancel=d.ended=true;d.reminder=false;d.iv={state:"none"};
   sysMsg(d,mine?"mEndMe":"mEndThem",{x:dealOther(d).name});if(iv)sysMsg(d,"mDlCanA");if(mine)dlSend(d,"end");dlDraw(d)}
 function enAsk(d){const q=d.iv&&d.iv.date?d.iv:d.offer;sheetOpts={end:1};$("sheet").innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button><h2 class="section-title" style="margin-top:4px">${t("enT")}</h2>
    ${enPh(d)==="before"?`<p style="margin:0 0 10px"><b>${esc(t("enOff",{x:q.date===ivIso(new Date())?t("enToday",{h:q.time}):ivWhen(q)}))}</b></p>`:""}<p style="margin:0 0 14px">${esc(t("enD",{x:dealOther(d).name}))}</p><div class="two"><button class="ghost" id="dlN">${t("no")}</button><button class="primary" id="dlY">${t("enYes")}</button></div>`;
