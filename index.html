@@ -2798,7 +2798,7 @@ Object.assign(LANGS.en,{roleProD:"I do jobs as a company or sole trader and take
  needSeeker:"To look for a job, fill in your skills and experience. A CV is optional but recommended.",needNone:"First pick what you want to do here. We'll show you which details we need for that."});
 {const _v=prValidate;prValidate=function(p){const e=_v(p),r=p.roles||[],req=k=>{if(!String(p[k]||"").trim())e[k]=t("eReq")};
   if(!r.length&&!p.hasCo)e.roles=t("eRoles"); /* »Zaposlujem« is stored as hasCo, not in roles */
-  if(r.length){req("street");req("houseNo");req("postCode");req("postCity");if(!e.postCode&&!/^[A-Za-z0-9 -]{3,10}$/.test(String(p.postCode).trim()))e.postCode=t("ePost")}
+  if(r.length&&!p.hasCo){req("street");req("houseNo");req("postCode");req("postCity");if(!e.postCode&&!/^[A-Za-z0-9 -]{3,10}$/.test(String(p.postCode).trim()))e.postCode=t("ePost")}
   if(r.includes("client")){req("phone")}
   if(p.hasCo){const c=p.co||{};["street","houseNo","postCode","postCity","town"].forEach(k=>{if(!String(c[k]||"").trim())e["co."+k]=t("eReq")});
     if(!e["co.postCode"]&&!/^[A-Za-z0-9 -]{3,10}$/.test(String(c.postCode).trim()))e["co.postCode"]=t("ePost");delete e["co.addr"]}
@@ -7632,9 +7632,22 @@ function rtOpenMp(){setTimeout(()=>{const c=$("profile")&&$("profile").querySele
   try{scrollToEl(c,"start")}catch(_){c.scrollIntoView({block:"start"})};c.classList.add("flash");setTimeout(()=>c.classList.remove("flash"),1400)},220)}
 function coHires(p){return !!p.hasCo&&(!!p.emp||!!(st.myAds&&st.myAds.length)||!(p.roles||[]).includes("pro"))}
 const rtEmpOn=()=>coHires(pd);
-/* the main activity matters only for companies that hire; pros choose their kinds of work */
-function coActShow(){const P=$("profile"),a=P&&P.querySelector('[data-k="co.act"]'),l=a&&a.closest("label");if(!l)return;const on=rtEmpOn();l.hidden=!on;l.style.display=on?"":"none";
-  const o=$("coActOw");if(o)o.hidden=!on||a.value!=="other"}
+/* one company, entered once: what follows from the company name or from the tiles at the top is not asked again (stored values stay) */
+const coFormOf=n=>{const m=" "+String(n||"").toLowerCase().replace(/\s+/g," ")+" ";for(const [f,re] of [["s.p.",/[ ,]s\. ?p\.?[ ,]/],["d.o.o.",/[ ,]d\. ?o\. ?o\.?[ ,]/],["d.d.",/[ ,]d\. ?d\.?[ ,]/],["k.d.",/[ ,]k\. ?d\.?[ ,]/],["d.n.o.",/[ ,]d\. ?n\. ?o\.?[ ,]/]])if(re.test(m))return f;return ""};
+function coSync(){const P=$("profile");if(!P)return;const vis=(el,on)=>{if(el){el.hidden=!on;el.style.display=on?"":"none"}},lab=k=>{const e=P.querySelector(`[data-k="${k}"]`);return e&&e.closest("label")},c=pd.co;
+  /* main activity: only for companies that hire; pros choose their kinds of work */
+  const on=rtEmpOn(),a=P.querySelector('[data-k="co.act"]'),o=$("coActOw");vis(lab("co.act"),on);if(o&&a)o.hidden=!on||a.value!=="other";
+  /* »Imam podjetje« is already said by »Sem mojster« / »Zaposlujem« */
+  const hc=P.querySelector('[data-tog="hasCo"]');if(hc){vis(hc.closest("label"),!pd.hasCo);P.querySelectorAll(".cocard .rolenote").forEach(n=>vis(n,false))}
+  /* legal form: from the register or from the name; asked only when neither says it */
+  const f=coFormOf(c.name);if(f&&c.src!=="reg"&&c.form!==f){c.form=f;const s=P.querySelector('[data-k="co.form"]');if(s)s.value=f}
+  vis(lab("co.form"),!!c.name&&c.src!=="reg"&&!f);
+  /* the company's address is enough */
+  P.querySelectorAll(".addr2,.addr3").forEach(e=>vis(e,!pd.hasCo))}
+document.addEventListener("input",e=>{if(e.target&&e.target.id==="p-co.name"){pd.co.src="";coSync()}});
+/* the town is typed once: the first one chosen also fills the other */
+document.addEventListener("change",e=>{const k=e.target&&e.target.dataset&&e.target.dataset.k;if(e.target.dataset&&e.target.dataset.tog==="hasCo"){setTimeout(()=>{coSync();const x=$("rtEmp");if(x)x.checked=rtEmpOn()},0);return}
+  if((k==="town"||k==="co.town")&&pd.hasCo&&e.target.value){const o=$(k==="town"?"p-co.town":"p-town");if(o&&!o.value){o.value=e.target.value;o.dispatchEvent(new Event("change",{bubbles:true}))}}})
 function rtTiles(){const R=$("p-roles");if(!R)return;const g=R.querySelector(".roles");if(!g)return;
   const pi=g.querySelector('input[value="pro"]');if(pi){const l=pi.closest("label");const b=l.querySelector("b"),sm=l.querySelector("small");if(b)b.textContent=t("rtPro");if(sm)sm.textContent=t("rtProD")}
   if(!$("rtEmp")){g.insertAdjacentHTML("beforeend",`<label class="rolebox"><input type="checkbox" id="rtEmp"${rtEmpOn()?" checked":""}><span><b>${esc(t("rtEmp"))}</b><small>${esc(t("rtEmpD"))}</small></span></label>`);
@@ -7642,9 +7655,9 @@ function rtTiles(){const R=$("p-roles");if(!R)return;const g=R.querySelector(".r
       const hc=$("profile").querySelector('[data-tog="hasCo"]');
       if(on){if(hc&&!hc.checked){hc.checked=true;hc.dispatchEvent(new Event("change",{bubbles:true}))}pd.hasCo=true;rtOpenMp()}
       else if(!(pd.roles||[]).includes("pro")&&!(st.myAds&&st.myAds.length)&&hc&&hc.checked&&!hc.disabled){hc.checked=false;hc.dispatchEvent(new Event("change",{bubbles:true}))}
-      setTimeout(()=>{const x=$("rtEmp");if(x)x.checked=rtEmpOn();coActShow()},300)})}
+      setTimeout(()=>{const x=$("rtEmp");if(x)x.checked=rtEmpOn();coSync()},300)})}
   else $("rtEmp").checked=rtEmpOn();
-  coActShow()}
+  coSync()}
 {const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{rtTiles()}catch(e){console.warn("rt",e)}return x}}
 document.addEventListener("change",e=>{const cb=e.target;if(cb.matches&&cb.matches('#p-roles input[data-arr="roles"][value="pro"]')&&cb.checked)rtOpenMp()});
 /* v200: »Zaposlujem« can't go off while an own ad is open; the tile now says so and leads to the ads, instead of jumping back without a word */
@@ -8311,7 +8324,7 @@ function fsPick(r){const co=pd.co;co.name=String(r.kratko||r.naziv||"").slice(0,
   co.addr=[r.naslov,r.posta].filter(Boolean).join(", ");
   const m=String(r.naslov||"").match(/^(.*?)\s+(\d+\s*[a-zA-Z]?(?:\/\d+)?)$/);co.street=m?m[1]:String(r.naslov||"");co.houseNo=m?m[2].replace(/\s/g,""):"";
   const pm=String(r.posta||"").match(/^(\d{4})\s*(.*)$/);co.postCode=pm?pm[1]:"";co.postCity=pm?pm[2]:"";
-  const tw=fsTown(r.posta);if(tw)co.town=tw;const a=fsAct(r.skd);if(a&&!co.act)co.act=a;
+  const tw=fsTown(r.posta);if(tw){co.town=tw;if(!pd.town){pd.town=tw;delete pdErrs.town}}co.src="reg";const a=fsAct(r.skd);if(a&&!co.act)co.act=a;
   ["co.name","co.tax","co.reg","co.addr","co.street","co.houseNo","co.postCode","co.postCity","co.town"].forEach(k=>delete pdErrs[k]);FS.picked=co.name;FS.q="";pdDirty=true;
   const y=window.scrollY;renderProfile();window.scrollTo(0,y);try{markDirty()}catch(_){}toast(t("fsDone"))}
 function fsShow(box,html){box.innerHTML=html;box.hidden=!html}
