@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="sl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Izbris računa JobNod</title>
+<meta name="description" content="Kako izbrišeš svoj račun JobNod in vse podatke: v aplikaciji ali po e-pošti.">
+<link rel="canonical" href="https://jobnodapp.com/izbris-racuna.html">
+<link rel="alternate" hreflang="sl" href="https://jobnodapp.com/izbris-racuna.html">
+<link rel="alternate" hreflang="en" href="https://jobnodapp.com/delete-account.html">
+<meta name="theme-color" content="#FF5E3A">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+<style>
+:root{--bg:#F4F2F7;--surface:#fff;--soft:#ECE9F1;--ink:#16141C;--muted:#6B6675;--line:#E2DEE8;--accent:#FF5E3A;--grad:linear-gradient(135deg,#FF9A3C,#FF5E3A 55%,#E8335A);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0F0E13;--surface:#1B1A21;--soft:#24222B;--ink:#F3F1F7;--muted:#A29DAC;--line:#2E2C36;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0F0E13;--surface:#1B1A21;--soft:#24222B;--ink:#F3F1F7;--muted:#A29DAC;--line:#2E2C36;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+.wrap{max-width:820px;margin:0 auto;padding-block:0;padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px))}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-block:12px}
+.hr{display:flex;align-items:center;gap:8px}
+.lsw{display:flex;background:var(--soft);border-radius:999px;padding:3px}
+.lsw a{padding:8px 12px;border-radius:999px;font-weight:800;font-size:14px;color:var(--muted);text-decoration:none;line-height:1}
+.lsw a[aria-current="page"]{background:var(--surface);color:var(--ink);box-shadow:0 2px 8px -3px rgba(40,20,60,.35)}
+header .btn{padding:10px 16px}
+@media (max-width:380px){header .btn{display:none}.logo{font-size:20px}}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;color:var(--ink);text-decoration:none;letter-spacing:-.02em}
+.logo img{width:36px;height:36px;border-radius:10px}.logo em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 20px;border-radius:999px;font-weight:800;text-decoration:none;font-size:15px}
+.btn.p{background:var(--grad);color:#fff;box-shadow:0 8px 22px -8px rgba(255,94,58,.6)}.btn.g{background:var(--soft);color:var(--ink)}
+.hero{padding-block:44px 18px}
+.chip{display:inline-block;padding:5px 12px;border-radius:999px;background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent);font-weight:800;font-size:13px}
+h1{font-size:clamp(32px,7vw,52px);line-height:1.05;letter-spacing:-.03em;margin:14px 0 14px;text-wrap:balance}
+h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:19px;color:var(--muted);max-width:62ch;margin:0 0 22px}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+h2{font-size:clamp(24px,5vw,32px);letter-spacing:-.02em;margin:46px 0 14px;text-wrap:balance}
+h3{font-size:19px;margin:0 0 6px}
+p{margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:20px;min-width:0}
+.card .ic{width:44px;height:44px;border-radius:13px;background:var(--grad);display:grid;place-items:center;color:#fff;font-size:22px;margin-bottom:10px}
+.card ul{margin:8px 0 0;padding-left:20px}.card li{margin:4px 0}
+ol.steps{list-style:none;padding:0;margin:0;display:grid;gap:12px;counter-reset:s}
+ol.steps li{display:flex;gap:14px;align-items:flex-start;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
+ol.steps li:before{counter-increment:s;content:counter(s);flex:none;width:32px;height:32px;border-radius:50%;background:var(--grad);color:#fff;font-weight:800;display:grid;place-items:center}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:18px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:15px;table-layout:fixed}th:first-child,td:first-child{width:46%}td{overflow-wrap:anywhere}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+tr:last-child td{border-bottom:0}
+td.y{font-weight:700}
+.note{background:var(--soft);border-radius:16px;padding:14px 16px;color:var(--muted);font-size:15px}
+details{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:0 18px;margin:0 0 10px}
+summary{cursor:pointer;font-weight:800;padding:16px 0;list-style:none}summary::-webkit-details-marker{display:none}
+summary:after{content:"+";float:right;color:var(--accent);font-size:20px;line-height:1}details[open] summary:after{content:"–"}
+details p{color:var(--muted)}
+.en{color:var(--muted);font-size:15px}
+footer{margin-top:50px;border-top:1px solid var(--line);padding-block:24px 40px;color:var(--muted);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 18px;justify-content:space-between}
+a{color:var(--accent)}
+.legal .lead{margin-top:0}.legal ol.steps b{white-space:nowrap}.legal h2{font-size:21px;margin:34px 0 8px}.legal ul{padding-left:22px;margin:0 0 12px}.legal li{margin:5px 0}.meta{color:var(--muted);font-size:15px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><a class="logo" href="./"><img src="icon-192.png" alt="" width="36" height="36"><span>Job<em>Nod</em></span></a><div class="hr"><nav class="lsw" aria-label="Jezik / Language"><a href="izbris-racuna.html" aria-current="page" hreflang="sl" lang="sl">SL</a><a href="delete-account.html" hreflang="en" lang="en">EN</a></nav><a class="btn p" href="./">Odpri</a></div></div></header>
+<main class="wrap legal">
+<h1 style="font-size:clamp(28px,6vw,40px);margin-top:34px">Izbris računa JobNod</h1>
+<p class="lead">Svoj račun v aplikaciji JobNod in podatke v njem lahko izbrišeš kadar koli in brezplačno. Aplikacijo upravlja Nejc Bobnar s.p.</p>
+<h2 id="aplikacija">V aplikaciji (takoj)</h2>
+<ol class="steps"><li><span>Odpri <a href="./">JobNod</a>, se prijavi in tapni ikono osebe zgoraj desno (<b>Profil</b>).</span></li><li><span>Pomakni se navzdol in odpri <b>Nastavitve</b>.</span></li><li><span>Pri <b>Izbriši moj račun</b> tapni <b>Izbriši račun in podatke</b>.</span></li><li><span>Potrdi z <b>Da, izbriši</b>. Račun je izbrisan takoj, aplikacija pa te odjavi.</span></li></ol>
+<h2 id="eposta">Brez aplikacije, po e-pošti</h2>
+<p>Piši na <a href="mailto:info@jobnodapp.com?subject=Izbris%20ra%C4%8Duna%20JobNod">info@jobnodapp.com</a> z zadevo »Izbris računa JobNod«. Piši z e-naslova, s katerim se prijavljaš, da vemo, da je račun res tvoj. Račun izbrišemo in ti to potrdimo najkasneje v enem mesecu.</p>
+<p>Enako nam lahko pišeš, če želiš izbrisati samo del podatkov in račun obdržati.</p>
+<h2 id="kaj">Kaj se izbriše</h2>
+<ul><li>prijava v račun (e-naslov in geslo oziroma povezava z Googlom),</li><li>profil: ime, telefon, kraj, fotografija, opis in podatki podjetja,</li><li>tvoje objave del in oglasi, skupaj s ponudbami in prijavami nanje,</li><li>tvoje ponudbe in prijave,</li><li>tvoja sporočila in poslane vizitke,</li><li>življenjepis (CV),</li><li>naročnina na obvestila ter mnenja in prijave napak, ki si jih poslal.</li></ul>
+<p>Izbrisa ni mogoče razveljaviti.</p>
+<h2 id="ostane">Kaj ostane in kako dolgo</h2>
+<ul><li>Varnostne kopije: podatki iz njih izginejo najkasneje v 30 dneh.</li><li>Prijave zlorab: do 1 leto po zaključku zadeve.</li><li>Računi za plačljive storitve, če si jih kupil: 10 let, kot zahtevajo davčni predpisi.</li><li>Sporočila in vizitka, ki jih je druga oseba že prejela, lahko ostanejo na njeni napravi.</li></ul>
+<p>Več piše v <a href="zasebnost.html">izjavi o varstvu osebnih podatkov</a>.</p>
+</main>
+<footer><div class="wrap"><span>© 2026 JobNod · <a href="./">jobnodapp.com</a> · <a href="pogoji.html">Pogoji uporabe</a> · <a href="zasebnost.html">Zasebnost</a></span><span>info@jobnodapp.com</span></div></footer>
+</body>
+</html>
