@@ -1048,13 +1048,13 @@ const fkm=d=>d===null?"":d<1?"< 1 km":num(Math.round(d))+" km";
 /* ================= SWIPE MECHANICS ================= */
 function swipeEl(el,done,onTap){let x0=0,y0=0,dx=0,dy=0,on=false,tapEl=null;
   const yes=el.querySelector(".stamp.yes"),no=el.querySelector(".stamp.no");
-  el.addEventListener("pointerdown",e=>{on=true;x0=e.clientX;y0=e.clientY;dx=dy=0;tapEl=e.target;el.setPointerCapture(e.pointerId);el.classList.remove("anim")});
+  el.addEventListener("pointerdown",e=>{on=true;x0=e.clientX;y0=e.clientY;dx=dy=0;tapEl=e.target;el.setPointerCapture(e.pointerId);el.classList.remove("anim");el.classList.add("dragging")}); /* "dragging": a refresh waits, so it never takes the card out of the hand */
   el.addEventListener("pointermove",e=>{if(!on)return;dx=e.clientX-x0;dy=e.clientY-y0;
     el.style.transform=`translate(${dx}px,${dy*.3}px) rotate(${dx/18}deg)`;
     yes.style.opacity=Math.max(0,Math.min(1,dx/100));no.style.opacity=Math.max(0,Math.min(1,-dx/100))});
-  const end=()=>{if(!on)return;on=false;
+  const end=()=>{if(!on)return;on=false;el.classList.remove("dragging");
     if(Math.abs(dx)<6&&Math.abs(dy)<6){el.style.transform="";onTap&&onTap(tapEl);return}
-    if(Math.abs(dx)>100)flyEl(el,dx>0,done);else{el.classList.add("anim");el.style.transform="";yes.style.opacity=no.style.opacity=0}};
+    if(Math.abs(dx)>100)flyEl(el,dx>0,done);else{el.classList.add("anim");el.style.transform="";yes.style.opacity=no.style.opacity=0;setTimeout(()=>{if(el.isConnected&&!document.querySelector(".card.dragging")){render();renderHire();renderStud()}},300)}};
   el.addEventListener("pointerup",end);el.addEventListener("pointercancel",end)}
 function flyEl(el,right,done){el.querySelector(right?".stamp.yes":".stamp.no").style.opacity=1;el.classList.add("anim");
   el.style.transform=`translate(${right?650:-650}px,40px) rotate(${right?30:-30}deg)`;setTimeout(()=>done(right),230)}
@@ -1106,7 +1106,7 @@ function render(){
 function restartJ(){st.pos=0;st.last=null;save();render();toast(t("newRound"))}
 function decide(j,right){const was=st.taken.includes(j.id);st.last={pos:st.pos,id:j.id,right,was};
   if(right&&!was){st.taken.push(j.id);toast(t("tTaken",{x:L(j.title)}))}
-  st.pos++;save();render();renderMine()}
+  const at=deckJ()[st.pos];if(!at||at.id===j.id)st.pos++;save();render();renderMine()}
 const topJ=()=>$("stack").querySelector(".card:not(.back)");
 function swipeTop(el,right,fn,restart){if(!el)return;if(el.dataset.id==="__end")flyEl(el,right,()=>restart());else flyEl(el,right,r=>fn(r))}
 $("b-yes").onclick=()=>{const el=topJ();swipeTop(el,true,r=>decide(jobById(el.dataset.id),r),restartJ)};
@@ -1551,7 +1551,7 @@ function renderHire(){
 function restartA(){st.posA=0;st.lastA=null;save();renderHire();toast(t("newRound"))}
 function decideA(a,right){const was=st.applied.some(x=>x.id===a.id);st.lastA={pos:st.posA,id:a.id,right,was};
   if(right&&!was){st.applied.unshift({id:a.id,date:new Date(2026,10,5).toISOString().slice(0,10)});toast(t("tApplied",{x:L(a.title)}))}
-  st.posA++;save();renderHire();renderApps()}
+  const at=deckA()[st.posA];if(!at||at.id===a.id)st.posA++;save();renderHire();renderApps()} /* a new ad that came in during the swipe is shown next, not skipped */
 const topA=()=>$("stackA").querySelector(".card:not(.back)");
 $("a-yes").onclick=()=>{const el=topA();swipeTop(el,true,r=>decideA(adById(el.dataset.id),r),restartA)};
 $("a-no").onclick=()=>{const el=topA();swipeTop(el,false,r=>decideA(adById(el.dataset.id),r),restartA)};
@@ -1706,7 +1706,7 @@ function renderStud(){
 function restartS(){st.posS=0;st.lastS=null;save();renderStud();toast(t("newRound"))}
 function decideS(a,right){const was=st.applied.some(x=>x.id===a.id);st.lastS={pos:st.posS,id:a.id,right,was};
   if(right&&!was){st.applied.unshift({id:a.id,date:"2026-11-05"});toast(t("tApplied",{x:L(a.title)}))}
-  st.posS++;save();renderStud();renderApps();renderHire()}
+  const at=deckS()[st.posS];if(!at||at.id===a.id)st.posS++;save();renderStud();renderApps();renderHire()}
 const topS=()=>$("stackS").querySelector(".card:not(.back)");
 $("s-yes").onclick=()=>{const el=topS();swipeTop(el,true,r=>decideS(adById(el.dataset.id),r),restartS)};
 $("s-no").onclick=()=>{const el=topS();swipeTop(el,false,r=>decideS(adById(el.dataset.id),r),restartS)};
