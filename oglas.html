@@ -27,10 +27,10 @@ button{font:inherit;font-weight:800;border:0;border-radius:999px;padding:14px 22
 .p{background:var(--grad);color:#fff}.g{background:var(--soft);color:var(--ink)}button:disabled{opacity:.6;cursor:default}
 :focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .ok{display:flex;gap:12px;align-items:flex-start;margin:0 0 14px;line-height:1.45}.ok input{width:22px;height:22px;flex:none;margin:1px 0 0;accent-color:var(--accent)}a{color:var(--accent)}
-form label.f{display:block;font-weight:700;margin:0 0 14px}form label.f input,form label.f textarea,form label.f select{display:block;width:100%;font:inherit;font-weight:500;padding:12px 13px;margin-top:5px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+label.f{display:block;font-weight:700;margin:0 0 14px}label.f[hidden]{display:none}label.f input,label.f textarea,label.f select{display:block;width:100%;font:inherit;font-weight:500;padding:12px 13px;margin-top:5px;border-radius:14px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
 textarea{min-height:190px;resize:vertical}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .err{color:var(--err);font-weight:700;margin:0 0 10px}.err:empty{display:none}
-.ap{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 10px;overflow-wrap:anywhere}.ap small{display:block;color:var(--muted);font-size:14px}
+.ct .f{margin:0 0 12px}.ct .ok{margin-bottom:10px;font-weight:700}.ct .hint{margin:0}.ap{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 10px;overflow-wrap:anywhere}.ap small{display:block;color:var(--muted);font-size:14px}
 </style>
 </head>
 <body>
@@ -53,16 +53,27 @@ function adHtml(){const d=D.data,kv=[["Delodajalec",D.co],["Kraj",d.loc],["Zapos
   return `<section class="card" aria-label="Oglas"><h2>${esc(d.title)}</h2><div class="pay">${esc(pay(d))}</div><p class="desc">${esc(d.desc)}</p><div class="kv">${kv.map(([a,b])=>`<div><span>${esc(a)}</span><b>${esc(b)}</b></div>`).join("")}</div></section>`}
 const msg=(h,p,btn)=>{M.innerHTML=`<h1 tabindex="-1">${h}</h1><p class="lead">${p}</p>${btn||""}`};
 const top0=()=>{scrollTo(0,0);const h=M.querySelector("h1");if(h){h.tabIndex=-1;h.style.outline="none";h.focus()}};
-function draft(agreed){M.innerHTML=`<h1>Vaš oglas je pripravljen</h1><p class="lead">Tako ga bodo videli kandidati. Objavi se šele, ko ga potrdite. Prijave dobite na e-pošto.</p>${adHtml()}
+/* contact for applicants: the company sees it before confirming and can change it or switch it off */
+const ctHtml=()=>{const c=D.ct||(D.ct={on:true,mail:D.mail||"",tel:""});return `<section class="card ct" aria-labelledby="ctH"><h2 id="ctH" style="margin-bottom:10px">Kako vas kandidat doseže</h2>
+  <label class="ok"><input type="checkbox" id="cOn"${c.on?" checked":""}><span>Kandidat, ki se prijavi, vidi naš <span style="white-space:nowrap">e-naslov</span></span></label>
+  <label class="f" id="cMl"${c.on?"":" hidden"}>E-naslov<input id="cM" type="email" maxlength="200" autocomplete="email" value="${esc(c.mail)}"></label>
+  <label class="f">Telefon (ni obvezno)<input id="cT" type="tel" maxlength="20" autocomplete="tel" value="${esc(c.tel)}"></label>
+  <p class="hint">Na javnem oglasu stika ni. Če ga tu pustite, vam kandidat piše neposredno in aplikacije ne potrebujete.</p></section>`};
+const ctBind=()=>{const c=D.ct;$("cOn").onchange=e=>{c.on=e.target.checked;$("cMl").hidden=!c.on};$("cM").oninput=e=>c.mail=e.target.value;$("cT").oninput=e=>c.tel=e.target.value};
+const ctSeen=()=>[D.cmail,D.ctel].filter(Boolean).map(esc).join(" in ");
+function draft(agreed){M.innerHTML=`<h1>Vaš oglas je pripravljen</h1><p class="lead">Tako ga bodo videli kandidati. Objavi se šele, ko ga potrdite. Prijave dobite na e-pošto.</p>${adHtml()}${ctHtml()}
   <label class="ok"><input type="checkbox" id="ag"${agreed?" checked":""}><span>Oglas potrjujem v imenu podjetja ${esc(D.co)} in sprejemam <a href="pogoji.html" target="_blank" rel="noopener">pogoje uporabe</a>. Prebral/a sem <a href="zasebnost.html" target="_blank" rel="noopener">izjavo o varstvu podatkov</a>.</span></label>
   <p class="err" id="er" role="alert"></p><button class="p" id="go">Potrdi in objavi</button><button class="g" id="ed">Popravi</button>
   <p class="hint">Ne želite oglasa? Ni treba storiti ničesar, brez potrditve se ne objavi.</p>`;
-  $("ed").onclick=()=>{edit($("ag").checked);top0()};
+  ctBind();$("ed").onclick=()=>{edit($("ag").checked);top0()};
   $("go").onclick=async()=>{const b=$("go"),E=$("er");E.textContent="";if(!$("ag").checked){E.textContent="Najprej označite, da oglas potrjujete in sprejemate pogoje.";$("ag").focus();return}
-    b.disabled=true;let r;try{const d=D.data;r=await rpc("jn_co_publish",{p_t:TOK,p_agree:true,p_data:{title:d.title,desc:d.desc,min:d.min,max:d.max,unit:d.unit,loc:d.loc}})}catch(_){b.disabled=false;E.textContent=NET;return}
-    if(!r.ok){b.disabled=false;if(r.err==="expired")return expired();E.textContent="Oglasa ni bilo mogoče objaviti. Preverite naziv in plačilo.";return}
+    const c=D.ct,cm=c.on?c.mail.trim():"",ct=c.tel.trim();
+    if(c.on&&!/^[^@\s<>"]+@[^@\s<>"]+\.[^@\s<>"]+$/.test(cm)){E.textContent="Preverite e-naslov za kandidate ali ga izklopite.";$("cM").focus();return}
+    if(ct&&!/^\+?[0-9 ()\/-]{6,20}$/.test(ct)){E.textContent="Preverite telefonsko številko ali pustite polje prazno.";$("cT").focus();return}
+    b.disabled=true;let r;try{const d=D.data;r=await rpc("jn_co_publish",{p_t:TOK,p_agree:true,p_data:{title:d.title,desc:d.desc,min:d.min,max:d.max,unit:d.unit,loc:d.loc,cmail:cm,ctel:ct}})}catch(_){b.disabled=false;E.textContent=NET;return}
+    if(!r.ok){b.disabled=false;if(r.err==="expired")return expired();E.textContent=r.err==="cmail"||r.err==="ctel"?"Preverite e-naslov in telefon za kandidate.":"Oglasa ni bilo mogoče objaviti. Preverite naziv in plačilo.";return}
     if(r.acc){msg("✅ Oglas je objavljen","Oglas je že v vašem računu na JobNodu. Tam vas čakajo tudi vsi vaši drugi oglasi in prijave. Ko se kdo prijavi, vam pošljemo še e-pošto.",`<button class="p" onclick="location.href='./'">Odpri JobNod</button>`);return top0()}
-    msg("✅ Oglas je objavljen","Ko se kdo prijavi, vam pošljemo e-pošto s povezavo do prijave. Na e-pošto smo vam poslali tudi povezavo, s katero lahko oglas kadar koli odstranite. Gesla zdaj ne potrebujete.");top0()}}
+    msg("✅ Oglas je objavljen",(cm||ct?`Ko se kdo prijavi, vam pošljemo e-pošto. Kandidat vidi vaš stik (${[cm,ct].filter(Boolean).map(esc).join(" in ")}) in vam lahko piše neposredno. `:"Ko se kdo prijavi, vam pošljemo e-pošto s povezavo do prijave. ")+"Na e-pošto smo vam poslali tudi povezavo, s katero lahko oglas kadar koli odstranite. Gesla zdaj ne potrebujete.");top0()}}
 function edit(ag){const d=D.data,h=D.kind==="stud"||d.unit==="h",towns=TOWNS.includes(d.loc)?TOWNS:[d.loc,...TOWNS];
   M.innerHTML=`<h1>Popravite oglas</h1><form class="card" id="f" novalidate><label class="f">Delovno mesto<input id="ti" maxlength="60" value="${esc(d.title)}"></label>
    <label class="f">Opis<textarea id="ds" maxlength="600">${esc(d.desc)}</textarea></label>
@@ -77,8 +88,8 @@ function edit(ag){const d=D.data,h=D.kind==="stud"||d.unit==="h",towns=TOWNS.inc
     D.data={...d,title:ti,desc:$("ds").value.trim()||ti,min:a,max:b,unit:$("un")?$("un").value:"h",loc:$("lo").value};draft(ag);top0()}}
 const expired=()=>msg("Povezava je potekla","Pišite na <a href=\"mailto:info@jobnodapp.com\">info@jobnodapp.com</a> in poslali vam bomo novo.");
 function live(){const A=D.apps||[],mg=D.link==="manage",day=s=>new Date(s).toLocaleDateString("sl-SI",{day:"numeric",month:"numeric"});
-  M.innerHTML=`<h1>${mg&&A.length?"Prijave na vaš oglas":"Vaš oglas je objavljen"}</h1>${!mg?`<p class="lead">Prijave dobite na e-pošto.</p>`:A.length?`<p class="lead">Za odgovor kandidatu ustvarite brezplačen račun. V njem vas čakajo oglas, vse prijave ter telefon in življenjepis, če ju je kandidat dodal.${D.mail?` Uporabite naslov <b>${esc(D.mail)}</b> in v računu bodo vsi oglasi, ki smo jih pripravili nanj.`:""}</p>
-   ${A.map(a=>`<div class="ap"><b>${esc(a.name||"Kandidat")}</b><small>${[a.town,a.last,"prijava "+day(a.at)].filter(Boolean).map(esc).join(" · ")}</small></div>`).join("")}<button class="p" id="re" style="margin-top:8px">Odgovori kandidatom</button>`:`<p class="lead">Prijav še ni. Ko se kdo prijavi, vam pošljemo e-pošto.</p>`}
+  M.innerHTML=`<h1>${mg&&A.length?"Prijave na vaš oglas":"Vaš oglas je objavljen"}</h1>${!mg?`<p class="lead">Prijave dobite na e-pošto.</p>`:A.length?`<p class="lead">${ctSeen()?`Kandidati vidijo vaš stik (${ctSeen()}) in vam lahko pišejo neposredno. `:""}Za odgovor kandidatu ustvarite brezplačen račun. V njem vas čakajo oglas, vse prijave ter telefon in življenjepis, če ju je kandidat dodal.${D.mail?` Uporabite naslov <b>${esc(D.mail)}</b> in v računu bodo vsi oglasi, ki smo jih pripravili nanj.`:""}</p>
+   ${A.map(a=>`<div class="ap"><b>${esc(a.name||"Kandidat")}</b><small>${[a.town,a.last,"prijava "+day(a.at)].filter(Boolean).map(esc).join(" · ")}</small></div>`).join("")}<button class="p" id="re" style="margin-top:8px">Odgovori kandidatom</button>`:`<p class="lead">Prijav še ni. Ko se kdo prijavi, vam pošljemo e-pošto.${ctSeen()?` Kandidat bo videl vaš stik: ${ctSeen()}.`:""}</p>`}
    <h3>Oglas</h3>${adHtml()}<p class="err" id="er" role="alert"></p><div id="rmB"><button class="g" id="rm">Odstrani oglas</button></div>`;
   if($("re"))$("re").onclick=()=>{try{localStorage.setItem("jn-prevzem",JSON.stringify({t:TOK,m:D.mail||"",ti:D.data.title,at:Date.now()}))}catch(_){$("er").textContent="Brskalnik ne dovoli shranjevanja. Odprite povezavo v običajnem oknu.";return}location.href="./"};
   $("rm").onclick=()=>{$("rmB").innerHTML=`<p><b>Res odstranim oglas?</b> Kandidati ga ne bodo več videli.</p><div class="two"><button class="g" id="no">Ne</button><button class="p" id="ye">Da, odstrani</button></div>`;$("no").focus();$("no").onclick=live;
