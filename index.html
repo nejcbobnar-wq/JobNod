@@ -715,6 +715,9 @@ nav button svg{width:21px;height:21px}
 <div class="toast" id="toast" role="status"></div>
 
 <script>
+/* v205: the app from a store (Android/iPhone wrapper opens /?app=1). Kept for this session, because later steps drop the address parameters */
+const inStore=(()=>{let k=!!window.Capacitor||/[?&]app=/.test(location.search);try{if(k)sessionStorage.setItem("jn-store","1");else k=sessionStorage.getItem("jn-store")==="1"}catch(_){}return k})(); /* app stores: nothing about installing, no prices or links to the price list */
+if(inStore)document.documentElement.classList.add("jastore");
 /* ================= TRANSLATIONS ================= */
 const LANGS={
 sl:{
@@ -2569,7 +2572,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="204";
+const APP_VER="205";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -6636,7 +6639,7 @@ Object.assign(LANGS.en,{gdBtn:"🔧 I need a pro: post a job",jlSign:"Sign in",s
   jlPc:"On a computer: in Chrome or Edge click the install icon in the address bar. It works best on a phone, though.",jlInstalled:"The app is installed. Open it with the JobNod icon on your home screen.",jlRights:"All rights reserved."});
 let jaBIP=null;addEventListener("beforeinstallprompt",e=>{e.preventDefault();jaBIP=e;document.documentElement.classList.add("jacaninst")});
 addEventListener("appinstalled",()=>{jaBIP=null;try{toast(t("jlInstalled"))}catch(_){}});
-const jaStandalone=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(_){return false}};
+const jaStandalone=()=>{try{return inStore||matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(_){return false}};
 const jaIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 {const css=document.createElement("style");css.textContent=`
 #jaGate{position:fixed;inset:0;z-index:9999;background:var(--bg);overflow-y:auto;overflow-x:hidden;color:var(--ink);-webkit-overflow-scrolling:touch}
@@ -6688,7 +6691,7 @@ const jaIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platfo
 #jaGate .jband h2{margin:0;color:#fff}#jaGate .jband button{margin:0;background:#fff;color:#E0482C;border:0;padding:14px 20px;border-radius:14px;font-weight:800;font-size:16px}
 #jaGate .jfoot{padding-block:20px calc(28px + env(safe-area-inset-bottom));color:var(--muted);font-size:13.5px;display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:center;text-align:center}
 #jaGate .jfoot a{color:var(--muted);text-decoration:underline;cursor:pointer}
-html.jastand #jaGate .jget{display:none!important}
+html.jastand .jget,html.jastore #jaGate .jabout,html.jastore #jaGate .jfoot a[href]{display:none!important}
 #jaModal{position:fixed;inset:0;z-index:10001;display:grid;place-items:center;padding:18px;background:rgba(18,12,28,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
 #jaModal .jm{width:100%;max-width:420px;max-height:calc(100dvh - 36px);overflow:auto;background:var(--bg);border-radius:26px;padding:20px 18px 18px;display:flex;flex-direction:column;gap:12px;position:relative;box-shadow:0 30px 70px -20px rgba(0,0,0,.5)}
 #jaModal h2{margin:0 36px 0 0;font-size:22px}#jaModal .jx{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:var(--soft);color:var(--ink);font-size:20px;margin:0;padding:0;min-height:0}
@@ -7663,6 +7666,7 @@ Object.assign(LANGS.en,{pfSee:"See {x} →",pfLeadA:"Anyone can browse the ads. 
 .pfx .pfi .pfic{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;overflow:hidden}.pfx .pfi .pfic svg{width:30px;height:30px}
 .pfx .pfi .pfm{flex:1;min-width:0}.pfx .pfi strong{display:block;font-size:15.5px;line-height:1.25;overflow-wrap:anywhere}.pfx .pfi small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
 .pfx .pfi .pfp{flex:none;font-weight:800;font-size:13.5px;white-space:nowrap}
+@media(max-width:440px){.pfx .pfi.lp{flex-wrap:wrap;row-gap:3px}.pfx .pfi.lp .pfp{flex:1 0 100%;padding-left:54px}} /* v205: long pay goes under the title, so the title does not break mid-word */
 #jaModal .pflock{background:color-mix(in srgb,#FF5E3A 10%,var(--surface));border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
 #jaModal .pflock b{font-size:17px}#jaModal .pfbtns{display:flex;flex-wrap:wrap;gap:8px}#jaModal .pfbtns button{flex:1;margin:0}
 #jaModal .pfdesc{margin:0;color:var(--ink);white-space:pre-line;overflow-wrap:anywhere}#jaModal .pfkv{display:flex;flex-direction:column}#jaModal .pfkv div{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-top:1px solid var(--line);font-size:14.5px}#jaModal .pfkv span{color:var(--muted)}#jaModal .pfkv b{text-align:right}
@@ -7681,7 +7685,7 @@ function pfDate(d){const x=new Date(d+"T12:00:00");if(isNaN(x))return "";const d
 function pfCat(k,it){try{if(k==="mojster")return CATS[it.cat]?{n:catName(it.cat),bg:CATS[it.cat].bg,svg:CATS[it.cat].svg}:{n:it.cc||it.cat||"",bg:"linear-gradient(135deg,#FF9E3D,#EC3B5F)",svg:""};
   return SECTORS[it.cat]?{n:it.cc||secName(it.cat),bg:SECTORS[it.cat].bg,svg:SECTORS[it.cat].svg}:{n:it.cc||"",bg:"linear-gradient(135deg,#FF9E3D,#EC3B5F)",svg:""}}catch(_){return {n:"",bg:"#888",svg:""}}}
 function pfItem(k,it,i,big){const c=pfCat(k,it),p=pfPay(k,it),meta=[c.n,it.loc,pfDate(it.d)].filter(Boolean).map(esc).join(" · ");
-  return `<button type="button" class="pfi" data-pfi="${i}"${big?' tabindex="-1" style="cursor:default"':""}><span class="pfic" style="background:${c.bg}">${c.svg||""}</span><span class="pfm"><strong>${esc(it.ti||"—")}</strong><small>${meta}</small></span>${p?`<span class="pfp">${esc(p)}</span>`:""}</button>`}
+  return `<button type="button" class="pfi${p.length>9?" lp":""}" data-pfi="${i}"${big?' tabindex="-1" style="cursor:default"':""}><span class="pfic" style="background:${c.bg}">${c.svg||""}</span><span class="pfm"><strong>${esc(it.ti||"—")}</strong><small>${meta}</small></span>${p?`<span class="pfp">${esc(p)}</span>`:""}</button>`}
 function pfRows(it){const T=(m,x)=>m[x]?L(m[x]):"",many=(m,x)=>(Array.isArray(x)?x:[]).map(y=>T(m,y)).filter(Boolean).join(", ");
   return [[t("pfCo"),it.co||t("pfCoNo")],[t("aType"),T(ETYPES,it.k==="stud"?"student":it.ty)],[t("aShift"),many(SHIFTS,it.sh)],[t("aBen"),many(BENEFITS,it.be)],
     ...(it.k==="stud"?[[t("aDur"),[T(STUD_DUR,it.du),it.h?t("hrsWeek",{h:it.h}):""].filter(Boolean).join(" · ")],[t("forWho"),t(it.bo?"studPupils":"studOnly")]]:[])].filter(x=>x[1])}
@@ -8429,7 +8433,6 @@ Object.assign(LANGS.en,{prBusy:"Refreshing …",prDone:"Up to date",prFail:"Coul
  app.addEventListener("touchcancel",cancel)}
 /* ================= v179: FREE PERIODS FOR COMPANIES AND PROS (place and end date come from the database, jn_free) ================= */
 const FREE={n1:30,n2:20,m3:6,warn:30}; /* only for texts in the admin page; the rules are in jn_config */
-const inStore=!!window.Capacitor||/[?&]app=/.test(location.search); /* app stores: no prices or links to the price list */
 Object.assign(LANGS.sl,{frEver:"JobNod imaš brezplačno za vedno",frUntil:"Brezplačno do {d}",frOver:"Brezplačno obdobje je poteklo {d}",frPlace:"Si med prvimi {n} podjetji in mojstri (mesto {m}).",
  frAfter:"Potem veljajo cene iz cenika. Pred tem te opozorimo.",frAfterS:"Pred iztekom te opozorimo.",frSoon:"Brezplačno obdobje se izteče čez {n}.",frPrice:"Poglej cenik",
  frLkT:"🔒 Brezplačno obdobje je poteklo",frLkOffer:"Dela lahko še vedno gledaš. Za pošiljanje novih ponudb potrebuješ PRO ali odklep dela.",frLkAd:"Objavljeni oglasi in pogovori ostanejo. Za nov oglas potrebuješ PRO podjetje ali plačljiv oglas.",
