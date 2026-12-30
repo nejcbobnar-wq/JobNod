@@ -1252,7 +1252,7 @@ function revHTML(r,given){
 function drawProfile(){
   const p=person(sheetOpts.id),rt=rating(p.id),rv=revsTo(p.id),isM=p.role==="mojster";
   const cnt=[5,4,3,2,1].map(s=>rv.filter(r=>r.stars===s).length),mx=Math.max(1,...cnt);
-  const given=revsFrom(p.id),bio=p.id==="me"&&!p.bio?t("yourBio"):L(p.bio);
+  const given=revsFrom(p.id),bio=p.id==="me"?t("yourBio"):"";
   $("sheet").innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button>
   <div class="phead">${av(p,"lg")}<h2>${esc(pName(p))}${vBadge(p.id)}</h2>
    <span class="role ${isM?"m":""}">${isM?t("pro"):t("client")}${p.loc?" · "+esc(p.loc):""}${distP(p)!==null&&p.loc?" · "+fkm(distP(p)):""}</span>
@@ -1920,7 +1920,7 @@ const has=(arr,v)=>arr.includes(v);
 const isEmail=s=>/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(s);
 const isPhone=s=>/^\+?[0-9 ()\/-]{6,20}$/.test(s);
 const taxDigits=s=>String(s).replace(/^SI/i,"").replace(/\s/g,"");
-function prChecks(p){const c=[["photo",!!p.photo],["name",!!(p.first&&p.last)],["email",isEmail(p.email)],["phone",!!p.phone],["town",!!p.town],["bio",p.bio.length>=20],["roles",p.roles.length>0||!!p.hasCo]];
+function prChecks(p){const c=[["photo",!!p.photo],["name",!!(p.first&&p.last)],["email",isEmail(p.email)],["phone",!!p.phone],["town",!!p.town],["roles",p.roles.length>0||!!p.hasCo]];
   if(has(p.roles,"pro"))c.push(["cats",p.cats.length>0],["rate",!!p.rate]);
   if(has(p.roles,"seeker"))c.push(["sectors",p.sectors.length>0],["edu",!!p.edu],["cv",!!p.cvName]);
   if(p.hasCo)c.push(["coName",!!p.co.name],["coTax",taxDigits(p.co.tax).length===8]);
@@ -1972,7 +1972,6 @@ function renderProfile(){
    <div class="two">${fIn("first",t("fFirst"),p.first,{req:1,ac:"given-name",max:40})}${fIn("last",t("fLast"),p.last,{req:1,ac:"family-name",max:40})}</div>
    ${fIn("email",t("fEmail"),p.email,{req:1,type:"email",ac:"email",im:"email",ph:"ime@primer.si"})}
    <div class="two">${fIn("phone",t("fPhone"),p.phone,{type:"tel",ac:"tel",im:"tel",ph:"+386 40 123 456"})}${fSel("town",t("fTown"),p.town,towns,{req:1,blank:t("pickTown")})}</div>
-   <label><span>${t("fBio")}</span><textarea id="p-bio" data-k="bio" maxlength="400" placeholder="${esc(t("fBioPh"))}">${esc(p.bio)}</textarea><small class="cnt" id="bioCnt">${p.bio.length}/400</small></label>
   </section>
 
   <section class="pcard"><h3>${t("secRoles")}</h3><p class="hint">${t("rolesHint")}</p>
@@ -2044,7 +2043,7 @@ function bindProfile(){const P=$("profile");bindVer();
   P.querySelectorAll("[data-unb]").forEach(b=>b.onclick=()=>{st.blocked=st.blocked.filter(x=>x!==b.dataset.unb);save();renderProfile();renderAll();toast(t("unblockedT",{x:""}).replace(/:\s*$/,""))});
   P.querySelectorAll("[data-k]").forEach(el=>{const ev=el.tagName==="SELECT"?"change":"input";el.addEventListener(ev,()=>{setK(el.dataset.k,el.value.trimStart());
     if(pdErrs[el.dataset.k]){delete pdErrs[el.dataset.k];const e=$("e-"+el.dataset.k);if(e)e.textContent="";el.removeAttribute("aria-invalid")}
-    if(el.dataset.k==="bio")$("bioCnt").textContent=el.value.length+"/400";markDirty()})});
+    markDirty()})});
   P.querySelectorAll("[data-arr]").forEach(cb=>cb.addEventListener("change",()=>{const k=cb.dataset.arr,a=getK(k);
     if(cb.checked){if(!a.includes(cb.value))a.push(cb.value)}else a.splice(a.indexOf(cb.value),1);
     if(k==="roles")P.querySelectorAll("[data-show]").forEach(s=>{if(s.dataset.show==="pro")s.hidden=!has(pd.roles,"pro");if(s.dataset.show==="seeker")s.hidden=!has(pd.roles,"seeker")});
@@ -2105,8 +2104,7 @@ function openMyProfile(p){sheetOpts={me:true};const ini=[p.first,p.last].filter(
   $("sheet").innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button>
   <p class="hint" style="text-align:center;margin:0 0 6px">${t("previewHint")}</p>
   <div class="phead">${avBig(p.photo,ini,"lg")}<h2>${esc([p.first,p.last].filter(Boolean).join(" ")||t("yourName"))}</h2>
-   <span class="role ${has(p.roles,"pro")?"m":""}">${esc(roles.join(" · ")||t("noRoles"))}${p.town?" · "+esc(p.town):""}</span>
-   ${p.bio?`<p class="bio">${esc(p.bio)}</p>`:""}</div>
+   <span class="role ${has(p.roles,"pro")?"m":""}">${esc(roles.join(" · ")||t("noRoles"))}${p.town?" · "+esc(p.town):""}</span></div>
   ${has(p.roles,"pro")?`<div class="pstats"><div><strong>${p.rate?money(p.rate):"–"}</strong><span>${t("hourly")}</span></div><div><strong>${p.exp?nYears(Number(p.exp)):"–"}</strong><span>${t("experience")}</span></div><div><strong>${rt.n?f1(rt.avg):"–"}</strong><span>${t("rating")}</span></div></div>
    ${p.cats.length?`<div class="skills" style="margin-bottom:12px">${p.cats.map(catName).map(n=>`<span>${esc(n)}</span>`).join("")}</div>`:""}`:""}
   <div class="addesc">
@@ -7608,7 +7606,7 @@ Object.assign(LANGS.en,{mpTitle:"💼 My business",mpPro:"🔧 I offer services"
 {const css=document.createElement("style");css.textContent=`
 #p-roles .rolebox:has(input[value="pro"]){display:none!important}#p-roles .roles{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 #profile .mpbox{display:flex;flex-direction:column;gap:12px;padding:4px 0 8px;margin-bottom:4px;border-bottom:1px solid var(--line)}
-#profile .mpbox[hidden]{display:none}#profile .cocard:has(.cofields[hidden]) #coTop{display:none}#profile .mphint{margin:0}`;document.head.appendChild(css)}
+#profile .mpbox[hidden]{display:none}#coTop{display:flex;flex-direction:column;gap:8px}#profile .cocard:has(.cofields[hidden]) #coTop{display:none}#profile .mphint{margin:0}`;document.head.appendChild(css)}
 function mpMerge(){const P=$("profile");if(!P)return;
   const co=P.querySelector(".cocard"),pro=P.querySelector('[data-show="pro"]:not(.mpbox)'),real=P.querySelector('#p-roles input[data-arr="roles"][value="pro"]');
   if(!co||!real||co.querySelector("#mpPro"))return;
