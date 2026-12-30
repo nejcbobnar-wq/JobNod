@@ -2572,7 +2572,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="205";
+const APP_VER="207";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -7715,7 +7715,7 @@ Object.assign(LANGS.sl,{acT:"🔐 Moj račun",acNo:"Tvoj račun je zdaj shranjen
  acBtn:"Dodaj e-pošto in geslo",acYes:"Prijavljen si kot <b>{e}</b>. Na novem telefonu se prijaviš z e-pošto in geslom.",acPw:"Spremeni geslo",acBk:"Kopija profila shranjena: {x}.",acBkNo:"Kopija profila se shranjuje samodejno.",
  acMail:"E-pošta",acPass:"Geslo (vsaj 8 znakov)",acPass2:"Novo geslo (vsaj 8 znakov)",acNext:"Naprej",acSendT:"Dodaj e-pošto in geslo",acSendL:"Na e-pošto ti pošljemo kodo, da preverimo, da je naslov res tvoj.",
  acCodeL:"Vpiši kodo, ki smo jo poslali na <b>{e}</b>. Če je ni, poglej tudi v Vsiljeno pošto (Spam).",acCode:"Koda iz e-pošte",acConfirm:"Potrdi",acAgain:"Pošlji kodo znova",acSent:"Nova koda je poslana.",
- acDone:"✅ Račun je zavarovan. Na novem telefonu se prijaviš z e-pošto in geslom.",acBadMail:"Vpiši pravilen e-naslov.",acShort:"Geslo mora imeti vsaj 8 znakov.",acRep:"Ponovi geslo",acDiff:"Gesli se ne ujemata. Vpiši ju še enkrat.",acRepNo:"Ponovi geslo še v drugem polju.",
+ acDone:"✅ Račun je zavarovan. Na novem telefonu se prijaviš z e-pošto in geslom.",acBadMail:"Vpiši pravilen e-naslov.",acShort:"Geslo mora imeti vsaj 8 znakov.",acSame:"To geslo že imaš. Izberi drugačno.",acWeak:"To geslo je prelahko uganiti. Izberi drugačno, na primer daljše, s črkami in številkami.",acLong:"Geslo je predolgo. Uporabi največ 72 znakov.",acRep:"Ponovi geslo",acDiff:"Gesli se ne ujemata. Vpiši ju še enkrat.",acRepNo:"Ponovi geslo še v drugem polju.",
  acBadCode:"Koda ni pravilna ali je potekla. Poskusi znova ali pošlji novo kodo.",acTaken:"Ta e-pošta že pripada drugemu računu JobNod. Uporabi drugo e-pošto.",
  acFail:"Ni uspelo. Preveri internet in poskusi znova.",acMailDown:"Pošiljanje e-pošte s kodo trenutno ne deluje (napaka pri nas, ne pri tebi). Poskusi znova čez nekaj ur.",acRate:"Preveč poskusov. Počakaj nekaj minut in poskusi znova.",acPwOk:"✅ Geslo je spremenjeno.",acPwPart:"E-pošta je potrjena, gesla pa ni bilo mogoče shraniti. V Nastavitvah → Moj račun klikni »Spremeni geslo«.",
  acHave:"Že imaš račun? Prijavi se",acLoginT:"Prijava",acPassL:"Geslo",acLogin:"Prijava",acForgot:"Pozabil sem geslo",
@@ -7729,7 +7729,7 @@ Object.assign(LANGS.en,{acT:"🔐 My account",acNo:"Your account is only stored 
  acBtn:"Add email and password",acYes:"Signed in as <b>{e}</b>. On a new phone, sign in with your email and password.",acPw:"Change password",acBk:"Profile backup saved: {x}.",acBkNo:"Your profile is backed up automatically.",
  acMail:"Email",acPass:"Password (at least 8 characters)",acPass2:"New password (at least 8 characters)",acNext:"Next",acSendT:"Add email and password",acSendL:"We'll email you a code to check the address is yours.",
  acCodeL:"Enter the code we sent to <b>{e}</b>. If you can't find it, check your Spam folder.",acCode:"Code from the email",acConfirm:"Confirm",acAgain:"Send the code again",acSent:"A new code is on its way.",
- acDone:"✅ Your account is secured. On a new phone, sign in with your email and password.",acBadMail:"Enter a valid email.",acShort:"The password needs at least 8 characters.",acRep:"Repeat password",acDiff:"The passwords don't match. Type them again.",acRepNo:"Repeat the password in the second field.",
+ acDone:"✅ Your account is secured. On a new phone, sign in with your email and password.",acBadMail:"Enter a valid email.",acShort:"The password needs at least 8 characters.",acSame:"You already use this password. Choose a different one.",acWeak:"This password is too easy to guess. Choose another, for example a longer one with letters and numbers.",acLong:"The password is too long. Use 72 characters at most.",acRep:"Repeat password",acDiff:"The passwords don't match. Type them again.",acRepNo:"Repeat the password in the second field.",
  acBadCode:"The code is wrong or has expired. Try again or send a new code.",acTaken:"This email already belongs to another JobNod account. Use a different email.",
  acFail:"That didn't work. Check your internet and try again.",acMailDown:"Sending the code email isn't working right now (our problem, not yours). Try again in a few hours.",acRate:"Too many attempts. Wait a few minutes and try again.",acPwOk:"✅ Password changed.",acPwPart:"Your email is confirmed but the password couldn't be saved. Go to Settings → My account and tap “Change password”.",
  acHave:"Already have an account? Sign in",acLoginT:"Sign in",acPassL:"Password",acLogin:"Sign in",acForgot:"I forgot my password",
@@ -7756,6 +7756,7 @@ async function acApi(path,body,method,tok){method=method||"POST";if(tok!==false)
   if(tok!==false&&st.auth&&st.auth.at)h.Authorization="Bearer "+st.auth.at;let r,j=null;
   try{r=await fetch(`${SB_URL}/auth/v1/${path}`,{method,headers:h,body:body?JSON.stringify(body):undefined})}catch(_){return {ok:false,status:0,j:{},code:"net",msg:""}}
   try{j=await r.json()}catch(_){}j=j||{};return {ok:r.ok,status:r.status,j,code:String(j.error_code||j.code||j.error||""),msg:String(j.msg||j.message||j.error_description||"").toLowerCase()}}
+const acSamePw=r=>/same_password/i.test(r.code)||String(r.msg||"").includes("different from the old password");
 function acErr(r){const c=String(r.code).toLowerCase(),m=r.msg||"";
   if(r.status===0||c==="net")return t("acFail");
   if(r.status>=500||m.includes("sending")||m.includes("smtp")||m.includes("unauthorized ip"))return t("acMailDown");
@@ -7764,7 +7765,10 @@ function acErr(r){const c=String(r.code).toLowerCase(),m=r.msg||"";
   if(c.includes("invalid_credentials")||m.includes("invalid login"))return t("acWrong");
   if(c.includes("email_not_confirmed")||m.includes("not confirmed"))return t("acUnconf");
   if(c.includes("otp_expired")||m.includes("token has expired")||m.includes("invalid")&&m.includes("token")||m.includes("otp"))return t("acBadCode");
-  if(c.includes("weak_password")||m.includes("password should")||m.includes("at least"))return t("acShort");
+  if(acSamePw(r))return t("acSame"); /* v207: "New password should be different" used to end up as "too short" */
+  if(m.includes("longer than 72"))return t("acLong");
+  if(/at least \d+ char/.test(m))return t("acShort");
+  if(c.includes("weak_password")||m.includes("password should")||m.includes("password is known"))return t("acWeak");
   if(c.includes("email_address_invalid")||m.includes("unable to validate email")||m.includes("invalid format"))return t("acBadMail");
   return t("acFail")}
 const acMailOk=m=>/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(m);
@@ -7831,15 +7835,17 @@ function acForgot(mail,sent){const m=jaModal(sent?`<h2>${t("acForgotT")}</h2><p>
   if(!sent){$("afF").onsubmit=async e=>{e.preventDefault();const em=$("afM").value.trim().toLowerCase(),E=$("afE"),b=$("afGo");E.textContent="";
       if(!acMailOk(em)){E.textContent=t("acBadMail");return}b.disabled=true;const er=await send(em);b.disabled=false;if(er){E.textContent=er;return}acForgot(em,true)};
     setTimeout(()=>{const x=$("afM");if(x)x.focus()},60);return}
-  $("afRe").onclick=async()=>{$("afE").textContent="";$("afOk").textContent="";const er=await send(mail);if(er)$("afE").textContent=er;else $("afOk").textContent=t("acSent")};
+  let sess=null; /* v207: the code works only once; after it is accepted, further taps use the session it gave */
+  $("afRe").onclick=async()=>{sess=null;$("afE").textContent="";$("afOk").textContent="";const er=await send(mail);if(er)$("afE").textContent=er;else $("afOk").textContent=t("acSent")};
   $("afF").onsubmit=async e=>{e.preventDefault();const code=acDigits($("afC").value),pw=$("afP").value,E=$("afE"),b=$("afGo");E.textContent="";$("afOk").textContent="";
-    if(code.length<6){E.textContent=t("acBadCode");return}if(pw.length<8){E.textContent=t("acShort");return}if(!pwSame("afP",E))return;
-    b.disabled=true;const r=await acApi("verify",{type:"recovery",email:mail,token:code},"POST",false);
-    if(!r.ok||!r.j.access_token){b.disabled=false;E.textContent=r.ok?t("acFail"):acErr(r);return}
-    const r2=await fetch(`${SB_URL}/auth/v1/user`,{method:"PUT",headers:{apikey:SB_KEY,"Content-Type":"application/json",Authorization:"Bearer "+r.j.access_token},body:JSON.stringify({password:pw})})
+    if(!sess&&code.length<6){E.textContent=t("acBadCode");return}if(pw.length<8){E.textContent=t("acShort");return}if(!pwSame("afP",E))return;
+    b.disabled=true;if(!sess){const r=await acApi("verify",{type:"recovery",email:mail,token:code},"POST",false);
+      if(!r.ok||!r.j.access_token){b.disabled=false;E.textContent=r.ok?t("acFail"):acErr(r);return}sess=r.j}
+    const r2=await fetch(`${SB_URL}/auth/v1/user`,{method:"PUT",headers:{apikey:SB_KEY,"Content-Type":"application/json",Authorization:"Bearer "+sess.access_token},body:JSON.stringify({password:pw})})
       .then(async x=>({ok:x.ok,status:x.status,j:await x.json().catch(()=>({}))})).catch(()=>({ok:false,status:0,j:{}}));
-    if(!r2.ok){b.disabled=false;const j=r2.j||{};E.textContent=acErr({status:r2.status,code:String(j.error_code||j.code||""),msg:String(j.msg||j.message||"").toLowerCase()});return}
-    await acFinish(r.j,E);b.disabled=false};
+    if(!r2.ok){const j=r2.j||{},er={status:r2.status,code:String(j.error_code||j.code||""),msg:String(j.msg||j.message||"").toLowerCase()};
+      if(!acSamePw(er)){b.disabled=false;if(er.status===401||er.status===403){sess=null;E.textContent=t("acBadCode")}else E.textContent=acErr(er);return}} /* the password they already have: the code proved the e-mail, so just sign in */
+    await acFinish(sess,E);b.disabled=false};
   setTimeout(()=>{const x=$("afC");if(x)x.focus()},60)}
 /* ================= v178: NO INVITE CODE. New account with e-mail + password, or with Google / Facebook ================= */
 Object.assign(LANGS.sl,{suT:"Ustvari račun",suGo:"Ustvari račun",suNo:"Še nimaš računa? Ustvari ga",suOr:"ali z e-pošto",suG:"Nadaljuj z Googlom",suF:"Nadaljuj s Facebookom",
@@ -7914,12 +7920,14 @@ function suCode(em,pw,agreed){jaModal(`<h2>${t("suCodeT")}</h2><p>${t("suCodeL",
   <button type="button" class="aclink" id="svRe">${t("acAgain")}</button><button type="button" class="pfback" id="svBk">${t("acBack")}</button>`);
   $("svBk").onclick=()=>jaLogin(em);
   $("svRe").onclick=async()=>{$("svE").textContent="";$("svOk").textContent="";const r=await suStart(em);if(r.ok)$("svOk").textContent=t("acSent");else $("svE").textContent=acErr(r)};
-  let sess=null;
+  let sess=null,pwOk=false;
   $("svF").onsubmit=async e=>{e.preventDefault();const code=acDigits($("svC").value),E=$("svE"),b=$("svGo");E.textContent="";$("svOk").textContent="";
     if(!sess&&code.length<6){E.textContent=t("acBadCode");return}b.disabled=true;
     if(!sess){const r=await acApi("verify",{type:"email_change",email:em,token:code});if(!r.ok||!r.j.access_token){b.disabled=false;E.textContent=r.ok?t("acFail"):acErr(r);return}
-      sess=r.j;jaSet(sess);
-      const p=await acApi("user",{password:pw},"PUT");if(!p.ok&&!/same_password/i.test(p.code)){sess=null;st.auth=null;save();b.disabled=false;acForgot(em);$("afE").textContent=t("acFail");return}}
+      sess=r.j}
+    if(!pwOk){jaSet(sess);const p=await acApi("user",{password:pw},"PUT");
+      if(!p.ok&&!acSamePw(p)){st.auth=null;save();b.disabled=false;if(p.status===0||p.status>=500){E.textContent=t("acFail");return} /* no internet: the next tap tries again without a new code */
+        sess=null;acForgot(em);$("afE").textContent=acErr(p);return}pwOk=true}
     await acFinish(sess,E,agreed);b.disabled=false};
   setTimeout(()=>{const x=$("svC");if(x)x.focus()},60)}
 if(!jaIsIn())oaLoad();
@@ -7946,7 +7954,7 @@ function acSecure(mail,pw){sheetOpts={acct:1};const S=$("sheet");
     const r=await acApi("verify",{type:"email_change",email:mail,token:code});if(!r.ok){b.disabled=false;E.textContent=acErr(r);return}
     if(r.j&&r.j.access_token)jaSet(r.j);else await jaRefresh(true);
     const r2=await acApi("user",{password:pw},"PUT");await jaRefresh(true);b.disabled=false;
-    st.acct={email:mail,at:Date.now()};save();pbUpload(true);closeSheet();toast(t(r2.ok?"acDone":"acPwPart"));setOpen=true;renderProfile()};
+    st.acct={email:mail,at:Date.now()};save();pbUpload(true);closeSheet();toast(t(r2.ok||acSamePw(r2)?"acDone":"acPwPart"));setOpen=true;renderProfile()};
   setTimeout(()=>{const x=$("acC");if(x)x.focus()},80)}
 function acPassword(){sheetOpts={acct:1};const S=$("sheet");
   S.innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button><h2 class="section-title" style="margin-top:4px">${t("acPw")}</h2>
