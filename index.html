@@ -2492,8 +2492,8 @@ function renderCoAds(){const box=$("coads");if(!box)return;
      ${f.kind==="stud"?`<label><span>${t("aDur")}</span><select id="ca-dur">${opt(Object.keys(STUD_DUR).map(k=>[k,L(STUD_DUR[k])]),f.dur)}</select></label>`
       :`<label><span>${t("aType")}</span><select id="ca-type">${opt(Object.keys(ETYPES).filter(k=>k!=="student").map(k=>[k,L(ETYPES[k])]),f.type)}</select></label>`}</div>
     ${f.kind==="stud"?"":`<label><span>${t("aPayUnit")}</span><select id="ca-unit">${opt([["m",t("perMonthOpt")],["h",t("perHourOpt")]],f.unit)}</select></label>`}
-    <div class="two"><label><span>${f.unit==="h"?t("aHourMin"):t("aMin")} <i class="req">*</i></span><input id="ca-min" type="number" min="0" step="any" inputmode="decimal" value="${esc(f.min)}" placeholder="${f.unit==="h"?"8":"1400"}"></label>
-     <label><span>${f.unit==="h"?t("aHourMax"):t("aMax")} <i class="req">*</i></span><input id="ca-max" type="number" min="0" step="any" inputmode="decimal" value="${esc(f.max)}" placeholder="${f.unit==="h"?"10":"1800"}"></label></div>${e("pay")}
+    <div class="two"><label><span>${f.unit==="h"?t("aHourMin"):t("aMin")} <i class="req">*</i></span><input id="ca-min" type="number" min="0" step="any" inputmode="decimal" value="${esc(f.min)}" placeholder="${f.unit==="h"?"10":"1600"}"></label>
+     <label><span>${f.unit==="h"?t("aHourMax"):t("aMax")} <i class="req">*</i></span><input id="ca-max" type="number" min="0" step="any" inputmode="decimal" value="${esc(f.max)}" placeholder="${f.unit==="h"?"12":"2000"}"></label></div>${e("pay")}
     <div class="two"><label><span>${t("fTown")}</span><select id="ca-loc">${opt(townList().map(x=>[x,townLabel(x)]),f.loc)}</select></label>
      ${f.kind==="stud"?`<label><span>${t("aHrs")}</span><input id="ca-hrs" maxlength="10" value="${esc(f.hrs)}" placeholder="${esc(t("aHrsPh"))}"></label>`
       :`<label><span>${t("aOpen")}</span><input id="ca-open" type="number" min="1" max="50" inputmode="numeric" value="${esc(f.open)}"></label>`}</div>
