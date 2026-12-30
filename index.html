@@ -2569,7 +2569,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="201";
+const APP_VER="202";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -6755,8 +6755,16 @@ if(JN_CLOSED){jaGate();if(st.auth)jaRefresh();if(st.auth&&st.member)document.doc
 if(st.jaHello){const h=st.jaHello;st.jaHello=null;save();setTimeout(()=>toast(t(h==="admin"?"jaAdmin":"jaWelcome")),600)}
 /* settings: report a problem + delete my account (in the database) */
 async function jaDeleteMe(){try{await sb("rpc/jn_delete_me",{method:"POST",body:{}})}catch(e){toast("⚠️ "+e);return false}
-  try{await IDB.del("cv")}catch(_){}
-  const keep={lang:st.lang,v:st.v,pilot:st.pilot};Object.keys(st).forEach(k=>delete st[k]);Object.assign(st,keep);save();toast(t("jaDelDone"));setTimeout(()=>location.reload(),700);return true}
+  await jaWipe("own");return true}
+/* v202: the account no longer exists → this phone forgets everything and lands on the sign-in screen. Written directly and not through save():
+   its later layers need the lists in st, so after emptying st they stopped with an error and the phone stayed signed in */
+async function jaWipe(why){if(JA.bye)return;JA.bye=true;const keep=JSON.stringify({lang:st.lang,v:st.v,pilot:st.pilot,jaBye:why});save=function(){};
+  try{Object.keys(localStorage).filter(k=>(k===OLD||k.startsWith("jn-"))&&k!=="jn-theme"&&k!=="jn-nestej").forEach(k=>localStorage.removeItem(k));localStorage.setItem(KEY,keep)}catch(_){}
+  st.auth=null;st.member=false;try{await Promise.race([IDB.del("cv"),new Promise(r=>setTimeout(r,800))])}catch(_){}
+  try{localStorage.setItem(KEY,keep)}catch(_){}location.reload()}
+/* deleted on another device: only the sign-in server's clear answer »no such user« counts, never a missing connection */
+async function jaGone(){if(!st.auth||!st.auth.at||JA.bye)return;try{const r=await fetch(`${SB_URL}/auth/v1/user`,{headers:{apikey:SB_KEY,Authorization:"Bearer "+st.auth.at}});if(r.ok)return;
+  const j=await r.json().catch(()=>null);if(j&&j.error_code==="user_not_found")await jaWipe("gone")}catch(_){}}
 {const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{const sc=$("setCard"),inn=sc&&(sc.querySelector(".setin")||sc);if(inn&&!$("jaBugCard")){
   const dz=inn.querySelector(":scope>.danger-zone");
   const html=`<div class="pcard" id="jaBugCard"><h3 style="margin:0 0 4px">${t("jaBug")}</h3><p class="hint" style="margin:0 0 8px">${t("jaBugLead")}</p><button type="button" class="ghost" id="jaBugBtn" style="margin:0">${t("jaBug")}</button></div>
@@ -7167,7 +7175,7 @@ function lkShow(){if($("jnLock"))return;const d=document.createElement("div");d.
 /* ---- my own status, badges of others, message to everyone ---- */
 const ME={at:0};
 async function meLoad(){if(!st.member||!st.auth||!st.auth.at)return;if(Date.now()-ME.at<20000)return;ME.at=Date.now();
-  try{const m=await sb("rpc/jn_me",{method:"POST",body:{}});if(!m||!m.member)return;
+  try{const m=await sb("rpc/jn_me",{method:"POST",body:{}});if(m&&m.member===false)jaGone();if(!m||!m.member)return;
     const was=[!!st.pro,!!st.coPro,!!st.srvVer,!!st.isAdmin,!!st.isMod,!!st.isOwner].join();
     st.srvPro=!!m.pro;st.srvCoPro=!!m.copro;st.srvVer=!!m.verified;st.isAdmin=!!m.admin;st.isMod=!!m.mod&&!m.admin;st.isOwner=!!m.owner;st.srvMail=String(m.mail||"");st.locked=!!m.locked;st.pro=st.srvPro;st.coPro=st.srvCoPro;save();try{frSet(m.free)}catch(e){console.warn("free",e)}
     if(m.admin&&Date.now()-(ME.net||0)>36e5){ME.net=Date.now();sb("rpc/jn_own_net_seen",{method:"POST",body:{}}).catch(()=>{})} /* v182: visits from the admin's own network are not counted */
@@ -7943,6 +7951,10 @@ function acPassword(){sheetOpts={acct:1};const S=$("sheet");
 async function acSignOut(){await pbUpload(true);try{await acApi("logout",null,"POST")}catch(_){}
   try{localStorage.setItem(KEY,JSON.stringify({lang:st.lang,v:st.v,pilot:st.pilot}));localStorage.removeItem("jn-pb-sig");localStorage.removeItem("jn-pb-at")}catch(_){}
   save=function(){};setTimeout(()=>location.reload(),60)}
+Object.assign(LANGS.sl,{jaByeOwn:"Tvoj račun in podatki so izbrisani. Če želiš JobNod spet uporabljati, se registriraj na novo.",jaByeGone:"Ta račun je bil izbrisan, zato smo te odjavili. Če želiš JobNod spet uporabljati, se registriraj na novo."});
+Object.assign(LANGS.en,{jaByeOwn:"Your account and data are deleted. To use JobNod again, sign up once more.",jaByeGone:"This account was deleted, so we signed you out. To use JobNod again, sign up once more."});
+if(st.jaBye){const w=st.jaBye;delete st.jaBye;save();setTimeout(()=>{if(jaIsIn()||OA_RET)return;acLogin();const h=$("jaModal")&&$("jaModal").querySelector("h2");
+  if(h)h.insertAdjacentHTML("afterend",`<p id="jaByeMsg" role="status" style="margin:0;padding:12px 14px;border-radius:14px;background:var(--soft);font-weight:600;line-height:1.45">✓ ${esc(t(w==="own"?"jaByeOwn":"jaByeGone"))}</p>`)},300)}
 /* account card: above Nastavitve while the account is only on this phone, inside Nastavitve once it is safe */
 {const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{if(JN_CLOSED&&st.member&&st.auth&&!TM&&!$("acCard")){const sc=$("setCard"),inn=sc&&(sc.querySelector(".setin")||sc);
   const mail=acEmail(),at=+localStorage.getItem("jn-pb-at")||0;
