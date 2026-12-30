@@ -1603,7 +1603,7 @@ function renderApps(){const list=st.applied.map(x=>({...x,a:adById(x.id)})).filt
    ${appSelMode?`<label class="chk solo" aria-label="${esc(L(a.title))}"><input type="checkbox" data-cb="${a.id}"${on?" checked":""}></label>`:""}
    <div class="thumb" style="background:${SECTORS[a.sec].bg}">${SECTORS[a.sec].svg}</div>
    <div style="min-width:0"><h4>${esc(L(a.title))}</h4><p>${esc(c.name)} · ${esc(a.loc)}</p>
-    <span class="status st-${(st.applied.find(z=>z.id===a.id)||{}).status||"sent"}">${appStatusTxt(st.applied.find(z=>z.id===a.id)||{})} · ${ago(date)}</span>${cvSent?` <span class="status ok">${t("cvSentBadge")} · ${ago(cvSent)}</span>`:""}</div>
+    <span class="status st-${appOff(a.id)?"sent":(st.applied.find(z=>z.id===a.id)||{}).status||"sent"}">${appStatusTxt(st.applied.find(z=>z.id===a.id)||{})} · ${ago(date)}</span>${cvSent?` <span class="status ok">${t("cvSentBadge")} · ${ago(cvSent)}</span>`:""}</div>
    <div><div class="rp" style="font-size:13.5px">${payRange(a)}</div>${appSelMode?"":`<button class="x" data-ad="${a.id}">${t("adInfo")}</button><br><button class="x" data-wd="${a.id}">${t("withdraw")}</button>`}</div></div>`}).join("")
    :`<p style="color:var(--muted)">${t("noApps")}</p>`}</div>
   ${appSelMode?`<div class="delbar">${!appConfirm
@@ -2232,6 +2232,7 @@ function tickApps(){let ch=false;const n=now();
         const d=newDeal({kind:"app",item:x.id,other:a.co,role:"seeker",status:"interview",offer:{date:dt,time:hr}});
         sysMsg(d,"mInterview",{d:fmtDay(dt),h:hr});theirMsg(d,t("rInterview",{d:fmtDay(dt),h:hr}));notify("nInterview",{x:coOf(a).name,d:fmtDay(dt),h:hr},{chat:d.id})}}});
   if(ch){save();if(!$("v-apps").hidden)renderApps();renderAgenda();updBell()}}
+const appOff=id=>st.deals.some(d=>d.kind==="app"&&d.role!=="company"&&d.item===id&&(d.cancel||d.ended)); /* cancelled or ended: a grey badge, not the green one */
 const appStatusTxt=x=>x.id&&st.deals.some(d=>d.kind==="app"&&d.role!=="company"&&d.item===x.id&&d.ended)?t("stEnded"):x.id&&st.deals.some(d=>d.kind==="app"&&d.role!=="company"&&d.item===x.id&&d.cancel)?t("stCanceled"):t({sent:"stSent",seen:"stSeen",review:"stReview",interview:"stInterview",rejected:"stRejected"}[x.status||"sent"]);
 
 /* ---------- deals & chat ---------- */
