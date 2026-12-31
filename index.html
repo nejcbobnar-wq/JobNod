@@ -2568,7 +2568,7 @@ function scrollToEl(el,where){const sc=el.closest(".scroll");if(!sc)return;const
 /* toggles: flip the switch without focusing its hidden checkbox (focus made phones jump to a blank screen) */
 document.addEventListener("click",e=>{const l=e.target.closest&&e.target.closest("label.tog");if(!l)return;const cb=l.querySelector('input[type="checkbox"]');if(!cb||e.target===cb)return;if(cb.disabled){e.preventDefault();return}
   e.preventDefault();cb.checked=!cb.checked;cb.dispatchEvent(new Event("change",{bubbles:true}))},true);
-const APP_VER="215";
+const APP_VER="216";
 {const _rp=renderProfile;renderProfile=function(){_rp();const P=$("profile");if(P&&!P.querySelector(".appver"))P.insertAdjacentHTML("beforeend",`<p class="hint appver" style="text-align:center;margin:10px 0 70px">JobNod · ${lang==="sl"?"različica":"version"} ${APP_VER}</p>`)}}
 /* ================= JOBS: MORE CATEGORIES + REQUIRED MEASUREMENT PER CATEGORY ================= */
 Object.assign(UNITS,{km:{sl:["km","km","km","km"],en:["km","km"]},m3:{sl:["m³","m³","m³","m³"],en:["m³","m³"]}});
@@ -8222,7 +8222,7 @@ function cenDraw(){let w=$("jnCen");if(!w){w=document.createElement("div");w.id=
     ${cenRow("💎 PRO PLUS",eur(P.coProYear)+" / leto","letna naročnina · vse kot PRO, 2 meseca gratis",1)}
     ${cenRow("Izpostavljen oglas","+ "+eur(P.boost),"7 dni na vrhu seznama")}
     ${cenRow("Študentsko delo",eur(P.studEach)+" / študent",P.studFreeMonth+" študent na mesec brezplačno, vsak naslednji "+eur(P.studEach))}
-   </div><p class="hint" style="margin:10px 0 0">🎁 Prvih 30 podjetij in mojstrov (skupaj) ima JobNod brezplačno za vedno, naslednjih 20 eno leto, vsi ostali 6 mesecev. Mesto in datum se določita sama, vidiš ju v Admin → Uporabniki.<br>Primerjava: en oglas na velikih portalih stane okoli 150 € ali več.</p></section>
+   </div><p class="hint" style="margin:10px 0 0">🎁 Prvih 30 podjetij in mojstrov (skupaj) ima JobNod brezplačno za vedno, naslednjih 20 eno leto, vsi ostali 6 mesecev. Podjetja imajo naenkrat en brezplačen oglas za zaposlitev. Mesto in datum se določita sama, vidiš ju v Admin → Uporabniki.<br>Primerjava: en oglas na velikih portalih stane okoli 150 € ali več.</p></section>
    <section class="adbox"><h2>🔧 Za mojstre</h2><p class="hint" style="margin:0">Ponudbe strankam, ki iščejo mojstra</p>
     <div style="overflow-x:auto"><table class="cntbl"><thead><tr><th></th><th>Osnovni</th><th>💎 PRO / PRO PLUS</th></tr></thead><tbody>
      <tr><th>Cena</th><td><b>brezplačno</b></td><td><b>PRO ${eur(P.proMonth)} / mesec</b><br><b>PRO PLUS ${eur(P.proYear)} / leto</b><br><small>(le ${eur(P.proYear/12)} na mesec)</small></td></tr>
@@ -8481,12 +8481,12 @@ Object.assign(LANGS.en,{prBusy:"Refreshing …",prDone:"Up to date",prFail:"Coul
  app.addEventListener("touchend",()=>{if(g&&g.on&&g.ready){g=null;refresh()}else cancel()});
  app.addEventListener("touchcancel",cancel)}
 /* ================= v179: FREE PERIODS FOR COMPANIES AND PROS (place and end date come from the database, jn_free) ================= */
-const FREE={n1:30,n2:20,m3:6,warn:30}; /* only for texts in the admin page; the rules are in jn_config */
-Object.assign(LANGS.sl,{frEver:"JobNod imaš brezplačno za vedno",frUntil:"Brezplačno do {d}",frOver:"Brezplačno obdobje je poteklo {d}",frPlace:"Si med prvimi {n} podjetji in mojstri (mesto {m}).",
+const FREE={old:2, /* places 1–2 were given before the one-ad rule (31. 12. 2026) and keep the old offer */ n1:30,n2:20,m3:6,warn:30}; /* only for texts in the admin page; the rules are in jn_config */
+Object.assign(LANGS.sl,{frAds:"Ponudbe strankam so neomejene, oglas za zaposlitev pa imaš lahko naenkrat en.",frEver:"JobNod imaš brezplačno za vedno",frUntil:"Brezplačno do {d}",frOver:"Brezplačno obdobje je poteklo {d}",frPlace:"Si med prvimi {n} podjetji in mojstri (mesto {m}).",
  frAfter:"Potem veljajo cene iz cenika. Pred tem te opozorimo.",frAfterS:"Pred iztekom te opozorimo.",frSoon:"Brezplačno obdobje se izteče čez {n}.",frPrice:"Poglej cenik",
  frLkT:"🔒 Brezplačno obdobje je poteklo",frLkOffer:"Dela lahko še vedno gledaš. Za pošiljanje novih ponudb potrebuješ PRO ali odklep dela.",frLkAd:"Objavljeni oglasi in pogovori ostanejo. Za nov oglas potrebuješ PRO podjetje ali plačljiv oglas.",
  frLkS:"Objave in pogovori ostanejo, nove ponudbe in oglasi pa so zaklenjeni.",frAsk:"Za odklep nam piši na info@jobnodapp.com."});
-Object.assign(LANGS.en,{frEver:"JobNod is free for you, forever",frUntil:"Free until {d}",frOver:"Your free period ended on {d}",frPlace:"You are among the first {n} companies and pros (place {m}).",
+Object.assign(LANGS.en,{frAds:"Offers to clients are unlimited; you can have one job ad at a time.",frEver:"JobNod is free for you, forever",frUntil:"Free until {d}",frOver:"Your free period ended on {d}",frPlace:"You are among the first {n} companies and pros (place {m}).",
  frAfter:"After that the price list applies. We will remind you before.",frAfterS:"We will remind you before it ends.",frSoon:"Your free period ends in {n}.",frPrice:"See prices",
  frLkT:"🔒 Your free period has ended",frLkOffer:"You can still see posted jobs. To send new offers you need PRO or to unlock the job.",frLkAd:"Your ads and chats stay. For a new ad you need PRO company or a paid ad.",
  frLkS:"Your posts and chats stay, but new offers and ads are locked.",frAsk:"To unlock, write to info@jobnodapp.com."});
@@ -8501,7 +8501,7 @@ function frHtml(){const f=st.free;if(!f||TM||st.isAdmin||!frFirm())return "";
   if(f.over&&!anyLock)return ""; /* the lock is off: everything is still free, nothing to say */
   const link=inStore||f.ever?"":` <a href="cenik.html" target="_blank" rel="noopener">${t("frPrice")}</a>`;
   return `<section class="pcard frcard${f.over?" over":soon?" soon":""}" id="frCard"><b>${f.ever?"🎁 "+t("frEver"):f.over?"🔒 "+t("frOver",{d:frDate(f.until)}):"🎁 "+t("frUntil",{d:frDate(f.until)})}</b>
-   <small>${f.ever||f.mesto?(f.mesto?t("frPlace",{n:f.ever?FREE.n1:FREE.n1+FREE.n2,m:f.mesto}):""):""}${f.ever?"":" "+(f.over?t("frLkS")+" "+t("frAsk"):t(inStore?"frAfterS":"frAfter"))}${link}</small></section>`}
+   <small>${f.ever||f.mesto?(f.mesto?t("frPlace",{n:f.ever?FREE.n1:FREE.n1+FREE.n2,m:f.mesto}):""):""}${!f.over&&!(f.mesto&&f.mesto<=FREE.old)?" "+t("frAds"):""}${f.ever?"":" "+(f.over?t("frLkS")+" "+t("frAsk"):t(inStore?"frAfterS":"frAfter"))}${link}</small></section>`}
 {const _rp=renderProfile;renderProfile=function(...r){const x=_rp(...r);try{const h=document.querySelector("#profile .phero");if(h&&!$("frCard"))h.insertAdjacentHTML("afterend",frHtml())}catch(e){console.warn("free",e)}return x}}
 function frSheet(title,text){sheetOpts={free:1};$("sheet").innerHTML=`<div class="grab"></div><button class="close" id="cls" aria-label="${t("close")}">×</button>
    <h2 style="margin:4px 40px 10px 0">${title}</h2><p style="line-height:1.55;margin:0">${text}</p>${inStore?"":`<p style="margin:12px 0 0"><a href="cenik.html" target="_blank" rel="noopener">${t("frPrice")}</a></p>`}
@@ -8530,8 +8530,8 @@ const frTxt=f=>!f?"ni podjetje ali mojster":(String(f.until).toLowerCase().inclu
 {const _d=adDraw;adDraw=function(){_d();const q=$("adQ");if(!st.isAdmin||!q||$("adFree"))return;const M=(AD.users||[]).map(u=>u.free&&u.free.mesto).filter(Boolean),a=M.filter(m=>m<=FREE.n1).length,b=M.length-a;
   q.insertAdjacentHTML("beforebegin",`<p class="hint" id="adFree" style="margin:0 0 12px">🎁 Zasedena brezplačna mesta: <b>${a} od ${FREE.n1}</b> za vedno, <b>${b} od ${FREE.n2}</b> za eno leto. Vsi naslednji imajo ${FREE.m3} mesecev.</p>`)}}
 /* ================= v184: PLACES LEFT ON THE START PAGE (real numbers from jn_free_left; nothing is shown without them) ================= */
-Object.assign(LANGS.sl,{flEver:"Brezplačno za vedno",flYear:"Brezplačno eno leto",flLeft:"prosta mesta: {n} od {m}",flWho:"za mojstre in podjetja"});
-Object.assign(LANGS.en,{flEver:"Free forever",flYear:"Free for one year",flLeft:"places left: {n} of {m}",flWho:"for tradespeople and companies"});
+Object.assign(LANGS.sl,{flEver:"Brezplačno za vedno",flYear:"Brezplačno eno leto",flLeft:"prosta mesta: {n} od {m}",flWho:"za mojstre in podjetja (en oglas naenkrat)"});
+Object.assign(LANGS.en,{flEver:"Free forever",flYear:"Free for one year",flLeft:"places left: {n} of {m}",flWho:"for tradespeople and companies (one ad at a time)"});
 {const css=document.createElement("style");css.textContent=`#jaGate .jleft{display:flex;align-items:center;gap:10px;width:fit-content;max-width:100%;box-sizing:border-box;margin:14px 0 0;padding:10px 14px;border-radius:16px;background:var(--surface);border:1.5px solid color-mix(in srgb,#FF5E3A 40%,var(--surface));color:var(--ink);text-decoration:none;text-align:left;font-size:15px;line-height:1.35}
 #jaGate .jleft i{font-style:normal;font-size:22px}#jaGate .jleft b{display:block}#jaGate .jleft small{display:block;color:var(--muted);font-size:13px}@media (max-width:760px){#jaGate .jleft{margin-left:auto;margin-right:auto}}`;document.head.appendChild(css)}
 const FL={d:null};
